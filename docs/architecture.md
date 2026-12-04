@@ -34,6 +34,7 @@ Porchlight/
 │       └── store/         SQL storage: accounts, neighborhood snapshots, holdings, wallet journal, mail, migrations
 ├── proto/porchlight/v1/   The client/server message schema
 ├── art/                   Blender model scripts, .blend sources and previews; see art/README.md
+│   └── brand/             Logo, icon and banner SVGs, render.py, and the PNGs and favicon.ico in export/
 ├── tools/gen-proto.ps1    Regenerates pb/ and Generated/ from proto/
 ├── tools/build-art.ps1    Builds models in Blender and exports them into client/
 ├── videos/               Video recordings (.mp4), stored in Git LFS
@@ -123,6 +124,7 @@ flowchart LR
 - **Storage, for now:** SQLite, through Go's `database/sql` and the pure-Go `modernc.org/sqlite` driver, so no C compiler is needed. All storage code is in `server/internal/store`. Its SQL sticks to what SQLite and PostgreSQL share (`ON CONFLICT` upserts, portable column types), so moving to Postgres means a new driver and switching `?` placeholders to `$1`. Schema changes are numbered migrations in `store.go`, recorded in a `schema_migrations` table. Migrations that have shipped are never edited.
 - **Sign-in, for now:** development tokens only, as described in *Current state*. They are for local development and must not be offered on a public server.
 - **Art pipeline:** models are made in Blender, driven by Python scripts in `art/blender/` that run headless through `tools/build-art.ps1`. Scripts, `.blend` files and previews all live in the repo (binaries in Git LFS), so models can be rebuilt when the art direction changes. Each model is owned either by its script, which rebuilds its `.blend`, or by its hand-made `.blend`. Models are exported as FBX into `client/Assets/Porchlight/Art/Resources/`. The pipeline was first built with Blender 5.3. Details are in `art/README.md`.
+- **Brand images (Proposed):** the icon, logo and banner are hand-written SVGs in `art/brand/`. `python art/brand/render.py` draws each one at its target size in headless Edge or Chrome and writes PNGs and a multi-size `favicon.ico` to `art/brand/export/`, with no other dependencies. The exported PNGs are committed so the README and store pages can use them. The game's window icon is not set yet; it goes in the Unity Player Settings.
 
 **Proposed**
 

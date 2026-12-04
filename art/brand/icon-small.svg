@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Porchlight icon for 16-48 px (favicon, window icon): the lantern alone, bigger and bolder. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2347"/>
+      <stop offset="1" stop-color="#3f2e55"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ffc46e" stop-opacity="0.9"/>
+      <stop offset="0.4" stop-color="#ff9f4f" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#ff9f4f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#ffb04f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#sky)"/>
+  <circle cx="256" cy="270" r="250" fill="url(#glow)"/>
+  <g transform="translate(256 292) scale(1.42)">
+    <rect x="-60" y="-64" width="120" height="128" rx="8" fill="url(#glass)"/>
+    <g fill="#2b2127" stroke="#2b2127" stroke-linejoin="round">
+      <rect x="-74" y="-70" width="20" height="140" rx="7" stroke="none"/>
+      <rect x="54" y="-70" width="20" height="140" rx="7" stroke="none"/>
+      <path d="M -76 -78 L 0 -134 L 76 -78 Z" stroke-width="20"/>
+      <rect x="-90" y="-88" width="180" height="24" rx="12" stroke="none"/>
+      <circle cx="0" cy="-148" r="16" stroke="none"/>
+      <rect x="-86" y="58" width="172" height="26" rx="13" stroke="none"/>
+    </g>
+  </g>
+</svg>

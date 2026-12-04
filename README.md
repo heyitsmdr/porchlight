@@ -1,3 +1,5 @@
+<p align="center"><img src="art/brand/export/banner@2x.png" alt="Porchlight: a lit lantern over a street at dusk" width="920"></p>
+
 # Porchlight
 
 An online life game for PC, played from an overhead camera. Players live in neighborhoods of up to 50 households. On the surface it is cozy: gardening, mail and trading with neighbors. Underneath, power, water, production chains and elected governments are intertwined systems that open up as players get curious.
@@ -35,7 +37,7 @@ Porchlight/
 ├── client/          Unity project (scripts in client/Assets/Porchlight/)
 ├── server/          Go module: neighborhood server, simulation, storage, dev bot
 ├── proto/           Protobuf schema shared by client and server
-├── art/             Blender model scripts, .blend sources and previews
+├── art/             Blender model scripts, .blend sources, previews, and the logo in art/brand/
 ├── tools/           Code generation and art build scripts
 ├── videos/          Video recordings, stored in Git LFS
 └── docs/
@@ -69,6 +71,8 @@ Each client signs in with a development token kept in PlayerPrefs, one per profi
 ### Building models
 
 Install [Blender](https://www.blender.org/) (5.3 or later), then run `tools/build-art.ps1` to rebuild every model, or `tools/build-art.ps1 mailbox` for one. See [art/README.md](art/README.md).
+
+The logo, icon and banner are SVGs in `art/brand/`. After changing one, run `python art/brand/render.py` to re-export the PNGs and `favicon.ico`. It needs Edge or Chrome.
 
 ### Changing the protocol
 

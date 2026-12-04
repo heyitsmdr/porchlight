@@ -404,6 +404,7 @@ The game moves from placeholder shapes to real models over time. Models are buil
 - Moving parts show state, like the mailbox flag swinging up for unread mail.
 - Still to settle: the palette, scale and grid for modular pieces such as house parts, and polygon and texture budgets with 50 households in view.
 - The prototype has a style test of all this: a reworked, chunkier mailbox, a porch lantern and street lamps, front windows that glow while someone lives there, and day, dusk and night looks (press T). Street lamps come on at dusk. It is a test to react to, not a final look.
+- A placeholder logo: a lit porch lantern on a night sky, used as the app icon, with a wordmark and a banner of a street at dusk. The wordmark uses Georgia Bold until the game has its own font, ideally a rounded one that matches the models. The files are in `art/brand/`.
 
 ## Technology
 

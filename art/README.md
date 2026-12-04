@@ -11,7 +11,8 @@ art/
 │   │   └── kit.py     Shapes, the shared material, saving, export and previews
 │   └── models/        One script per model (mailbox.py, ...)
 ├── source/            .blend files (Git LFS)
-└── previews/          Rendered previews for review (Git LFS)
+├── previews/          Rendered previews for review (Git LFS)
+└── brand/             Logo, icon and banner (see below)
 ```
 
 Exports go to `client/Assets/Porchlight/Art/Resources/`: `Models/<Name>.fbx` and the shared `Palette.png` and `PaletteEmission.png`. The client loads them with `Art.Spawn` (`Scripts/World/Art.cs`).
@@ -43,3 +44,14 @@ Each model script sets `OWNER`:
 - Colour comes only from palette swatches: every face's UVs sit on one swatch of `Palette.png`, so all models share one material and one texture. Changing a colour in `palette.py` and rebuilding recolours every model that uses it. Add new colours at the end of the list.
 - Swatches listed in `palette.EMISSIVE` glow. Their glow colour goes into `PaletteEmission.png`, and the client sets each model's brightness with `Art.SetGlow`, for example turning lamp glass up at night and off when the lamp is off.
 - Parts that move in the game (a mailbox flag, a door) are separate objects with their origin on the pivot. Everything else is joined into one mesh.
+
+## Brand
+
+`brand/` holds the game's logo as SVGs, written by hand:
+
+- `icon.svg`: the app icon, a lit lantern on its bracket, for 64 px and up.
+- `icon-small.svg`: a bolder lantern without the bracket, for 16 to 48 px.
+- `logo.svg`: the lantern and wordmark on a transparent background.
+- `banner.svg`: the lantern and wordmark over a street at dusk, 920x430 (the Steam header capsule size). The README uses it.
+
+Run `python art/brand/render.py` to export them to `brand/export/`: icons from 16 to 1024 px (184 px is Steam's community icon), `favicon.ico`, and the logo and banner at 1x and 2x. It draws each SVG at its exact size in headless Edge or Chrome. The wordmark uses Georgia Bold as a placeholder font.
