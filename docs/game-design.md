@@ -374,6 +374,22 @@ Players can belong to three kinds of groups: families for close friends and fami
 
 After that, clubs, workshops and politics are there whenever the player gets curious.
 
+## Art direction
+
+The game moves from placeholder shapes to real models over time. Models are built in Blender and kept in the repo, so they can be rebuilt when the style changes. How that works is in [architecture.md](architecture.md).
+
+**Decided**
+
+- Models are made in Blender. The scripts that build them and the `.blend` files both live in the repo, so changes to a model or to the art direction are tracked with the rest of the game.
+- The mailbox is the first real model.
+
+**Proposed**
+
+- Low-poly, flat-shaded models coloured from one shared palette, like the first mailbox. Changing a palette colour recolours every model that uses it.
+- Models read clearly from the overhead camera: strong silhouettes and clear colours over fine detail.
+- Moving parts show state, like the mailbox flag swinging up for unread mail.
+- Still to settle: the palette, scale and grid for modular pieces such as house parts, and polygon and texture budgets with 50 households in view.
+
 ## Technology
 
 Unity builds the game client for PC, and the world simulation runs on servers the project owns. Unity draws the world and sends player actions, and the server is the source of truth. Technical detail lives in [architecture.md](architecture.md).
@@ -405,3 +421,4 @@ The biggest open question is how deep the house itself goes. The rest are choice
 - [ ] Pick the first production chain to prototype end to end.
 - [ ] The list of skills, and which of them have certificates.
 - [ ] Rethink pricing across the economy once more systems use money. The prototype prices are placeholders until then.
+- [ ] Settle the art direction: style, palette, scale and polygon budgets.

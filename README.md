@@ -6,7 +6,7 @@ The game can be played actively, or passively in a small glance window on a seco
 
 ## Status
 
-Prototype. A Go server simulates one neighborhood: a street of plots with houses. Each player signs in with a development identity, gets their own plot, and plants and harvests tomatoes that grow in real time on the server. Neighbors see each other walk around, and a house's porch light is on while its owner is online. A first money loop works: players start with coins and seeds, buy seeds and sell tomatoes at a produce stand, pay rent on a timer, and manage items in a backpack and house storage. Every coin in or out is recorded in a wallet journal. Neighbors can mail each other letters with items attached from the mailbox by their front door, and the town mails a welcome letter and rent warnings. State is saved to SQLite and survives restarts. Everything uses placeholder shapes.
+Prototype. A Go server simulates one neighborhood: a street of plots with houses. Each player signs in with a development identity, gets their own plot, and plants and harvests tomatoes that grow in real time on the server. Neighbors see each other walk around, and a house's porch light is on while its owner is online. A first money loop works: players start with coins and seeds, buy seeds and sell tomatoes at a produce stand, pay rent on a timer, and manage items in a backpack and house storage. Every coin in or out is recorded in a wallet journal. Neighbors can mail each other letters with items attached from the mailbox by their front door, and the town mails a welcome letter and rent warnings. State is saved to SQLite and survives restarts. The world uses placeholder shapes, apart from the mailbox, the first model built with the Blender pipeline in `art/`.
 
 ## Technology
 
@@ -14,6 +14,7 @@ Prototype. A Go server simulates one neighborhood: a street of plots with houses
 - **Server:** Go. The server owns the persistent world simulation and is the source of truth. The client renders state and sends player actions.
 - **Storage:** SQLite for now, written so a move to PostgreSQL is small.
 - **Protocol:** Protocol Buffers over WebSocket. The schema lives in `proto/`, and both sides' code is generated from it.
+- **Art:** Blender, driven by Python scripts kept in `art/`, exporting FBX models into the Unity project.
 
 See [docs/architecture.md](docs/architecture.md) for details and open technical decisions.
 
@@ -34,7 +35,8 @@ Porchlight/
 ├── client/          Unity project (scripts in client/Assets/Porchlight/)
 ├── server/          Go module: neighborhood server, simulation, storage, dev bot
 ├── proto/           Protobuf schema shared by client and server
-├── tools/           Code generation script
+├── art/             Blender model scripts, .blend sources and previews
+├── tools/           Code generation and art build scripts
 ├── videos/          Video recordings, stored in Git LFS
 └── docs/
     ├── game-design.md
@@ -63,6 +65,10 @@ Each client signs in with a development token kept in PlayerPrefs, one per profi
 
 - **A bot neighbor:** from `server/`, run `go run ./cmd/devbot -name Robin`. It moves into the next vacant house, walks up and down the street and keeps its garden planted. When it has a basket of tomatoes or runs out of seeds, it walks to the produce stand to trade. Each name is its own player.
 - **More clients:** run a build with a different profile, for example `Porchlight.exe -profile sam -name Sam`. `-server` points it at another address. In the Editor, the profile and name are fields on the `GameBootstrap` component.
+
+### Building models
+
+Install [Blender](https://www.blender.org/) (5.3 or later), then run `tools/build-art.ps1` to rebuild every model, or `tools/build-art.ps1 mailbox` for one. See [art/README.md](art/README.md).
 
 ### Changing the protocol
 

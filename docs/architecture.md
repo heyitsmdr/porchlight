@@ -6,7 +6,7 @@ Last updated: 2026-12-04
 
 ## Current state
 
-Four slices work end to end. The first is planting tomatoes that grow on the server. The second is a street of neighbors: each player signs in with a development identity, gets their own plot and house on one street, and sees the other players walk around, with porch lights on for whoever is online. The third is a money loop: coins, a wallet journal, an inventory of containers and item stacks, an NPC produce stand, and rent. The fourth is mail: letters with attached items between houses on the street, and letters from the town. A Go server ticks one neighborhood and saves it to SQLite, so plots, crops and positions survive a restart. The Unity client connects over WebSocket, draws everything from placeholder shapes, and sends intents. Crops keep growing while the client is closed or the server is down.
+Four slices work end to end. The first is planting tomatoes that grow on the server. The second is a street of neighbors: each player signs in with a development identity, gets their own plot and house on one street, and sees the other players walk around, with porch lights on for whoever is online. The third is a money loop: coins, a wallet journal, an inventory of containers and item stacks, an NPC produce stand, and rent. The fourth is mail: letters with attached items between houses on the street, and letters from the town. A Go server ticks one neighborhood and saves it to SQLite, so plots, crops and positions survive a restart. The Unity client connects over WebSocket, draws the world from placeholder shapes (the mailbox is the first real model, built in Blender), and sends intents. Crops keep growing while the client is closed or the server is down.
 
 ```
 Porchlight/
@@ -19,6 +19,7 @@ Porchlight/
 │   └── Assets/
 │       ├── Plugins/Google.Protobuf/   Protobuf runtime DLL from NuGet
 │       └── Porchlight/                Project-authored assets, one assembly (Porchlight.Client)
+│           ├── Art/Resources/         Models exported from art/ (Models/*.fbx) and Palette.png
 │           ├── Generated/             C# generated from proto/; do not edit
 │           ├── Scenes/Prototype.unity The slice's scene; GameBootstrap builds the rest at runtime
 │           └── Scripts/               Networking/, World/, Controls/, Economy/, Mail/, bootstrap and HUD
@@ -32,7 +33,9 @@ Porchlight/
 │       ├── sim/           Plots, crops, street layout, residents, items, wallets, shops, rent, mail and the tick loop
 │       └── store/         SQL storage: accounts, neighborhood snapshots, holdings, wallet journal, mail, migrations
 ├── proto/porchlight/v1/   The client/server message schema
+├── art/                   Blender model scripts, .blend sources and previews; see art/README.md
 ├── tools/gen-proto.ps1    Regenerates pb/ and Generated/ from proto/
+├── tools/build-art.ps1    Builds models in Blender and exports them into client/
 ├── videos/               Video recordings (.mp4), stored in Git LFS
 └── docs/
     ├── game-design.md     Game design, source of truth for gameplay
@@ -118,6 +121,7 @@ flowchart LR
 - **Transport:** WebSocket, with one binary Protobuf message per WebSocket message. It is easy to debug, works in both Go and Unity without extra engines, and is fast enough for a slow-ticking simulation. The Go server uses `github.com/coder/websocket`; the client uses .NET's built-in `ClientWebSocket`. UDP or raw TCP can be revisited if it ever falls short.
 - **Storage, for now:** SQLite, through Go's `database/sql` and the pure-Go `modernc.org/sqlite` driver, so no C compiler is needed. All storage code is in `server/internal/store`. Its SQL sticks to what SQLite and PostgreSQL share (`ON CONFLICT` upserts, portable column types), so moving to Postgres means a new driver and switching `?` placeholders to `$1`. Schema changes are numbered migrations in `store.go`, recorded in a `schema_migrations` table. Migrations that have shipped are never edited.
 - **Sign-in, for now:** development tokens only, as described in *Current state*. They are for local development and must not be offered on a public server.
+- **Art pipeline:** models are made in Blender, driven by Python scripts in `art/blender/` that run headless through `tools/build-art.ps1`. Scripts, `.blend` files and previews all live in the repo (binaries in Git LFS), so models can be rebuilt when the art direction changes. Each model is owned either by its script, which rebuilds its `.blend`, or by its hand-made `.blend`. Models are exported as FBX into `client/Assets/Porchlight/Art/Resources/`. The pipeline was first built with Blender 5.3. Details are in `art/README.md`.
 
 **Proposed**
 
@@ -126,6 +130,9 @@ flowchart LR
 - **Storage later:** PostgreSQL, once there is more than one server process or hosting needs it.
 - **Sign-in later:** username and password, Steam (Steamworks session tickets), or both, as new cases of `Join.credential` in the `auth` package.
 - **Holdings ownership:** wallets and inventories belong to players, but for now the neighborhood a player lives in owns them at runtime and saves them. Once players can move between neighborhoods or mail items across the game, they need a home outside any one neighborhood, such as a player service. Mail lives in the recipient's neighborhood for now, and attachments are stored as type and quantity; once items carry quality or a maker's mark, attachments need to keep the items themselves. Item and journal IDs come from per-database counters, which also needs revisiting with more than one server process.
+- **Model colour:** every model is coloured from one palette texture (`Palette.png`, generated from `art/blender/lib/palette.py`), so all models share one URP Lit material, which the client creates at runtime. This fits a flat-shaded low-poly style; a different art direction may need per-model textures.
+- **Loading models:** the client loads models from a `Resources` folder through `Art.Spawn`, because it builds the world in code with no scene references. Move to Addressables once there are enough assets for load times or build size to matter.
+- **Blender MCP:** a Blender MCP server, so Claude can work in a running Blender alongside the scripts. The likely choice is the community `blender-mcp` add-on, which needs review before it is installed.
 - **Robot programs:** the server parses, validates and runs robot programs. The client sends a program as blocks or text and gets back the parsed rules or errors, so the scripting language is implemented once, in Go. Blocks and rules travel in the shared schema format.
 
 ## Repository layout
@@ -162,3 +169,5 @@ Porchlight/
 - [ ] Authentication and accounts: development tokens for now. Username/password, Steam, or both, and whether accounts live in a shared service.
 - [ ] The scripting language and sandbox for garden robot programs.
 - [ ] Hosting and deployment for neighborhood servers.
+- [ ] How models are loaded long term: `Resources` for now, Addressables later.
+- [ ] Exporting hand-made `.blend` models (`OWNER = "hand"`) through the same build.

@@ -24,6 +24,7 @@ namespace Porchlight.Client.World
         Renderer lamp;
         Light porchLight;
         Transform flag;
+        bool flagModel;
         bool flagUp;
 
         /// <summary>The front of the house: where the label and door are.</summary>
@@ -53,11 +54,21 @@ namespace Porchlight.Client.World
             // A mailbox on a post beside the front path, with a flag that
             // goes up while there is unread mail.
             var boxPos = view.Front + toStreet * 1.2f + Vector3.left * 0.9f;
-            Shapes.Box(go.transform, "Mailbox post", boxPos, new Vector3(0.1f, 0.9f, 0.1f), Door);
-            Shapes.Box(go.transform, "Mailbox", boxPos + Vector3.up * 0.9f, new Vector3(0.3f, 0.25f, 0.45f), MailboxColor);
-            view.flag = Shapes.Box(go.transform, "Mailbox flag", boxPos + new Vector3(0.17f, 0.95f, 0f),
-                new Vector3(0.04f, 0.3f, 0.12f), FlagColor).transform;
-            view.flag.gameObject.SetActive(false);
+            var mailbox = Art.Spawn("Mailbox", go.transform, boxPos, Quaternion.LookRotation(toStreet));
+            if (mailbox != null)
+            {
+                // The model's flag pivots on its own transform; see art/blender/models/mailbox.py.
+                view.flag = mailbox.transform.Find("Flag");
+                view.flagModel = true;
+            }
+            else
+            {
+                Shapes.Box(go.transform, "Mailbox post", boxPos, new Vector3(0.1f, 0.9f, 0.1f), Door);
+                Shapes.Box(go.transform, "Mailbox", boxPos + Vector3.up * 0.9f, new Vector3(0.3f, 0.25f, 0.45f), MailboxColor);
+                view.flag = Shapes.Box(go.transform, "Mailbox flag", boxPos + new Vector3(0.17f, 0.95f, 0f),
+                    new Vector3(0.04f, 0.3f, 0.12f), FlagColor).transform;
+            }
+            view.ShowFlag(false);
 
             var lightGo = new GameObject("Porch light");
             lightGo.transform.SetParent(go.transform, false);
@@ -75,7 +86,15 @@ namespace Porchlight.Client.World
         {
             if (up == flagUp) return;
             flagUp = up;
-            flag.gameObject.SetActive(up);
+            ShowFlag(up);
+        }
+
+        void ShowFlag(bool up)
+        {
+            if (flag == null) return;
+            // The model's flag swings up from lying along the box; the placeholder just appears.
+            if (flagModel) flag.localRotation = up ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
+            else flag.gameObject.SetActive(up);
         }
 
         public void SetOccupied(bool occupied) => Shapes.SetColor(walls, occupied ? LivedInWalls : VacantWalls);

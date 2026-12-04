@@ -46,6 +46,11 @@ crashlytics-buildid.txt
 /client/[Aa]ssets/[Ss]treamingAssets/aa.meta
 /client/[Aa]ssets/[Ss]treamingAssets/aa/*
 
+# ---- Art (art/) ----
+# Blender's numbered backups, and Python caches from the build scripts.
+*.blend[0-9]*
+__pycache__/
+
 # ---- OS ----
 .DS_Store
 Thumbs.db

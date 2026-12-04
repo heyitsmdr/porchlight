@@ -1,0 +1,41 @@
+# Art
+
+Models for the Unity client, built with Blender.
+
+```
+art/
+├── blender/
+│   ├── build.py       Builds models without opening Blender's window
+│   ├── lib/
+│   │   ├── palette.py Every colour models may use, by name
+│   │   └── kit.py     Shapes, the shared material, saving, export and previews
+│   └── models/        One script per model (mailbox.py, ...)
+├── source/            .blend files (Git LFS)
+└── previews/          Rendered previews for review (Git LFS)
+```
+
+Exports go to `client/Assets/Porchlight/Art/Resources/`: `Models/<Name>.fbx` and the shared `Palette.png`. The client loads them with `Art.Spawn` (`Scripts/World/Art.cs`).
+
+## Building
+
+```powershell
+tools/build-art.ps1            # every model
+tools/build-art.ps1 mailbox    # just one
+```
+
+The script finds the newest Blender under `C:\Program Files\Blender Foundation`, or uses `$env:BLENDER`. For each model it writes the palette, runs the model script in an empty scene, saves `source/<Name>.blend`, exports the FBX into Unity and renders previews. Open Unity afterwards so it imports the new files, and commit the `.meta` files it creates along with them.
+
+## Who owns a model
+
+Each model script sets `OWNER`:
+
+- `"script"`: the script is the source. Its `.blend` is rebuilt on every build, so edits made in Blender are lost. Change the script instead.
+- `"hand"`: the `.blend` is the source and is never rebuilt. Use this for models shaped by hand in Blender. (Exporting hand-made models is not wired up yet.)
+
+## Conventions
+
+- 1 Blender unit = 1 metre = 1 Unity unit. +Z is up.
+- A model's front faces -Y in Blender (the Front view). It arrives in Unity facing +Z, so `Quaternion.LookRotation(direction)` points the front that way.
+- A model's origin is on the ground at the centre of its footprint.
+- Low-poly and flat-shaded. Colour comes only from palette swatches: every face's UVs sit on one swatch of `Palette.png`, so all models share one material and one texture. Changing a colour in `palette.py` and rebuilding recolours every model that uses it. Add new colours at the end of the list.
+- Parts that move in the game (a mailbox flag, a door) are separate objects with their origin on the pivot. Everything else is joined into one mesh.
