@@ -5,8 +5,8 @@ using Rect = Porchlight.Protocol.Rect;
 namespace Porchlight.Client.World
 {
     /// <summary>
-    /// A placeholder house: walls, a roof, a door facing the street, and a
-    /// porch light that is on while the owner is online.
+    /// A placeholder house: walls, a roof, a door facing the street, a
+    /// porch light that is on while the owner is online, and a mailbox.
     /// </summary>
     public sealed class HouseView : MonoBehaviour
     {
@@ -23,12 +23,23 @@ namespace Porchlight.Client.World
         Renderer walls;
         Renderer lamp;
         Light porchLight;
+        // Angles match art/blender/models/mailbox.py.
+        const float FlagUpDegrees = -90f;
+        const float DoorOpenDegrees = 95f;
+        const float FlagSeconds = 0.35f;
+        const float DoorSeconds = 0.3f;
+
         Transform flag;
-        bool flagModel;
-        bool flagUp;
+        Transform mailDoor;
+        bool mailboxModel;
+        bool flagUp, doorOpen;
+        float flagT, doorT;   // 0 = down/closed, 1 = up/open
 
         /// <summary>The front of the house: where the label and door are.</summary>
         public Vector3 Front { get; private set; }
+
+        /// <summary>The mailbox beside the front path: the model, or placeholder shapes.</summary>
+        public GameObject Mailbox { get; private set; }
 
         public static HouseView Create(Transform parent, Rect rect, StreetSide side)
         {
@@ -51,24 +62,30 @@ namespace Porchlight.Client.World
             var lampGo = Shapes.Box(go.transform, "Porch lamp", lampPos, new Vector3(0.2f, 0.25f, 0.2f), LampOff);
             view.lamp = lampGo.GetComponent<Renderer>();
 
-            // A mailbox on a post beside the front path, with a flag that
-            // goes up while there is unread mail.
+            // A mailbox on a post beside the front path. Its flag goes up
+            // while there is unread mail, and its door opens while the owner
+            // is using it.
             var boxPos = view.Front + toStreet * 1.2f + Vector3.left * 0.9f;
             var mailbox = Art.Spawn("Mailbox", go.transform, boxPos, Quaternion.LookRotation(toStreet));
             if (mailbox != null)
             {
-                // The model's flag pivots on its own transform; see art/blender/models/mailbox.py.
+                // The model's flag and door pivot on their own transforms; see art/blender/models/mailbox.py.
                 view.flag = mailbox.transform.Find("Flag");
-                view.flagModel = true;
+                view.mailDoor = mailbox.transform.Find("Door");
+                view.mailboxModel = true;
             }
             else
             {
-                Shapes.Box(go.transform, "Mailbox post", boxPos, new Vector3(0.1f, 0.9f, 0.1f), Door);
-                Shapes.Box(go.transform, "Mailbox", boxPos + Vector3.up * 0.9f, new Vector3(0.3f, 0.25f, 0.45f), MailboxColor);
-                view.flag = Shapes.Box(go.transform, "Mailbox flag", boxPos + new Vector3(0.17f, 0.95f, 0f),
+                mailbox = new GameObject("Mailbox");
+                mailbox.transform.SetParent(go.transform, false);
+                mailbox.transform.SetLocalPositionAndRotation(boxPos, Quaternion.LookRotation(toStreet));
+                Shapes.Box(mailbox.transform, "Post", Vector3.zero, new Vector3(0.1f, 0.9f, 0.1f), Door);
+                Shapes.Box(mailbox.transform, "Box", Vector3.up * 0.9f, new Vector3(0.3f, 0.25f, 0.45f), MailboxColor);
+                view.flag = Shapes.Box(mailbox.transform, "Flag", new Vector3(-0.17f, 0.95f, 0f),
                     new Vector3(0.04f, 0.3f, 0.12f), FlagColor).transform;
             }
-            view.ShowFlag(false);
+            view.Mailbox = mailbox;
+            view.PoseMailbox();
 
             var lightGo = new GameObject("Porch light");
             lightGo.transform.SetParent(go.transform, false);
@@ -82,19 +99,32 @@ namespace Porchlight.Client.World
             return view;
         }
 
-        public void SetMailFlag(bool up)
+        /// <summary>Raises or lowers the mailbox flag.</summary>
+        public void SetMailFlag(bool up) => flagUp = up;
+
+        /// <summary>Opens or closes the mailbox door. The placeholder mailbox has no door.</summary>
+        public void SetMailboxOpen(bool open) => doorOpen = open;
+
+        void Update()
         {
-            if (up == flagUp) return;
-            flagUp = up;
-            ShowFlag(up);
+            var flagTarget = flagUp ? 1f : 0f;
+            var doorTarget = doorOpen ? 1f : 0f;
+            if (flagT == flagTarget && doorT == doorTarget) return;
+            flagT = Mathf.MoveTowards(flagT, flagTarget, Time.deltaTime / FlagSeconds);
+            doorT = Mathf.MoveTowards(doorT, doorTarget, Time.deltaTime / DoorSeconds);
+            PoseMailbox();
         }
 
-        void ShowFlag(bool up)
+        void PoseMailbox()
         {
-            if (flag == null) return;
-            // The model's flag swings up from lying along the box; the placeholder just appears.
-            if (flagModel) flag.localRotation = up ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
-            else flag.gameObject.SetActive(up);
+            if (!mailboxModel)
+            {
+                // The placeholder flag just appears.
+                if (flag != null) flag.gameObject.SetActive(flagT > 0.5f);
+                return;
+            }
+            if (flag != null) flag.localRotation = Quaternion.Euler(FlagUpDegrees * Mathf.SmoothStep(0f, 1f, flagT), 0f, 0f);
+            if (mailDoor != null) mailDoor.localRotation = Quaternion.Euler(DoorOpenDegrees * Mathf.SmoothStep(0f, 1f, doorT), 0f, 0f);
         }
 
         public void SetOccupied(bool occupied) => Shapes.SetColor(walls, occupied ? LivedInWalls : VacantWalls);

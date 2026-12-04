@@ -105,20 +105,33 @@ def box(size, swatch, bevel=0.0):
     return _paint(bm, swatch)
 
 
-def prism(profile, depth, swatch):
+def prism(profile, depth, swatch, front_swatch=None):
     """Extrude a closed 2D profile, given as (x, z) points counter-clockwise
-    seen from the front, along +Y from y=0 to y=depth."""
+    seen from the front, along +Y from y=0 to y=depth. `front_swatch`
+    paints the front (-Y) cap differently, for example a dark inside that
+    shows when a door opens."""
     bm = bmesh.new()
     front = [bm.verts.new((x, 0.0, z)) for x, z in profile]
     back = [bm.verts.new((x, depth, z)) for x, z in profile]
-    bm.faces.new(front)                      # faces -Y
+    front_face = bm.faces.new(front)         # faces -Y
     bm.faces.new(list(reversed(back)))       # faces +Y
     n = len(profile)
     for i in range(n):
         j = (i + 1) % n
         bm.faces.new((front[i], back[i], back[j], front[j]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return _paint(bm, swatch)
+    _paint(bm, swatch)
+    if front_swatch:
+        _paint_faces(bm, [front_face], front_swatch)
+    return bm
+
+
+def _paint_faces(bm, faces, swatch):
+    layer = bm.loops.layers.uv.verify()
+    u, v = palette.uv(swatch)
+    for face in faces:
+        for loop in face.loops:
+            loop[layer].uv = (u, v)
 
 
 def arch_profile(width, side_height, segments=8, scale=1.0):

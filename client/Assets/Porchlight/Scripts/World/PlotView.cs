@@ -85,7 +85,7 @@ namespace Porchlight.Client.World
         public void SetOwnerHome(bool home) => house.SetPorchLight(home);
 
         /// <summary>Raises the mailbox flag while the player has unread mail.</summary>
-        public void SetMailFlag(bool up) => house.SetMailFlag(up);
+        public HouseView House => house;
 
         void RefreshLabel()
         {

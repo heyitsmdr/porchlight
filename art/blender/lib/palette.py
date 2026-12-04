@@ -23,6 +23,7 @@ COLORS = [
     ("flag_red",       (214,  58,  45)),
     ("cream",          (236, 222, 190)),
     ("brass",          (196, 158,  72)),
+    ("shadow_inside",  ( 30,  32,  38)),   # the dark inside of boxes, seen through open doors
 ]
 
 assert len(COLORS) <= GRID * GRID, "palette is full: raise GRID"

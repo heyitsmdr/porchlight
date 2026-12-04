@@ -70,6 +70,8 @@ The game is played actively from an overhead camera, or passively on a second mo
 
 - Active play uses an overhead camera. Players move with WASD.
 - Right-clicking something opens a context menu, and double-clicking interacts with it.
+- Double-click is the default way to interact with anything in the world. The context menu holds the other options.
+- Things you can interact with show a subtle hover effect, so you can tell them apart from scenery. The prototype brightens the object and makes it swell gently.
 - Holding right-click controls the camera.
 - Passive play happens on a second monitor next to a PC, for now.
 - Glance mode is a small resizable window that can stay on top of other windows.
@@ -309,9 +311,13 @@ Every house has a mailbox that sends and receives items with anyone in the game.
 - Later, an NPC post office worker carries the mail. When mail is waiting, the worker walks to the sender's mailbox and picks it up. Mail for the same neighborhood goes straight to the recipient's mailbox. Mail for another zone or region goes to the neighborhood post office, which sends it on to the post office in the destination neighborhood, and from there it is delivered to the recipient's mailbox.
 - Once the post office worker exists, delivery time comes from the worker's rounds and walking distance instead of a flat delay.
 - Players can take the post office job, or gigs delivering mail, with the NPC worker as the floor when nobody does.
+- Double-clicking your mailbox opens your mail. Right-clicking it offers Check Mail and Send Mail.
+- The mailbox door opens while you are reading or writing mail within reach of your mailbox. It closes when you close the mail window or walk away. Walking away leaves the window open, but sending and taking items wait until you are back in reach.
+- Later, players can customize their mailbox, such as its colour and style. This is shelved as a future quality-of-life feature.
 
 **Proposed**
 
+- Only your own mailbox can be clicked for now. A neighbor's mailbox could later offer to write them a letter.
 - Mail takes real time to arrive, scaled by distance: quick within a neighborhood, about an hour across a zone, longer across a region.
 - Letters can be read from anywhere, including the glance window. Only sending and taking items need you at the mailbox. The prototype works this way.
 - New residents get a welcome letter. The prototype sends one.

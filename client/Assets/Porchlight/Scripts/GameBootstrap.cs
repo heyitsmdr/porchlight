@@ -71,7 +71,7 @@ namespace Porchlight.Client
             }
             client.WelcomeReceived += FaceHome;
 
-            gameObject.AddComponent<TileInteraction>().Bind(cam, gestures, client, holdings);
+            gameObject.AddComponent<WorldInteraction>().Bind(cam, gestures, client, holdings);
             gameObject.AddComponent<StatusOverlay>().Bind(client, neighborhood, holdings, mailbox);
             gameObject.AddComponent<InventoryWindow>().Bind(holdings, player.transform);
             gameObject.AddComponent<ShopWindow>().Bind(holdings, player.transform);

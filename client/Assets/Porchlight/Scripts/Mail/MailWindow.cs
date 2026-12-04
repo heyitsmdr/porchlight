@@ -11,11 +11,14 @@ using Rect = UnityEngine.Rect;
 namespace Porchlight.Client.Mail
 {
     /// <summary>
-    /// The mail window (M): letters in the mailbox on the left, the open
-    /// letter or a new one on the right. Letters can be read anywhere;
-    /// sending and taking attached items need the player at their mailbox,
-    /// which the server checks. Also keeps the mailbox flag on the player's
-    /// house in step with unread mail. Placeholder IMGUI until there is real UI.
+    /// The mail window (M, or double-click the mailbox): letters in the
+    /// mailbox on the left, the open letter or a new one on the right.
+    /// Letters can be read anywhere; sending and taking attached items need
+    /// the player at their mailbox, which the server checks. Also drives the
+    /// player's own mailbox: its flag is up while there is unread mail, its
+    /// door is open while this window is open and the player is within
+    /// reach, and it is the one mailbox that can be clicked. Placeholder
+    /// IMGUI until there is real UI.
     /// </summary>
     public sealed class MailWindow : MonoBehaviour
     {
@@ -27,6 +30,8 @@ namespace Porchlight.Client.Mail
         Holdings holdings;
         NeighborhoodView neighborhood;
         Transform player;
+        HouseView homeHouse;       // the player's house, whose mailbox this window drives
+        Interactable homeTarget;   // makes that mailbox clickable
 
         bool open;
         Rect windowRect = new Rect(340, 120, 700, 440);
@@ -58,11 +63,56 @@ namespace Porchlight.Client.Mail
             if (selected != 0 && mailbox.Letter(selected) == null) selected = 0;
         }
 
+        /// <summary>Opens the window on the list of letters.</summary>
+        public void ShowLetters()
+        {
+            open = true;
+            writing = false;
+        }
+
+        /// <summary>Opens the window on a new letter.</summary>
+        public void ShowCompose()
+        {
+            open = true;
+            StartWriting();
+        }
+
         void Update()
         {
-            neighborhood?.Home?.SetMailFlag(mailbox != null && mailbox.UnreadCount > 0);
             var kb = Keyboard.current;
             if (kb != null && kb.mKey.wasPressedThisFrame && !Hud.Typing) open = !open;
+
+            BindHomeMailbox();
+            if (homeHouse == null) return;
+            homeHouse.SetMailFlag(mailbox != null && mailbox.UnreadCount > 0);
+            // The door is open while the player is using their mail within reach of the mailbox.
+            homeHouse.SetMailboxOpen(open && holdings.AtDoor(player.position));
+        }
+
+        /// <summary>
+        /// Makes the player's own mailbox interactable: double-click checks
+        /// mail, right-click offers Check Mail and Send Mail. Follows the home
+        /// if it changes or the street is rebuilt.
+        /// </summary>
+        void BindHomeMailbox()
+        {
+            var house = neighborhood != null && neighborhood.Home != null ? neighborhood.Home.House : null;
+            if (house == homeHouse) return;
+            if (homeHouse != null) homeHouse.SetMailboxOpen(false);
+            if (homeTarget != null) Destroy(homeTarget);
+            homeHouse = house;
+            homeTarget = null;
+            if (house == null || house.Mailbox == null) return;
+
+            homeTarget = house.Mailbox.AddComponent<Interactable>();
+            homeTarget.Title = "Your mailbox";
+            homeTarget.Primary = ShowLetters;
+            homeTarget.BuildMenu = items =>
+            {
+                var unread = mailbox.UnreadCount;
+                items.Add(new MenuOption(unread > 0 ? $"Check Mail ({unread} new)" : "Check Mail", ShowLetters));
+                items.Add(new MenuOption("Send Mail", ShowCompose));
+            };
         }
 
         void OnGUI()
