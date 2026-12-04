@@ -24,6 +24,7 @@ namespace Porchlight.Client.World
 
         public PlotView Home => plots.TryGetValue(client.HomePlotId, out var p) ? p : null;
         public int OnlineCount => onlineHomes.Count;
+        public IEnumerable<PlotView> Plots => plots.Values;
 
         public void Bind(NeighborhoodClient neighborhoodClient)
         {

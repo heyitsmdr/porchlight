@@ -84,6 +84,9 @@ namespace Porchlight.Client.World
         /// <summary>Whether the owner is online: their porch light is on.</summary>
         public void SetOwnerHome(bool home) => house.SetPorchLight(home);
 
+        /// <summary>Raises the mailbox flag while the player has unread mail.</summary>
+        public void SetMailFlag(bool up) => house.SetMailFlag(up);
+
         void RefreshLabel()
         {
             var who = string.IsNullOrEmpty(OwnerId) ? "Vacant" : IsHome ? $"{OwnerName} (you)" : OwnerName;

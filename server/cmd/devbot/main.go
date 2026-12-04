@@ -216,6 +216,12 @@ func run(ctx context.Context, url, name string, log *slog.Logger) error {
 				x, z = float64(msg.PlayerMoved.X), float64(msg.PlayerMoved.Z)
 			case *pb.ServerMessage_Notice:
 				log.Info("notice", "name", name, "message", msg.Notice.Message)
+			case *pb.ServerMessage_MailUpdate:
+				if msg.MailUpdate.Arrived {
+					for _, l := range msg.MailUpdate.Letters {
+						log.Info("mail arrived", "name", name, "from", l.FromName, "items", len(l.Items))
+					}
+				}
 			case *pb.ServerMessage_Error:
 				log.Warn("server refused", "err", msg.Error.Message)
 			}

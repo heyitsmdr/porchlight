@@ -1,4 +1,5 @@
 using Porchlight.Client.Economy;
+using Porchlight.Client.Mail;
 using Porchlight.Client.Networking;
 using Porchlight.Client.World;
 using UnityEngine;
@@ -18,18 +19,21 @@ namespace Porchlight.Client
         [SerializeField] NeighborhoodView neighborhood;
 
         Holdings holdings;
+        Mailbox mailbox;
         string error;
         float errorUntil;
         string notice;
         float noticeUntil;
 
-        public void Bind(NeighborhoodClient neighborhoodClient, NeighborhoodView neighborhoodView, Holdings playerHoldings)
+        public void Bind(NeighborhoodClient neighborhoodClient, NeighborhoodView neighborhoodView, Holdings playerHoldings, Mailbox playerMailbox)
         {
             client = neighborhoodClient;
             neighborhood = neighborhoodView;
             holdings = playerHoldings;
+            mailbox = playerMailbox;
             client.ErrorReceived += OnError;
             client.NoticeReceived += OnNotice;
+            mailbox.Arrived += OnMailArrived;
         }
 
         void OnDestroy()
@@ -37,7 +41,11 @@ namespace Porchlight.Client
             if (client == null) return;
             client.ErrorReceived -= OnError;
             client.NoticeReceived -= OnNotice;
+            mailbox.Arrived -= OnMailArrived;
         }
+
+        void OnMailArrived(Protocol.Letter letter) =>
+            OnNotice($"You've got mail from {letter.FromName}. Press M to read it.");
 
         void OnNotice(string message)
         {
@@ -68,9 +76,10 @@ namespace Porchlight.Client
                 var owed = w.RentOwed > 0 ? $" · {w.RentOwed} overdue" : "";
                 GUILayout.Label($"{w.Balance} coins · rent {w.RentAmount} due in {(int)left.TotalMinutes}:{left.Seconds:00}{owed} · " +
                                 $"{holdings.Count(Protocol.ContainerKind.Backpack, "tomato_seed")} seeds, " +
-                                $"{holdings.Count(Protocol.ContainerKind.Backpack, "tomato")} tomatoes in your backpack");
+                                $"{holdings.Count(Protocol.ContainerKind.Backpack, "tomato")} tomatoes in your backpack" +
+                                (mailbox.UnreadCount > 0 ? $" · {mailbox.UnreadCount} unread letters" : ""));
             }
-            GUILayout.Label("WASD move · hold right mouse to turn the camera · scroll to zoom · I inventory · J wallet");
+            GUILayout.Label("WASD move · hold right mouse to turn the camera · scroll to zoom · I inventory · J wallet · M mail");
             GUILayout.Label("Right-click a tile for actions · double-click to plant or harvest");
             if (error != null && Time.unscaledTime < errorUntil) GUILayout.Label($"Server: {error}");
             else if (notice != null && Time.unscaledTime < noticeUntil) GUILayout.Label(notice);

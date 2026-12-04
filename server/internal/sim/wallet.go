@@ -134,8 +134,10 @@ func (n *Neighborhood) chargeRent(now time.Time) {
 		n.dirty = true
 		n.collectRent(w, fmt.Sprintf("Rent for %s", n.address(home)))
 		if w.RentOwed > 0 {
-			n.notice(w.PlayerID, fmt.Sprintf(
-				"You couldn't cover this period's rent. You owe %d coins, which will be collected when you have them.", w.RentOwed))
+			n.townLetter(w.PlayerID, LetterRentDue, fmt.Sprintf(
+				"Dear resident of %s,\n\nYou couldn't cover this period's rent. You owe %d coins, "+
+					"which will be collected when you have them.\n\n%s",
+				n.address(home), w.RentOwed, n.townHallName()))
 		}
 		n.sendWallet(w, nil) // the next due time changed
 	}
@@ -169,6 +171,13 @@ func (n *Neighborhood) settle(p Player) {
 		Kind: EntryStartingFunds, Amount: startingCoins,
 		Description: "Welcome to " + n.streetName, Counterparty: n.streetName + " welcome committee",
 	})
+	if home := n.homeOf(p.ID); home != nil {
+		n.townLetter(p.ID, LetterWelcome, fmt.Sprintf(
+			"Welcome to %s!\n\nYour mailbox is by your front door. Stand there to send letters "+
+				"to your neighbors, with things from your backpack if you like, and to take out "+
+				"anything they send you. Letters can be read from anywhere.\n\n%s",
+			n.address(home), n.townHallName()))
+	}
 	n.dirty = true
 }
 

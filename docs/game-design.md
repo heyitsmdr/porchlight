@@ -113,7 +113,7 @@ Rent and taxes go to the treasury, the treasury funds contracts, and contract wa
 
 **Proposed**
 
-- Unpaid rent is recorded as owed and collected when the player next has the coins. For now it only sends a warning; eviction comes later.
+- Unpaid rent is recorded as owed and collected when the player next has the coins. For now it only sends a warning letter; eviction comes later.
 
 **Eviction**
 
@@ -302,10 +302,20 @@ Every house has a mailbox that sends and receives items with anyone in the game.
 - NPC shops sell basic goods.
 - Trading posts let players sell to their own neighborhood.
 - Players can list items for sale to their zone or region. They put the items in their mailbox, where the items are collected and mailed to the buyer.
+- First mail slice: every house has a mailbox. Players send a short letter, with items from their backpack attached, to another address on their street. Sending and taking attached items only work while standing at your own mailbox.
+- Mail takes real time to arrive. Within the prototype street it is a flat delay.
+- The town sends letters too. A rent warning arrives as a letter from the town hall instead of a passing notice.
+- Players are told when mail arrives.
 
 **Proposed**
 
 - Mail takes real time to arrive, scaled by distance: quick within a neighborhood, about an hour across a zone, longer across a region.
+- Letters can be read from anywhere, including the glance window. Only sending and taking items need you at the mailbox. The prototype works this way.
+- New residents get a welcome letter. The prototype sends one.
+- The mailbox flag goes up on your house while you have unread mail. The prototype does this.
+- A mailbox holds a limited number of letters. Sending to a full mailbox is refused, except for letters from the town.
+- Attached items stay with the letter until the recipient takes them, and a letter can't be thrown away while it still holds items.
+- Coins can be sent by mail, so neighbors can pay each other for trades.
 
 ## Governance
 

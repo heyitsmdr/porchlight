@@ -29,7 +29,10 @@ type Snapshot struct {
 	// first. They are appended to storage; saving one twice is harmless.
 	Journal []JournalEntry
 
-	// The last item and journal IDs handed out.
+	// Letters on their way or in a mailbox, ordered by ID.
+	Letters []Letter
+
+	// The last item and journal IDs handed out. Letters share the item sequence.
 	LastObjectID, LastJournalID int64
 }
 
@@ -100,6 +103,13 @@ func (n *Neighborhood) snapshot() *Snapshot {
 	sort.Slice(s.Containers, func(i, j int) bool { return s.Containers[i].ID < s.Containers[j].ID })
 	sort.Slice(s.Items, func(i, j int) bool { return s.Items[i].ID < s.Items[j].ID })
 
+	for _, l := range n.letters {
+		c := *l
+		c.Items = append([]LetterItem(nil), l.Items...)
+		s.Letters = append(s.Letters, c)
+	}
+	sort.Slice(s.Letters, func(i, j int) bool { return s.Letters[i].ID < s.Letters[j].ID })
+
 	saved := n.savedJournalID.Load()
 	keep := n.unsaved[:0]
 	for _, e := range n.unsaved {
@@ -156,4 +166,18 @@ func (n *Neighborhood) restoreHoldings(s *Snapshot) error {
 		inv.Items[it.ID] = &it
 	}
 	return nil
+}
+
+// restoreMail loads letters for players who still live here. Letters whose
+// delivery time passed while the server was down are simply in the mailbox.
+func (n *Neighborhood) restoreMail(s *Snapshot, now time.Time) {
+	for _, l := range s.Letters {
+		if n.homeOf(l.ToID) == nil {
+			continue // the recipient moved away
+		}
+		l := l
+		l.Items = append([]LetterItem(nil), l.Items...)
+		l.delivered = !now.Before(l.DeliverAt)
+		n.letters[l.ID] = &l
+	}
 }

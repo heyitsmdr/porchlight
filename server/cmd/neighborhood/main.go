@@ -32,6 +32,7 @@ func main() {
 	saveEvery := flag.Duration("save", 10*time.Second, "how often to save changed state")
 	rent := flag.Int64("rent", 20, "coins charged per rent period")
 	rentEvery := flag.Duration("rent-every", 10*time.Minute, "how often rent is charged")
+	mailDelay := flag.Duration("mail", time.Minute, "how long a letter takes to arrive")
 	flag.Parse()
 
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
@@ -45,6 +46,7 @@ func main() {
 		SaveEvery:  *saveEvery,
 		RentAmount: *rent,
 		RentEvery:  *rentEvery,
+		MailDelay:  *mailDelay,
 		Log:        log,
 	}, log); err != nil {
 		log.Error("server failed", "err", err)
@@ -104,7 +106,7 @@ func run(addr, dbPath string, grow time.Duration, cfg sim.Config, log *slog.Logg
 		srv.Shutdown(shutdownCtx)
 	}()
 
-	log.Info("neighborhood server listening", "addr", "ws://"+addr+"/ws", "db", dbPath, "tick", cfg.Tick, "grow", grow, "rent", cfg.RentAmount, "rent_every", cfg.RentEvery)
+	log.Info("neighborhood server listening", "addr", "ws://"+addr+"/ws", "db", dbPath, "tick", cfg.Tick, "grow", grow, "rent", cfg.RentAmount, "rent_every", cfg.RentEvery, "mail", cfg.MailDelay)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		stop()
 		return err

@@ -135,6 +135,31 @@ var migrations = [][]string{
 		)`,
 		`CREATE INDEX items_container ON items (container_id)`,
 	},
+	4: {
+		// Mail on its way or in a mailbox. from_id is NULL for town letters.
+		`CREATE TABLE letters (
+			id              BIGINT PRIMARY KEY,
+			neighborhood_id TEXT NOT NULL REFERENCES neighborhoods(id),
+			kind            TEXT NOT NULL,
+			from_id         TEXT REFERENCES players(id),
+			from_name       TEXT NOT NULL,
+			from_address    TEXT NOT NULL,
+			to_id           TEXT NOT NULL REFERENCES players(id),
+			body            TEXT NOT NULL,
+			sent_at_ms      BIGINT NOT NULL,
+			deliver_at_ms   BIGINT NOT NULL,
+			is_read         BOOLEAN NOT NULL
+		)`,
+		`CREATE INDEX letters_neighborhood ON letters (neighborhood_id)`,
+		// Items attached to a letter, in the order they were attached.
+		`CREATE TABLE letter_items (
+			letter_id BIGINT NOT NULL REFERENCES letters(id),
+			position  INTEGER NOT NULL,
+			type_id   TEXT NOT NULL,
+			quantity  BIGINT NOT NULL CHECK (quantity > 0),
+			PRIMARY KEY (letter_id, position)
+		)`,
+	},
 }
 
 func (s *Store) migrate(ctx context.Context) error {

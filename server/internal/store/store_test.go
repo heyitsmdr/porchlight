@@ -166,3 +166,51 @@ func TestHoldingsAndJournal(t *testing.T) {
 		t.Fatalf("Bob has no entries, got %+v", page)
 	}
 }
+
+func TestMailRoundTrip(t *testing.T) {
+	ctx := context.Background()
+	s, _ := openTest(t)
+	alice, _ := s.DevSignIn(ctx, "token-a", "Alice")
+	bob, _ := s.DevSignIn(ctx, "token-b", "Bob")
+	at := time.UnixMilli(1_800_000_000_000)
+
+	snap := &sim.Snapshot{
+		ID: "dev", StreetName: "Elm Street", PlotWidth: 2, PlotHeight: 2,
+		Plots: []sim.PlotSnapshot{{ID: 1, Number: 1, OwnerID: alice.ID}, {ID: 2, Number: 2, OwnerID: bob.ID}},
+		Letters: []sim.Letter{
+			{ID: 5, Kind: sim.LetterWelcome, FromName: "Elm Street town hall", ToID: bob.ID,
+				Body: "Welcome!", SentAt: at, DeliverAt: at, Read: true},
+			{ID: 9, Kind: sim.LetterPersonal, FromID: alice.ID, FromName: "Alice", FromAddress: "1 Elm Street",
+				ToID: bob.ID, Body: "Seeds", SentAt: at, DeliverAt: at.Add(time.Minute),
+				Items: []sim.LetterItem{{TypeID: "tomato_seed", Quantity: 2}, {TypeID: "tomato", Quantity: 1}}},
+		},
+		LastObjectID: 9,
+	}
+	if err := s.SaveNeighborhood(ctx, snap); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	// Saving again with a letter thrown away removes it.
+	snap.Letters = snap.Letters[1:]
+	if err := s.SaveNeighborhood(ctx, snap); err != nil {
+		t.Fatalf("second save: %v", err)
+	}
+
+	got, err := s.LoadNeighborhood(ctx, "dev")
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	if len(got.Letters) != 1 {
+		t.Fatalf("want one letter, got %+v", got.Letters)
+	}
+	l := got.Letters[0]
+	if l.ID != 9 || l.Kind != sim.LetterPersonal || l.FromID != alice.ID || l.FromAddress != "1 Elm Street" ||
+		l.ToID != bob.ID || l.Read || !l.DeliverAt.Equal(at.Add(time.Minute)) {
+		t.Fatalf("bad letter: %+v", l)
+	}
+	if len(l.Items) != 2 || l.Items[0] != (sim.LetterItem{TypeID: "tomato_seed", Quantity: 2}) || l.Items[1].TypeID != "tomato" {
+		t.Fatalf("bad attachments: %+v", l.Items)
+	}
+	if got.LastObjectID != 9 {
+		t.Fatalf("last object ID %d, want 9 (letters share the sequence)", got.LastObjectID)
+	}
+}

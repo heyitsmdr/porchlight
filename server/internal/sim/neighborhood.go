@@ -58,6 +58,7 @@ type Neighborhood struct {
 
 	rentAmount int64
 	rentEvery  time.Duration
+	mailDelay  time.Duration
 
 	joins   chan *Session
 	leaves  chan *Session
@@ -74,7 +75,10 @@ type Neighborhood struct {
 	inventories map[string]*Inventory
 	treasury    int64
 
-	// Last IDs handed out. Items and containers share one sequence.
+	// Every letter on its way or in a mailbox, by ID.
+	letters map[int64]*Letter
+
+	// Last IDs handed out. Items, containers and letters share one sequence.
 	nextObjectID  int64
 	nextJournalID int64
 
@@ -113,6 +117,8 @@ type Config struct {
 	RentAmount int64         // coins per rent period; defaults to 20
 	RentEvery  time.Duration // defaults to 24h
 
+	MailDelay time.Duration // how long a letter takes to arrive; defaults to 1m
+
 	// The last item and journal IDs already used in storage, for a new
 	// neighborhood. Restore takes them from the snapshot instead.
 	LastObjectID, LastJournalID int64
@@ -136,6 +142,9 @@ func (cfg *Config) defaults() {
 	}
 	if cfg.RentEvery <= 0 {
 		cfg.RentEvery = 24 * time.Hour
+	}
+	if cfg.MailDelay <= 0 {
+		cfg.MailDelay = defaultMailDelay
 	}
 	if cfg.Now == nil {
 		cfg.Now = time.Now
@@ -192,6 +201,7 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 	if err := n.restoreHoldings(s); err != nil {
 		return nil, err
 	}
+	n.restoreMail(s, now)
 	return n, nil
 }
 
@@ -209,6 +219,8 @@ func newNeighborhood(cfg Config, id, street string, w, h int) *Neighborhood {
 		journal:     cfg.Journal,
 		rentAmount:  cfg.RentAmount,
 		rentEvery:   cfg.RentEvery,
+		mailDelay:   cfg.MailDelay,
+		letters:     make(map[int64]*Letter),
 		calls:       make(chan func(), 16),
 		wallets:     make(map[string]*Wallet),
 		inventories: make(map[string]*Inventory),
@@ -282,6 +294,7 @@ func (n *Neighborhood) Run(ctx context.Context) {
 				}
 			}
 			n.chargeRent(now)
+			n.deliverMail(now)
 		case <-saveTick:
 			if n.saveFailed.Swap(false) {
 				n.dirty = true
@@ -378,6 +391,7 @@ func (n *Neighborhood) join(s *Session) {
 	for _, sh := range n.shops {
 		w.Shops = append(w.Shops, shopToProto(sh))
 	}
+	w.Mail = n.deliveredMail(s.Player.ID)
 	n.send(s, &pb.ServerMessage{Msg: &pb.ServerMessage_Welcome{Welcome: w}})
 	n.log.Info("player joined", "player", s.Player.Name, "address", n.address(home), "players", len(n.sessions))
 }
@@ -473,6 +487,14 @@ func (n *Neighborhood) handle(in intent) {
 		err = n.sell(player, m.SellItem.ShopId, m.SellItem.ItemId, m.SellItem.Quantity)
 	case *pb.ClientMessage_GetWalletJournal:
 		n.sendJournal(in.session, m.GetWalletJournal)
+	case *pb.ClientMessage_SendMail:
+		err = n.sendMail(player, m.SendMail, now)
+	case *pb.ClientMessage_OpenLetter:
+		err = n.openLetter(player, m.OpenLetter.LetterId)
+	case *pb.ClientMessage_TakeLetterItems:
+		err = n.takeLetterItems(player, m.TakeLetterItems.LetterId)
+	case *pb.ClientMessage_DeleteLetter:
+		err = n.deleteLetter(player, m.DeleteLetter.LetterId)
 	case *pb.ClientMessage_Join:
 		// already joined; ignore repeats
 	}

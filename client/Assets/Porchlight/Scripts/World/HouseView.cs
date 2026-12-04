@@ -17,10 +17,14 @@ namespace Porchlight.Client.World
         static readonly Color Door = new Color(0.35f, 0.22f, 0.14f);
         static readonly Color LampOff = new Color(0.25f, 0.25f, 0.25f);
         static readonly Color LampOn = new Color(1f, 0.85f, 0.45f);
+        static readonly Color MailboxColor = new Color(0.3f, 0.38f, 0.55f);
+        static readonly Color FlagColor = new Color(0.85f, 0.2f, 0.15f);
 
         Renderer walls;
         Renderer lamp;
         Light porchLight;
+        Transform flag;
+        bool flagUp;
 
         /// <summary>The front of the house: where the label and door are.</summary>
         public Vector3 Front { get; private set; }
@@ -46,6 +50,15 @@ namespace Porchlight.Client.World
             var lampGo = Shapes.Box(go.transform, "Porch lamp", lampPos, new Vector3(0.2f, 0.25f, 0.2f), LampOff);
             view.lamp = lampGo.GetComponent<Renderer>();
 
+            // A mailbox on a post beside the front path, with a flag that
+            // goes up while there is unread mail.
+            var boxPos = view.Front + toStreet * 1.2f + Vector3.left * 0.9f;
+            Shapes.Box(go.transform, "Mailbox post", boxPos, new Vector3(0.1f, 0.9f, 0.1f), Door);
+            Shapes.Box(go.transform, "Mailbox", boxPos + Vector3.up * 0.9f, new Vector3(0.3f, 0.25f, 0.45f), MailboxColor);
+            view.flag = Shapes.Box(go.transform, "Mailbox flag", boxPos + new Vector3(0.17f, 0.95f, 0f),
+                new Vector3(0.04f, 0.3f, 0.12f), FlagColor).transform;
+            view.flag.gameObject.SetActive(false);
+
             var lightGo = new GameObject("Porch light");
             lightGo.transform.SetParent(go.transform, false);
             lightGo.transform.localPosition = lampPos + toStreet * 0.4f;
@@ -56,6 +69,13 @@ namespace Porchlight.Client.World
             view.porchLight.intensity = 3f;
             view.porchLight.enabled = false;
             return view;
+        }
+
+        public void SetMailFlag(bool up)
+        {
+            if (up == flagUp) return;
+            flagUp = up;
+            flag.gameObject.SetActive(up);
         }
 
         public void SetOccupied(bool occupied) => Shapes.SetColor(walls, occupied ? LivedInWalls : VacantWalls);

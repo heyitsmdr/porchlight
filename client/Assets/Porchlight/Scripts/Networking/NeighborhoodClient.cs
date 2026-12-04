@@ -32,6 +32,7 @@ namespace Porchlight.Client.Networking
         public event Action<WalletUpdate> WalletUpdated;
         public event Action<WalletJournal> WalletJournalReceived;
         public event Action<string> NoticeReceived;
+        public event Action<MailUpdate> MailUpdated;
 
         public ConnectionState State => connection?.State ?? ConnectionState.Disconnected;
         public string LastError => connection?.LastError;
@@ -104,6 +105,9 @@ namespace Porchlight.Client.Networking
                         break;
                     case ServerMessage.MsgOneofCase.WalletJournal:
                         WalletJournalReceived?.Invoke(message.WalletJournal);
+                        break;
+                    case ServerMessage.MsgOneofCase.MailUpdate:
+                        MailUpdated?.Invoke(message.MailUpdate);
                         break;
                     case ServerMessage.MsgOneofCase.Notice:
                         NoticeReceived?.Invoke(message.Notice.Message);

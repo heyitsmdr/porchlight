@@ -47,6 +47,7 @@ func startServer(t *testing.T, dbPath string) *server {
 		Save:      db.SaveNeighborhood,
 		Journal:   db.Journal,
 		SaveEvery: time.Hour, // only the final save on stop
+		MailDelay: 100 * time.Millisecond,
 		Log:       quiet,
 	}
 	var n *sim.Neighborhood
@@ -318,5 +319,63 @@ func TestStreetPresenceAndMovement(t *testing.T) {
 	b.conn.Close(websocket.StatusNormalClosure, "")
 	if l := a.recv().GetPlayerLeft(); l == nil || l.PlayerId != wb.PlayerId {
 		t.Fatalf("want Bob to go offline, got %v", l)
+	}
+}
+
+// Alice mails Bob seeds from her door; the letter arrives after the delay
+// and is still in Bob's mailbox, items and all, after a restart.
+func TestMailBetweenNeighbors(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	dbPath := filepath.Join(t.TempDir(), "test.db")
+	srv := startServer(t, dbPath)
+
+	alice := dial(t, ctx, srv.url)
+	aw := alice.join("Alice", tokenA)
+	bob := dial(t, ctx, srv.url)
+	bw := bob.join("Bob", tokenB)
+	if len(bw.Mail) != 1 || bw.Mail[0].FromName != "Elm Street town hall" {
+		t.Fatalf("Bob should start with a welcome letter, got %v", bw.Mail)
+	}
+	var seeds int64
+	for _, it := range aw.Items {
+		if it.TypeId == "tomato_seed" {
+			seeds = it.Id
+		}
+	}
+	bobHouse := bw.Plots[bw.HomePlotId-1].HouseNumber
+
+	// New residents start at their front door, by the mailbox.
+	alice.send(&pb.ClientMessage{Msg: &pb.ClientMessage_SendMail{SendMail: &pb.SendMail{
+		ToHouseNumber: bobHouse, Body: "For your garden",
+		Items: []*pb.MailAttachment{{ItemId: seeds, Quantity: 3}},
+	}}})
+
+	var letter *pb.Letter
+	for letter == nil {
+		m := bob.recv()
+		if u := m.GetMailUpdate(); u != nil && u.Arrived {
+			letter = u.Letters[0]
+		} else if e := m.GetError(); e != nil {
+			t.Fatalf("server error: %s", e.Message)
+		}
+	}
+	if letter.FromName != "Alice" || letter.Body != "For your garden" || len(letter.Items) != 1 || letter.Items[0].Quantity != 3 {
+		t.Fatalf("letter: %v", letter)
+	}
+
+	srv.stop()
+	srv = startServer(t, dbPath)
+	defer srv.stop()
+	bob = dial(t, ctx, srv.url)
+	bw = bob.join("Bob", tokenB)
+	var kept *pb.Letter
+	for _, l := range bw.Mail {
+		if l.Id == letter.Id {
+			kept = l
+		}
+	}
+	if kept == nil || len(kept.Items) != 1 || kept.Items[0].TypeId != "tomato_seed" {
+		t.Fatalf("letter should survive a restart, got %v", bw.Mail)
 	}
 }

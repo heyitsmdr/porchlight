@@ -8,16 +8,17 @@ import (
 	"github.com/heyitsmdr/porchlight/server/internal/sim"
 )
 
-// LastIDs returns the largest item or container ID and journal entry ID
+// LastIDs returns the largest item, container or letter ID and journal entry ID
 // in storage, so a new neighborhood doesn't reuse them.
 func (s *Store) LastIDs(ctx context.Context) (object, journal int64, err error) {
-	var containers, items int64
+	var containers, items, letters int64
 	err = s.db.QueryRowContext(ctx,
 		`SELECT
 		   (SELECT COALESCE(MAX(id), 0) FROM containers),
 		   (SELECT COALESCE(MAX(id), 0) FROM items),
-		   (SELECT COALESCE(MAX(id), 0) FROM wallet_journal)`).Scan(&containers, &items, &journal)
-	return max(containers, items), journal, err
+		   (SELECT COALESCE(MAX(id), 0) FROM letters),
+		   (SELECT COALESCE(MAX(id), 0) FROM wallet_journal)`).Scan(&containers, &items, &letters, &journal)
+	return max(containers, items, letters), journal, err
 }
 
 // loadHoldings fills in the treasury, IDs and the wallets and inventories

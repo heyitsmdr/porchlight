@@ -220,12 +220,12 @@ func TestRentIsChargedAndOwedRentCollected(t *testing.T) {
 	}
 	var warned bool
 	for _, m := range e.drain(s) {
-		if n := m.GetNotice(); n != nil && strings.Contains(n.Message, "owe 10") {
+		if u := m.GetMailUpdate(); u != nil && u.Arrived && strings.Contains(u.Letters[0].Body, "owe 10") {
 			warned = true
 		}
 	}
 	if !warned {
-		t.Fatal("want a notice about owed rent")
+		t.Fatal("want a letter about owed rent")
 	}
 
 	// A sale pays off what's owed.

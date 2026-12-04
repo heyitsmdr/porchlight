@@ -125,7 +125,10 @@ namespace Porchlight.Client.Economy
 
         /// <summary>Whether the player standing at <paramref name="position"/> can use the container.</summary>
         public bool CanReach(Container c, Vector3 position) =>
-            c.Kind != ContainerKind.HouseStorage || Flat(position - Door).magnitude <= StorageReach;
+            c.Kind != ContainerKind.HouseStorage || AtDoor(position);
+
+        /// <summary>Whether <paramref name="position"/> is at the player's front door, by the storage and mailbox.</summary>
+        public bool AtDoor(Vector3 position) => Flat(position - Door).magnitude <= StorageReach;
 
         /// <summary>The shop the player is standing at, or null.</summary>
         public Shop ShopAt(Vector3 position) =>
