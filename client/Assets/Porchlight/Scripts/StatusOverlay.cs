@@ -1,4 +1,5 @@
 using Porchlight.Client.Networking;
+using Porchlight.Client.World;
 using UnityEngine;
 
 namespace Porchlight.Client
@@ -11,13 +12,15 @@ namespace Porchlight.Client
         const float ErrorSeconds = 4f;
 
         [SerializeField] NeighborhoodClient client;
+        [SerializeField] NeighborhoodView neighborhood;
 
         string error;
         float errorUntil;
 
-        public void Bind(NeighborhoodClient neighborhoodClient)
+        public void Bind(NeighborhoodClient neighborhoodClient, NeighborhoodView neighborhoodView)
         {
             client = neighborhoodClient;
+            neighborhood = neighborhoodView;
             client.ErrorReceived += OnError;
         }
 
@@ -35,11 +38,13 @@ namespace Porchlight.Client
         void OnGUI()
         {
             if (client == null) return;
-            GUILayout.BeginArea(new Rect(10, 10, 420, 140), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(10, 10, 440, 170), GUI.skin.box);
             var state = client.State == ConnectionState.Disconnected && client.LastError != null
                 ? $"Disconnected ({client.LastError}), retrying"
                 : client.State.ToString();
             GUILayout.Label($"Server {client.ServerUrl}: {state}");
+            if (client.State == ConnectionState.Connected && client.HomePlotId != 0)
+                GUILayout.Label($"Signed in as {client.PlayerName}, living at {neighborhood?.Home?.Address}. {neighborhood?.OnlineCount} online.");
             GUILayout.Label("WASD move · hold right mouse to turn the camera · scroll to zoom");
             GUILayout.Label("Right-click a tile for actions · double-click to plant or harvest");
             if (error != null && Time.unscaledTime < errorUntil) GUILayout.Label($"Server: {error}");

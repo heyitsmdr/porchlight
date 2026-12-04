@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 namespace Porchlight.Client.Controls
 {
     /// <summary>
-    /// WASD movement relative to the camera's heading. Cosmetic for now: the
-    /// server doesn't track player positions yet, so this is local only.
+    /// WASD movement relative to the camera's heading. The character moves
+    /// locally at once; LocalPlayerSync reports it to the server.
     /// </summary>
     public sealed class PlayerMover : MonoBehaviour
     {

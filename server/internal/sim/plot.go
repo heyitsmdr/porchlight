@@ -88,10 +88,19 @@ var (
 	ErrUnknownCrop    = errors.New("unknown crop")
 	ErrNothingPlanted = errors.New("nothing is planted there")
 	ErrNotRipe        = errors.New("that crop isn't ripe yet")
+	ErrNoSuchPlot     = errors.New("there is no such plot")
+	ErrNotYourPlot    = errors.New("that isn't your plot")
 )
 
 // Plot is a player's piece of land: a grid of soil tiles.
 type Plot struct {
+	ID     int // stable within its neighborhood, starting at 1
+	Number int // house number on the street
+
+	// OwnerID is the player who lives here, empty while the plot is vacant.
+	OwnerID   string
+	OwnerName string
+
 	Width, Height int
 	Tiles         []Tile // row-major: index = y*Width + x
 

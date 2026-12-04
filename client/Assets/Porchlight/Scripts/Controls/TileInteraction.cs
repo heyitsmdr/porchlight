@@ -3,6 +3,7 @@ using Porchlight.Client.Networking;
 using Porchlight.Client.World;
 using Porchlight.Protocol;
 using UnityEngine;
+using Rect = UnityEngine.Rect;
 
 namespace Porchlight.Client.Controls
 {
@@ -100,6 +101,7 @@ namespace Porchlight.Client.Controls
 
         static ClientMessage MainAction(TileView tile)
         {
+            if (!tile.Plot.IsHome) return null; // the server would refuse anyway
             if (tile.Crop == null) return Plant(tile, "tomato");
             if (tile.Crop.Stage == CropStage.Ripe) return Harvest(tile);
             return null;
@@ -107,19 +109,25 @@ namespace Porchlight.Client.Controls
 
         static ClientMessage Plant(TileView tile, string kind) => new ClientMessage
         {
-            PlantSeed = new PlantSeed { X = tile.X, Y = tile.Y, CropKind = kind },
+            PlantSeed = new PlantSeed { PlotId = tile.Plot.Id, X = tile.X, Y = tile.Y, CropKind = kind },
         };
 
         static ClientMessage Harvest(TileView tile) => new ClientMessage
         {
-            Harvest = new Protocol.Harvest { X = tile.X, Y = tile.Y },
+            Harvest = new Protocol.Harvest { PlotId = tile.Plot.Id, X = tile.X, Y = tile.Y },
         };
 
         void BuildMenu(TileView tile)
         {
             menuItems.Clear();
             var crop = tile.Crop;
-            if (crop == null)
+            if (!tile.Plot.IsHome)
+            {
+                var owner = string.IsNullOrEmpty(tile.Plot.OwnerName) ? "A vacant plot" : $"{tile.Plot.OwnerName}'s garden";
+                var growing = crop == null ? "nothing planted" : $"{crop.Kind}, {crop.Stage.ToString().ToLowerInvariant()}";
+                menuItems.Add(new MenuItem { Label = $"{owner}: {growing}" });
+            }
+            else if (crop == null)
             {
                 menuItems.Add(new MenuItem { Label = "Plant tomato", Intent = Plant(tile, "tomato") });
             }
@@ -163,7 +171,7 @@ namespace Porchlight.Client.Controls
             }
 
             BuildMenu(menuTile); // keep the countdown and options live
-            GUILayout.BeginArea(menuRect, $"Tile {menuTile.X},{menuTile.Y}", GUI.skin.window);
+            GUILayout.BeginArea(menuRect, $"{menuTile.Plot.Address}, tile {menuTile.X},{menuTile.Y}", GUI.skin.window);
             foreach (var item in menuItems)
             {
                 if (item.Intent == null)

@@ -37,14 +37,14 @@ namespace Porchlight.Client.Networking
         public bool TryReceive(out ServerMessage message) => inbox.TryDequeue(out message);
 
         /// <summary>Connects, sends Join, then keeps receiving in the background.</summary>
-        public async Task ConnectAsync(Uri uri, string playerName)
+        public async Task ConnectAsync(Uri uri, Join join)
         {
             state = ConnectionState.Connecting;
             try
             {
                 await socket.ConnectAsync(uri, cts.Token).ConfigureAwait(false);
                 state = ConnectionState.Connected;
-                await SendAsync(new ClientMessage { Join = new Join { PlayerName = playerName } }).ConfigureAwait(false);
+                await SendAsync(new ClientMessage { Join = join }).ConfigureAwait(false);
                 _ = Task.Run(ReceiveLoop);
             }
             catch (Exception e)

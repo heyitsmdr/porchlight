@@ -26,6 +26,9 @@ namespace Porchlight.Client.Controls
         /// <summary>The camera's heading, for moving relative to the view.</summary>
         public float Yaw => yaw;
 
+        /// <summary>Turns the camera to look along a heading, in degrees clockwise from +z.</summary>
+        public void Face(float heading) => yaw = heading;
+
         public void Bind(Transform followTarget, PointerGestures pointerGestures)
         {
             target = followTarget;

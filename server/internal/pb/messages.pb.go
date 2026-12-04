@@ -27,6 +27,55 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type StreetSide int32
+
+const (
+	StreetSide_STREET_SIDE_UNSPECIFIED StreetSide = 0
+	StreetSide_STREET_SIDE_NORTH       StreetSide = 1 // +z of the street; odd house numbers
+	StreetSide_STREET_SIDE_SOUTH       StreetSide = 2 // -z of the street; even house numbers
+)
+
+// Enum value maps for StreetSide.
+var (
+	StreetSide_name = map[int32]string{
+		0: "STREET_SIDE_UNSPECIFIED",
+		1: "STREET_SIDE_NORTH",
+		2: "STREET_SIDE_SOUTH",
+	}
+	StreetSide_value = map[string]int32{
+		"STREET_SIDE_UNSPECIFIED": 0,
+		"STREET_SIDE_NORTH":       1,
+		"STREET_SIDE_SOUTH":       2,
+	}
+)
+
+func (x StreetSide) Enum() *StreetSide {
+	p := new(StreetSide)
+	*p = x
+	return p
+}
+
+func (x StreetSide) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (StreetSide) Descriptor() protoreflect.EnumDescriptor {
+	return file_porchlight_v1_messages_proto_enumTypes[0].Descriptor()
+}
+
+func (StreetSide) Type() protoreflect.EnumType {
+	return &file_porchlight_v1_messages_proto_enumTypes[0]
+}
+
+func (x StreetSide) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use StreetSide.Descriptor instead.
+func (StreetSide) EnumDescriptor() ([]byte, []int) {
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{0}
+}
+
 type CropStage int32
 
 const (
@@ -66,11 +115,11 @@ func (x CropStage) String() string {
 }
 
 func (CropStage) Descriptor() protoreflect.EnumDescriptor {
-	return file_porchlight_v1_messages_proto_enumTypes[0].Descriptor()
+	return file_porchlight_v1_messages_proto_enumTypes[1].Descriptor()
 }
 
 func (CropStage) Type() protoreflect.EnumType {
-	return &file_porchlight_v1_messages_proto_enumTypes[0]
+	return &file_porchlight_v1_messages_proto_enumTypes[1]
 }
 
 func (x CropStage) Number() protoreflect.EnumNumber {
@@ -79,7 +128,7 @@ func (x CropStage) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CropStage.Descriptor instead.
 func (CropStage) EnumDescriptor() ([]byte, []int) {
-	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{0}
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{1}
 }
 
 type ClientMessage struct {
@@ -89,6 +138,7 @@ type ClientMessage struct {
 	//	*ClientMessage_Join
 	//	*ClientMessage_PlantSeed
 	//	*ClientMessage_Harvest
+	//	*ClientMessage_Move
 	Msg           isClientMessage_Msg `protobuf_oneof:"msg"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -158,6 +208,15 @@ func (x *ClientMessage) GetHarvest() *Harvest {
 	return nil
 }
 
+func (x *ClientMessage) GetMove() *Move {
+	if x != nil {
+		if x, ok := x.Msg.(*ClientMessage_Move); ok {
+			return x.Move
+		}
+	}
+	return nil
+}
+
 type isClientMessage_Msg interface {
 	isClientMessage_Msg()
 }
@@ -174,11 +233,17 @@ type ClientMessage_Harvest struct {
 	Harvest *Harvest `protobuf:"bytes,3,opt,name=harvest,proto3,oneof"`
 }
 
+type ClientMessage_Move struct {
+	Move *Move `protobuf:"bytes,4,opt,name=move,proto3,oneof"`
+}
+
 func (*ClientMessage_Join) isClientMessage_Msg() {}
 
 func (*ClientMessage_PlantSeed) isClientMessage_Msg() {}
 
 func (*ClientMessage_Harvest) isClientMessage_Msg() {}
+
+func (*ClientMessage_Move) isClientMessage_Msg() {}
 
 type ServerMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -187,6 +252,10 @@ type ServerMessage struct {
 	//	*ServerMessage_Welcome
 	//	*ServerMessage_TileUpdate
 	//	*ServerMessage_Error
+	//	*ServerMessage_PlotUpdate
+	//	*ServerMessage_PlayerJoined
+	//	*ServerMessage_PlayerLeft
+	//	*ServerMessage_PlayerMoved
 	Msg           isServerMessage_Msg `protobuf_oneof:"msg"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -256,6 +325,42 @@ func (x *ServerMessage) GetError() *Error {
 	return nil
 }
 
+func (x *ServerMessage) GetPlotUpdate() *PlotUpdate {
+	if x != nil {
+		if x, ok := x.Msg.(*ServerMessage_PlotUpdate); ok {
+			return x.PlotUpdate
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetPlayerJoined() *PlayerJoined {
+	if x != nil {
+		if x, ok := x.Msg.(*ServerMessage_PlayerJoined); ok {
+			return x.PlayerJoined
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetPlayerLeft() *PlayerLeft {
+	if x != nil {
+		if x, ok := x.Msg.(*ServerMessage_PlayerLeft); ok {
+			return x.PlayerLeft
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetPlayerMoved() *PlayerMoved {
+	if x != nil {
+		if x, ok := x.Msg.(*ServerMessage_PlayerMoved); ok {
+			return x.PlayerMoved
+		}
+	}
+	return nil
+}
+
 type isServerMessage_Msg interface {
 	isServerMessage_Msg()
 }
@@ -272,16 +377,49 @@ type ServerMessage_Error struct {
 	Error *Error `protobuf:"bytes,3,opt,name=error,proto3,oneof"`
 }
 
+type ServerMessage_PlotUpdate struct {
+	PlotUpdate *PlotUpdate `protobuf:"bytes,4,opt,name=plot_update,json=plotUpdate,proto3,oneof"`
+}
+
+type ServerMessage_PlayerJoined struct {
+	PlayerJoined *PlayerJoined `protobuf:"bytes,5,opt,name=player_joined,json=playerJoined,proto3,oneof"`
+}
+
+type ServerMessage_PlayerLeft struct {
+	PlayerLeft *PlayerLeft `protobuf:"bytes,6,opt,name=player_left,json=playerLeft,proto3,oneof"`
+}
+
+type ServerMessage_PlayerMoved struct {
+	PlayerMoved *PlayerMoved `protobuf:"bytes,7,opt,name=player_moved,json=playerMoved,proto3,oneof"`
+}
+
 func (*ServerMessage_Welcome) isServerMessage_Msg() {}
 
 func (*ServerMessage_TileUpdate) isServerMessage_Msg() {}
 
 func (*ServerMessage_Error) isServerMessage_Msg() {}
 
-// First message on a connection.
+func (*ServerMessage_PlotUpdate) isServerMessage_Msg() {}
+
+func (*ServerMessage_PlayerJoined) isServerMessage_Msg() {}
+
+func (*ServerMessage_PlayerLeft) isServerMessage_Msg() {}
+
+func (*ServerMessage_PlayerMoved) isServerMessage_Msg() {}
+
+// First message on a connection. It signs the player in and joins their
+// neighborhood. The server replies with Welcome, or with Error and closes.
 type Join struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PlayerName    string                 `protobuf:"bytes,1,opt,name=player_name,json=playerName,proto3" json:"player_name,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Display name. The server trims it and may shorten it.
+	PlayerName string `protobuf:"bytes,1,opt,name=player_name,json=playerName,proto3" json:"player_name,omitempty"`
+	// How the player proves who they are. Password and Steam sign-in will be
+	// added here as new cases.
+	//
+	// Types that are valid to be assigned to Credential:
+	//
+	//	*Join_DevToken
+	Credential    isJoin_Credential `protobuf_oneof:"credential"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -323,11 +461,41 @@ func (x *Join) GetPlayerName() string {
 	return ""
 }
 
+func (x *Join) GetCredential() isJoin_Credential {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+func (x *Join) GetDevToken() string {
+	if x != nil {
+		if x, ok := x.Credential.(*Join_DevToken); ok {
+			return x.DevToken
+		}
+	}
+	return ""
+}
+
+type isJoin_Credential interface {
+	isJoin_Credential()
+}
+
+type Join_DevToken struct {
+	// Development only: a random secret the client generates once and keeps.
+	// The first Join with a new token creates an account for it.
+	DevToken string `protobuf:"bytes,2,opt,name=dev_token,json=devToken,proto3,oneof"`
+}
+
+func (*Join_DevToken) isJoin_Credential() {}
+
+// Plant and harvest are only allowed on the player's own plot.
 type PlantSeed struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	X             int32                  `protobuf:"varint,1,opt,name=x,proto3" json:"x,omitempty"`
 	Y             int32                  `protobuf:"varint,2,opt,name=y,proto3" json:"y,omitempty"`
 	CropKind      string                 `protobuf:"bytes,3,opt,name=crop_kind,json=cropKind,proto3" json:"crop_kind,omitempty"`
+	PlotId        int32                  `protobuf:"varint,4,opt,name=plot_id,json=plotId,proto3" json:"plot_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -383,10 +551,18 @@ func (x *PlantSeed) GetCropKind() string {
 	return ""
 }
 
+func (x *PlantSeed) GetPlotId() int32 {
+	if x != nil {
+		return x.PlotId
+	}
+	return 0
+}
+
 type Harvest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	X             int32                  `protobuf:"varint,1,opt,name=x,proto3" json:"x,omitempty"`
 	Y             int32                  `protobuf:"varint,2,opt,name=y,proto3" json:"y,omitempty"`
+	PlotId        int32                  `protobuf:"varint,3,opt,name=plot_id,json=plotId,proto3" json:"plot_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -435,19 +611,102 @@ func (x *Harvest) GetY() int32 {
 	return 0
 }
 
+func (x *Harvest) GetPlotId() int32 {
+	if x != nil {
+		return x.PlotId
+	}
+	return 0
+}
+
+// Where the player's character is, sent while it moves. The client moves its
+// own character straight away; the server checks the move and tells everyone
+// else. If the server refuses a move it sends a PlayerMoved for the player's
+// own ID, and the client snaps back to that position.
+type Move struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	X     float32                `protobuf:"fixed32,1,opt,name=x,proto3" json:"x,omitempty"`
+	Z     float32                `protobuf:"fixed32,2,opt,name=z,proto3" json:"z,omitempty"`
+	// Facing, in degrees clockwise from +z.
+	Heading       float32 `protobuf:"fixed32,3,opt,name=heading,proto3" json:"heading,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Move) Reset() {
+	*x = Move{}
+	mi := &file_porchlight_v1_messages_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Move) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Move) ProtoMessage() {}
+
+func (x *Move) ProtoReflect() protoreflect.Message {
+	mi := &file_porchlight_v1_messages_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Move.ProtoReflect.Descriptor instead.
+func (*Move) Descriptor() ([]byte, []int) {
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Move) GetX() float32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *Move) GetZ() float32 {
+	if x != nil {
+		return x.Z
+	}
+	return 0
+}
+
+func (x *Move) GetHeading() float32 {
+	if x != nil {
+		return x.Heading
+	}
+	return 0
+}
+
 // Sent once after Join, with the full state the client needs to draw.
 type Welcome struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Server clock at send time, so the client can work out its clock offset.
-	ServerTimeMs  int64 `protobuf:"varint,1,opt,name=server_time_ms,json=serverTimeMs,proto3" json:"server_time_ms,omitempty"`
-	Plot          *Plot `protobuf:"bytes,2,opt,name=plot,proto3" json:"plot,omitempty"`
+	ServerTimeMs int64 `protobuf:"varint,1,opt,name=server_time_ms,json=serverTimeMs,proto3" json:"server_time_ms,omitempty"`
+	// The signed-in player's account ID.
+	PlayerId string `protobuf:"bytes,3,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	// The plot the player lives on.
+	HomePlotId int32  `protobuf:"varint,4,opt,name=home_plot_id,json=homePlotId,proto3" json:"home_plot_id,omitempty"`
+	StreetName string `protobuf:"bytes,5,opt,name=street_name,json=streetName,proto3" json:"street_name,omitempty"`
+	// Every plot in the neighborhood, vacant or not.
+	Plots []*Plot `protobuf:"bytes,6,rep,name=plots,proto3" json:"plots,omitempty"`
+	// The street the plots face, and the area players can walk in.
+	Street *Rect `protobuf:"bytes,7,opt,name=street,proto3" json:"street,omitempty"`
+	Bounds *Rect `protobuf:"bytes,8,opt,name=bounds,proto3" json:"bounds,omitempty"`
+	// Everyone online, including the signed-in player.
+	Players       []*Player `protobuf:"bytes,9,rep,name=players,proto3" json:"players,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Welcome) Reset() {
 	*x = Welcome{}
-	mi := &file_porchlight_v1_messages_proto_msgTypes[5]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -459,7 +718,7 @@ func (x *Welcome) String() string {
 func (*Welcome) ProtoMessage() {}
 
 func (x *Welcome) ProtoReflect() protoreflect.Message {
-	mi := &file_porchlight_v1_messages_proto_msgTypes[5]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -472,7 +731,7 @@ func (x *Welcome) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Welcome.ProtoReflect.Descriptor instead.
 func (*Welcome) Descriptor() ([]byte, []int) {
-	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{5}
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Welcome) GetServerTimeMs() int64 {
@@ -482,11 +741,207 @@ func (x *Welcome) GetServerTimeMs() int64 {
 	return 0
 }
 
-func (x *Welcome) GetPlot() *Plot {
+func (x *Welcome) GetPlayerId() string {
 	if x != nil {
-		return x.Plot
+		return x.PlayerId
+	}
+	return ""
+}
+
+func (x *Welcome) GetHomePlotId() int32 {
+	if x != nil {
+		return x.HomePlotId
+	}
+	return 0
+}
+
+func (x *Welcome) GetStreetName() string {
+	if x != nil {
+		return x.StreetName
+	}
+	return ""
+}
+
+func (x *Welcome) GetPlots() []*Plot {
+	if x != nil {
+		return x.Plots
 	}
 	return nil
+}
+
+func (x *Welcome) GetStreet() *Rect {
+	if x != nil {
+		return x.Street
+	}
+	return nil
+}
+
+func (x *Welcome) GetBounds() *Rect {
+	if x != nil {
+		return x.Bounds
+	}
+	return nil
+}
+
+func (x *Welcome) GetPlayers() []*Player {
+	if x != nil {
+		return x.Players
+	}
+	return nil
+}
+
+// An axis-aligned rectangle on the ground, in world units (one unit is one
+// garden tile). x and z are its minimum corner.
+type Rect struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	X             float32                `protobuf:"fixed32,1,opt,name=x,proto3" json:"x,omitempty"`
+	Z             float32                `protobuf:"fixed32,2,opt,name=z,proto3" json:"z,omitempty"`
+	Width         float32                `protobuf:"fixed32,3,opt,name=width,proto3" json:"width,omitempty"`
+	Depth         float32                `protobuf:"fixed32,4,opt,name=depth,proto3" json:"depth,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Rect) Reset() {
+	*x = Rect{}
+	mi := &file_porchlight_v1_messages_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Rect) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Rect) ProtoMessage() {}
+
+func (x *Rect) ProtoReflect() protoreflect.Message {
+	mi := &file_porchlight_v1_messages_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Rect.ProtoReflect.Descriptor instead.
+func (*Rect) Descriptor() ([]byte, []int) {
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *Rect) GetX() float32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *Rect) GetZ() float32 {
+	if x != nil {
+		return x.Z
+	}
+	return 0
+}
+
+func (x *Rect) GetWidth() float32 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *Rect) GetDepth() float32 {
+	if x != nil {
+		return x.Depth
+	}
+	return 0
+}
+
+type Player struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	X             float32                `protobuf:"fixed32,3,opt,name=x,proto3" json:"x,omitempty"`
+	Z             float32                `protobuf:"fixed32,4,opt,name=z,proto3" json:"z,omitempty"`
+	Heading       float32                `protobuf:"fixed32,5,opt,name=heading,proto3" json:"heading,omitempty"`
+	HomePlotId    int32                  `protobuf:"varint,6,opt,name=home_plot_id,json=homePlotId,proto3" json:"home_plot_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Player) Reset() {
+	*x = Player{}
+	mi := &file_porchlight_v1_messages_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Player) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Player) ProtoMessage() {}
+
+func (x *Player) ProtoReflect() protoreflect.Message {
+	mi := &file_porchlight_v1_messages_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Player.ProtoReflect.Descriptor instead.
+func (*Player) Descriptor() ([]byte, []int) {
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *Player) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Player) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Player) GetX() float32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *Player) GetZ() float32 {
+	if x != nil {
+		return x.Z
+	}
+	return 0
+}
+
+func (x *Player) GetHeading() float32 {
+	if x != nil {
+		return x.Heading
+	}
+	return 0
+}
+
+func (x *Player) GetHomePlotId() int32 {
+	if x != nil {
+		return x.HomePlotId
+	}
+	return 0
 }
 
 type Plot struct {
@@ -494,14 +949,28 @@ type Plot struct {
 	Width  int32                  `protobuf:"varint,1,opt,name=width,proto3" json:"width,omitempty"`
 	Height int32                  `protobuf:"varint,2,opt,name=height,proto3" json:"height,omitempty"`
 	// Row-major: index = y * width + x.
-	Tiles         []*Tile `protobuf:"bytes,3,rep,name=tiles,proto3" json:"tiles,omitempty"`
+	Tiles []*Tile `protobuf:"bytes,3,rep,name=tiles,proto3" json:"tiles,omitempty"`
+	// Stable within the neighborhood, starting at 1.
+	Id          int32 `protobuf:"varint,4,opt,name=id,proto3" json:"id,omitempty"`
+	HouseNumber int32 `protobuf:"varint,5,opt,name=house_number,json=houseNumber,proto3" json:"house_number,omitempty"`
+	// Empty while the plot is vacant.
+	OwnerId   string `protobuf:"bytes,6,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	OwnerName string `protobuf:"bytes,7,opt,name=owner_name,json=ownerName,proto3" json:"owner_name,omitempty"`
+	// Layout, decided by the server.
+	Side  StreetSide `protobuf:"varint,8,opt,name=side,proto3,enum=porchlight.v1.StreetSide" json:"side,omitempty"`
+	Lot   *Rect      `protobuf:"bytes,9,opt,name=lot,proto3" json:"lot,omitempty"`
+	House *Rect      `protobuf:"bytes,10,opt,name=house,proto3" json:"house,omitempty"`
+	// World position of the minimum corner of tile (0, 0). Tile x runs along
+	// world x and tile y along world z.
+	GardenX       float32 `protobuf:"fixed32,11,opt,name=garden_x,json=gardenX,proto3" json:"garden_x,omitempty"`
+	GardenZ       float32 `protobuf:"fixed32,12,opt,name=garden_z,json=gardenZ,proto3" json:"garden_z,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Plot) Reset() {
 	*x = Plot{}
-	mi := &file_porchlight_v1_messages_proto_msgTypes[6]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -513,7 +982,7 @@ func (x *Plot) String() string {
 func (*Plot) ProtoMessage() {}
 
 func (x *Plot) ProtoReflect() protoreflect.Message {
-	mi := &file_porchlight_v1_messages_proto_msgTypes[6]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -526,7 +995,7 @@ func (x *Plot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Plot.ProtoReflect.Descriptor instead.
 func (*Plot) Descriptor() ([]byte, []int) {
-	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{6}
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Plot) GetWidth() int32 {
@@ -550,6 +1019,69 @@ func (x *Plot) GetTiles() []*Tile {
 	return nil
 }
 
+func (x *Plot) GetId() int32 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *Plot) GetHouseNumber() int32 {
+	if x != nil {
+		return x.HouseNumber
+	}
+	return 0
+}
+
+func (x *Plot) GetOwnerId() string {
+	if x != nil {
+		return x.OwnerId
+	}
+	return ""
+}
+
+func (x *Plot) GetOwnerName() string {
+	if x != nil {
+		return x.OwnerName
+	}
+	return ""
+}
+
+func (x *Plot) GetSide() StreetSide {
+	if x != nil {
+		return x.Side
+	}
+	return StreetSide_STREET_SIDE_UNSPECIFIED
+}
+
+func (x *Plot) GetLot() *Rect {
+	if x != nil {
+		return x.Lot
+	}
+	return nil
+}
+
+func (x *Plot) GetHouse() *Rect {
+	if x != nil {
+		return x.House
+	}
+	return nil
+}
+
+func (x *Plot) GetGardenX() float32 {
+	if x != nil {
+		return x.GardenX
+	}
+	return 0
+}
+
+func (x *Plot) GetGardenZ() float32 {
+	if x != nil {
+		return x.GardenZ
+	}
+	return 0
+}
+
 type Tile struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	X     int32                  `protobuf:"varint,1,opt,name=x,proto3" json:"x,omitempty"`
@@ -562,7 +1094,7 @@ type Tile struct {
 
 func (x *Tile) Reset() {
 	*x = Tile{}
-	mi := &file_porchlight_v1_messages_proto_msgTypes[7]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -574,7 +1106,7 @@ func (x *Tile) String() string {
 func (*Tile) ProtoMessage() {}
 
 func (x *Tile) ProtoReflect() protoreflect.Message {
-	mi := &file_porchlight_v1_messages_proto_msgTypes[7]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -587,7 +1119,7 @@ func (x *Tile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Tile.ProtoReflect.Descriptor instead.
 func (*Tile) Descriptor() ([]byte, []int) {
-	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{7}
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Tile) GetX() int32 {
@@ -625,7 +1157,7 @@ type Crop struct {
 
 func (x *Crop) Reset() {
 	*x = Crop{}
-	mi := &file_porchlight_v1_messages_proto_msgTypes[8]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -637,7 +1169,7 @@ func (x *Crop) String() string {
 func (*Crop) ProtoMessage() {}
 
 func (x *Crop) ProtoReflect() protoreflect.Message {
-	mi := &file_porchlight_v1_messages_proto_msgTypes[8]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -650,7 +1182,7 @@ func (x *Crop) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Crop.ProtoReflect.Descriptor instead.
 func (*Crop) Descriptor() ([]byte, []int) {
-	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{8}
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Crop) GetKind() string {
@@ -686,13 +1218,14 @@ type TileUpdate struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ServerTimeMs  int64                  `protobuf:"varint,1,opt,name=server_time_ms,json=serverTimeMs,proto3" json:"server_time_ms,omitempty"`
 	Tile          *Tile                  `protobuf:"bytes,2,opt,name=tile,proto3" json:"tile,omitempty"`
+	PlotId        int32                  `protobuf:"varint,3,opt,name=plot_id,json=plotId,proto3" json:"plot_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TileUpdate) Reset() {
 	*x = TileUpdate{}
-	mi := &file_porchlight_v1_messages_proto_msgTypes[9]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -704,7 +1237,7 @@ func (x *TileUpdate) String() string {
 func (*TileUpdate) ProtoMessage() {}
 
 func (x *TileUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_porchlight_v1_messages_proto_msgTypes[9]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -717,7 +1250,7 @@ func (x *TileUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TileUpdate.ProtoReflect.Descriptor instead.
 func (*TileUpdate) Descriptor() ([]byte, []int) {
-	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{9}
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *TileUpdate) GetServerTimeMs() int64 {
@@ -734,6 +1267,225 @@ func (x *TileUpdate) GetTile() *Tile {
 	return nil
 }
 
+func (x *TileUpdate) GetPlotId() int32 {
+	if x != nil {
+		return x.PlotId
+	}
+	return 0
+}
+
+// Sent when something about a plot other than its tiles changes, such as a
+// new owner moving in.
+type PlotUpdate struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServerTimeMs  int64                  `protobuf:"varint,1,opt,name=server_time_ms,json=serverTimeMs,proto3" json:"server_time_ms,omitempty"`
+	Plot          *Plot                  `protobuf:"bytes,2,opt,name=plot,proto3" json:"plot,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlotUpdate) Reset() {
+	*x = PlotUpdate{}
+	mi := &file_porchlight_v1_messages_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlotUpdate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlotUpdate) ProtoMessage() {}
+
+func (x *PlotUpdate) ProtoReflect() protoreflect.Message {
+	mi := &file_porchlight_v1_messages_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlotUpdate.ProtoReflect.Descriptor instead.
+func (*PlotUpdate) Descriptor() ([]byte, []int) {
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *PlotUpdate) GetServerTimeMs() int64 {
+	if x != nil {
+		return x.ServerTimeMs
+	}
+	return 0
+}
+
+func (x *PlotUpdate) GetPlot() *Plot {
+	if x != nil {
+		return x.Plot
+	}
+	return nil
+}
+
+// A player came online.
+type PlayerJoined struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Player        *Player                `protobuf:"bytes,1,opt,name=player,proto3" json:"player,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlayerJoined) Reset() {
+	*x = PlayerJoined{}
+	mi := &file_porchlight_v1_messages_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlayerJoined) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlayerJoined) ProtoMessage() {}
+
+func (x *PlayerJoined) ProtoReflect() protoreflect.Message {
+	mi := &file_porchlight_v1_messages_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlayerJoined.ProtoReflect.Descriptor instead.
+func (*PlayerJoined) Descriptor() ([]byte, []int) {
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *PlayerJoined) GetPlayer() *Player {
+	if x != nil {
+		return x.Player
+	}
+	return nil
+}
+
+// A player went offline.
+type PlayerLeft struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PlayerId      string                 `protobuf:"bytes,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlayerLeft) Reset() {
+	*x = PlayerLeft{}
+	mi := &file_porchlight_v1_messages_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlayerLeft) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlayerLeft) ProtoMessage() {}
+
+func (x *PlayerLeft) ProtoReflect() protoreflect.Message {
+	mi := &file_porchlight_v1_messages_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlayerLeft.ProtoReflect.Descriptor instead.
+func (*PlayerLeft) Descriptor() ([]byte, []int) {
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *PlayerLeft) GetPlayerId() string {
+	if x != nil {
+		return x.PlayerId
+	}
+	return ""
+}
+
+type PlayerMoved struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PlayerId      string                 `protobuf:"bytes,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	X             float32                `protobuf:"fixed32,2,opt,name=x,proto3" json:"x,omitempty"`
+	Z             float32                `protobuf:"fixed32,3,opt,name=z,proto3" json:"z,omitempty"`
+	Heading       float32                `protobuf:"fixed32,4,opt,name=heading,proto3" json:"heading,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlayerMoved) Reset() {
+	*x = PlayerMoved{}
+	mi := &file_porchlight_v1_messages_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlayerMoved) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlayerMoved) ProtoMessage() {}
+
+func (x *PlayerMoved) ProtoReflect() protoreflect.Message {
+	mi := &file_porchlight_v1_messages_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlayerMoved.ProtoReflect.Descriptor instead.
+func (*PlayerMoved) Descriptor() ([]byte, []int) {
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *PlayerMoved) GetPlayerId() string {
+	if x != nil {
+		return x.PlayerId
+	}
+	return ""
+}
+
+func (x *PlayerMoved) GetX() float32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *PlayerMoved) GetZ() float32 {
+	if x != nil {
+		return x.Z
+	}
+	return 0
+}
+
+func (x *PlayerMoved) GetHeading() float32 {
+	if x != nil {
+		return x.Heading
+	}
+	return 0
+}
+
 // The server rejected an intent.
 type Error struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -744,7 +1496,7 @@ type Error struct {
 
 func (x *Error) Reset() {
 	*x = Error{}
-	mi := &file_porchlight_v1_messages_proto_msgTypes[10]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -756,7 +1508,7 @@ func (x *Error) String() string {
 func (*Error) ProtoMessage() {}
 
 func (x *Error) ProtoReflect() protoreflect.Message {
-	mi := &file_porchlight_v1_messages_proto_msgTypes[10]
+	mi := &file_porchlight_v1_messages_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -769,7 +1521,7 @@ func (x *Error) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Error.ProtoReflect.Descriptor instead.
 func (*Error) Descriptor() ([]byte, []int) {
-	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{10}
+	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *Error) GetMessage() string {
@@ -783,36 +1535,84 @@ var File_porchlight_v1_messages_proto protoreflect.FileDescriptor
 
 const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\n" +
-	"\x1cporchlight/v1/messages.proto\x12\rporchlight.v1\"\xb0\x01\n" +
+	"\x1cporchlight/v1/messages.proto\x12\rporchlight.v1\"\xdb\x01\n" +
 	"\rClientMessage\x12)\n" +
 	"\x04join\x18\x01 \x01(\v2\x13.porchlight.v1.JoinH\x00R\x04join\x129\n" +
 	"\n" +
 	"plant_seed\x18\x02 \x01(\v2\x18.porchlight.v1.PlantSeedH\x00R\tplantSeed\x122\n" +
-	"\aharvest\x18\x03 \x01(\v2\x16.porchlight.v1.HarvestH\x00R\aharvestB\x05\n" +
-	"\x03msg\"\xb6\x01\n" +
+	"\aharvest\x18\x03 \x01(\v2\x16.porchlight.v1.HarvestH\x00R\aharvest\x12)\n" +
+	"\x04move\x18\x04 \x01(\v2\x13.porchlight.v1.MoveH\x00R\x04moveB\x05\n" +
+	"\x03msg\"\xb7\x03\n" +
 	"\rServerMessage\x122\n" +
 	"\awelcome\x18\x01 \x01(\v2\x16.porchlight.v1.WelcomeH\x00R\awelcome\x12<\n" +
 	"\vtile_update\x18\x02 \x01(\v2\x19.porchlight.v1.TileUpdateH\x00R\n" +
 	"tileUpdate\x12,\n" +
-	"\x05error\x18\x03 \x01(\v2\x14.porchlight.v1.ErrorH\x00R\x05errorB\x05\n" +
-	"\x03msg\"'\n" +
+	"\x05error\x18\x03 \x01(\v2\x14.porchlight.v1.ErrorH\x00R\x05error\x12<\n" +
+	"\vplot_update\x18\x04 \x01(\v2\x19.porchlight.v1.PlotUpdateH\x00R\n" +
+	"plotUpdate\x12B\n" +
+	"\rplayer_joined\x18\x05 \x01(\v2\x1b.porchlight.v1.PlayerJoinedH\x00R\fplayerJoined\x12<\n" +
+	"\vplayer_left\x18\x06 \x01(\v2\x19.porchlight.v1.PlayerLeftH\x00R\n" +
+	"playerLeft\x12?\n" +
+	"\fplayer_moved\x18\a \x01(\v2\x1a.porchlight.v1.PlayerMovedH\x00R\vplayerMovedB\x05\n" +
+	"\x03msg\"T\n" +
 	"\x04Join\x12\x1f\n" +
 	"\vplayer_name\x18\x01 \x01(\tR\n" +
-	"playerName\"D\n" +
+	"playerName\x12\x1d\n" +
+	"\tdev_token\x18\x02 \x01(\tH\x00R\bdevTokenB\f\n" +
+	"\n" +
+	"credential\"]\n" +
 	"\tPlantSeed\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x05R\x01y\x12\x1b\n" +
-	"\tcrop_kind\x18\x03 \x01(\tR\bcropKind\"%\n" +
+	"\tcrop_kind\x18\x03 \x01(\tR\bcropKind\x12\x17\n" +
+	"\aplot_id\x18\x04 \x01(\x05R\x06plotId\">\n" +
 	"\aHarvest\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
-	"\x01y\x18\x02 \x01(\x05R\x01y\"X\n" +
+	"\x01y\x18\x02 \x01(\x05R\x01y\x12\x17\n" +
+	"\aplot_id\x18\x03 \x01(\x05R\x06plotId\"<\n" +
+	"\x04Move\x12\f\n" +
+	"\x01x\x18\x01 \x01(\x02R\x01x\x12\f\n" +
+	"\x01z\x18\x02 \x01(\x02R\x01z\x12\x18\n" +
+	"\aheading\x18\x03 \x01(\x02R\aheading\"\xcb\x02\n" +
 	"\aWelcome\x12$\n" +
-	"\x0eserver_time_ms\x18\x01 \x01(\x03R\fserverTimeMs\x12'\n" +
-	"\x04plot\x18\x02 \x01(\v2\x13.porchlight.v1.PlotR\x04plot\"_\n" +
+	"\x0eserver_time_ms\x18\x01 \x01(\x03R\fserverTimeMs\x12\x1b\n" +
+	"\tplayer_id\x18\x03 \x01(\tR\bplayerId\x12 \n" +
+	"\fhome_plot_id\x18\x04 \x01(\x05R\n" +
+	"homePlotId\x12\x1f\n" +
+	"\vstreet_name\x18\x05 \x01(\tR\n" +
+	"streetName\x12)\n" +
+	"\x05plots\x18\x06 \x03(\v2\x13.porchlight.v1.PlotR\x05plots\x12+\n" +
+	"\x06street\x18\a \x01(\v2\x13.porchlight.v1.RectR\x06street\x12+\n" +
+	"\x06bounds\x18\b \x01(\v2\x13.porchlight.v1.RectR\x06bounds\x12/\n" +
+	"\aplayers\x18\t \x03(\v2\x15.porchlight.v1.PlayerR\aplayersJ\x04\b\x02\x10\x03\"N\n" +
+	"\x04Rect\x12\f\n" +
+	"\x01x\x18\x01 \x01(\x02R\x01x\x12\f\n" +
+	"\x01z\x18\x02 \x01(\x02R\x01z\x12\x14\n" +
+	"\x05width\x18\x03 \x01(\x02R\x05width\x12\x14\n" +
+	"\x05depth\x18\x04 \x01(\x02R\x05depth\"\x84\x01\n" +
+	"\x06Player\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\f\n" +
+	"\x01x\x18\x03 \x01(\x02R\x01x\x12\f\n" +
+	"\x01z\x18\x04 \x01(\x02R\x01z\x12\x18\n" +
+	"\aheading\x18\x05 \x01(\x02R\aheading\x12 \n" +
+	"\fhome_plot_id\x18\x06 \x01(\x05R\n" +
+	"homePlotId\"\x83\x03\n" +
 	"\x04Plot\x12\x14\n" +
 	"\x05width\x18\x01 \x01(\x05R\x05width\x12\x16\n" +
 	"\x06height\x18\x02 \x01(\x05R\x06height\x12)\n" +
-	"\x05tiles\x18\x03 \x03(\v2\x13.porchlight.v1.TileR\x05tiles\"K\n" +
+	"\x05tiles\x18\x03 \x03(\v2\x13.porchlight.v1.TileR\x05tiles\x12\x0e\n" +
+	"\x02id\x18\x04 \x01(\x05R\x02id\x12!\n" +
+	"\fhouse_number\x18\x05 \x01(\x05R\vhouseNumber\x12\x19\n" +
+	"\bowner_id\x18\x06 \x01(\tR\aownerId\x12\x1d\n" +
+	"\n" +
+	"owner_name\x18\a \x01(\tR\townerName\x12-\n" +
+	"\x04side\x18\b \x01(\x0e2\x19.porchlight.v1.StreetSideR\x04side\x12%\n" +
+	"\x03lot\x18\t \x01(\v2\x13.porchlight.v1.RectR\x03lot\x12)\n" +
+	"\x05house\x18\n" +
+	" \x01(\v2\x13.porchlight.v1.RectR\x05house\x12\x19\n" +
+	"\bgarden_x\x18\v \x01(\x02R\agardenX\x12\x19\n" +
+	"\bgarden_z\x18\f \x01(\x02R\agardenZ\"K\n" +
 	"\x04Tile\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x05R\x01y\x12'\n" +
@@ -822,13 +1622,33 @@ const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\x05stage\x18\x02 \x01(\x0e2\x18.porchlight.v1.CropStageR\x05stage\x12\"\n" +
 	"\rplanted_at_ms\x18\x03 \x01(\x03R\vplantedAtMs\x12\x1c\n" +
 	"\n" +
-	"ripe_at_ms\x18\x04 \x01(\x03R\bripeAtMs\"[\n" +
+	"ripe_at_ms\x18\x04 \x01(\x03R\bripeAtMs\"t\n" +
 	"\n" +
 	"TileUpdate\x12$\n" +
 	"\x0eserver_time_ms\x18\x01 \x01(\x03R\fserverTimeMs\x12'\n" +
-	"\x04tile\x18\x02 \x01(\v2\x13.porchlight.v1.TileR\x04tile\"!\n" +
+	"\x04tile\x18\x02 \x01(\v2\x13.porchlight.v1.TileR\x04tile\x12\x17\n" +
+	"\aplot_id\x18\x03 \x01(\x05R\x06plotId\"[\n" +
+	"\n" +
+	"PlotUpdate\x12$\n" +
+	"\x0eserver_time_ms\x18\x01 \x01(\x03R\fserverTimeMs\x12'\n" +
+	"\x04plot\x18\x02 \x01(\v2\x13.porchlight.v1.PlotR\x04plot\"=\n" +
+	"\fPlayerJoined\x12-\n" +
+	"\x06player\x18\x01 \x01(\v2\x15.porchlight.v1.PlayerR\x06player\")\n" +
+	"\n" +
+	"PlayerLeft\x12\x1b\n" +
+	"\tplayer_id\x18\x01 \x01(\tR\bplayerId\"`\n" +
+	"\vPlayerMoved\x12\x1b\n" +
+	"\tplayer_id\x18\x01 \x01(\tR\bplayerId\x12\f\n" +
+	"\x01x\x18\x02 \x01(\x02R\x01x\x12\f\n" +
+	"\x01z\x18\x03 \x01(\x02R\x01z\x12\x18\n" +
+	"\aheading\x18\x04 \x01(\x02R\aheading\"!\n" +
 	"\x05Error\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage*\x80\x01\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage*W\n" +
+	"\n" +
+	"StreetSide\x12\x1b\n" +
+	"\x17STREET_SIDE_UNSPECIFIED\x10\x00\x12\x15\n" +
+	"\x11STREET_SIDE_NORTH\x10\x01\x12\x15\n" +
+	"\x11STREET_SIDE_SOUTH\x10\x02*\x80\x01\n" +
 	"\tCropStage\x12\x1a\n" +
 	"\x16CROP_STAGE_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fCROP_STAGE_SEED\x10\x01\x12\x15\n" +
@@ -848,39 +1668,60 @@ func file_porchlight_v1_messages_proto_rawDescGZIP() []byte {
 	return file_porchlight_v1_messages_proto_rawDescData
 }
 
-var file_porchlight_v1_messages_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_porchlight_v1_messages_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_porchlight_v1_messages_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_porchlight_v1_messages_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_porchlight_v1_messages_proto_goTypes = []any{
-	(CropStage)(0),        // 0: porchlight.v1.CropStage
-	(*ClientMessage)(nil), // 1: porchlight.v1.ClientMessage
-	(*ServerMessage)(nil), // 2: porchlight.v1.ServerMessage
-	(*Join)(nil),          // 3: porchlight.v1.Join
-	(*PlantSeed)(nil),     // 4: porchlight.v1.PlantSeed
-	(*Harvest)(nil),       // 5: porchlight.v1.Harvest
-	(*Welcome)(nil),       // 6: porchlight.v1.Welcome
-	(*Plot)(nil),          // 7: porchlight.v1.Plot
-	(*Tile)(nil),          // 8: porchlight.v1.Tile
-	(*Crop)(nil),          // 9: porchlight.v1.Crop
-	(*TileUpdate)(nil),    // 10: porchlight.v1.TileUpdate
-	(*Error)(nil),         // 11: porchlight.v1.Error
+	(StreetSide)(0),       // 0: porchlight.v1.StreetSide
+	(CropStage)(0),        // 1: porchlight.v1.CropStage
+	(*ClientMessage)(nil), // 2: porchlight.v1.ClientMessage
+	(*ServerMessage)(nil), // 3: porchlight.v1.ServerMessage
+	(*Join)(nil),          // 4: porchlight.v1.Join
+	(*PlantSeed)(nil),     // 5: porchlight.v1.PlantSeed
+	(*Harvest)(nil),       // 6: porchlight.v1.Harvest
+	(*Move)(nil),          // 7: porchlight.v1.Move
+	(*Welcome)(nil),       // 8: porchlight.v1.Welcome
+	(*Rect)(nil),          // 9: porchlight.v1.Rect
+	(*Player)(nil),        // 10: porchlight.v1.Player
+	(*Plot)(nil),          // 11: porchlight.v1.Plot
+	(*Tile)(nil),          // 12: porchlight.v1.Tile
+	(*Crop)(nil),          // 13: porchlight.v1.Crop
+	(*TileUpdate)(nil),    // 14: porchlight.v1.TileUpdate
+	(*PlotUpdate)(nil),    // 15: porchlight.v1.PlotUpdate
+	(*PlayerJoined)(nil),  // 16: porchlight.v1.PlayerJoined
+	(*PlayerLeft)(nil),    // 17: porchlight.v1.PlayerLeft
+	(*PlayerMoved)(nil),   // 18: porchlight.v1.PlayerMoved
+	(*Error)(nil),         // 19: porchlight.v1.Error
 }
 var file_porchlight_v1_messages_proto_depIdxs = []int32{
-	3,  // 0: porchlight.v1.ClientMessage.join:type_name -> porchlight.v1.Join
-	4,  // 1: porchlight.v1.ClientMessage.plant_seed:type_name -> porchlight.v1.PlantSeed
-	5,  // 2: porchlight.v1.ClientMessage.harvest:type_name -> porchlight.v1.Harvest
-	6,  // 3: porchlight.v1.ServerMessage.welcome:type_name -> porchlight.v1.Welcome
-	10, // 4: porchlight.v1.ServerMessage.tile_update:type_name -> porchlight.v1.TileUpdate
-	11, // 5: porchlight.v1.ServerMessage.error:type_name -> porchlight.v1.Error
-	7,  // 6: porchlight.v1.Welcome.plot:type_name -> porchlight.v1.Plot
-	8,  // 7: porchlight.v1.Plot.tiles:type_name -> porchlight.v1.Tile
-	9,  // 8: porchlight.v1.Tile.crop:type_name -> porchlight.v1.Crop
-	0,  // 9: porchlight.v1.Crop.stage:type_name -> porchlight.v1.CropStage
-	8,  // 10: porchlight.v1.TileUpdate.tile:type_name -> porchlight.v1.Tile
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	4,  // 0: porchlight.v1.ClientMessage.join:type_name -> porchlight.v1.Join
+	5,  // 1: porchlight.v1.ClientMessage.plant_seed:type_name -> porchlight.v1.PlantSeed
+	6,  // 2: porchlight.v1.ClientMessage.harvest:type_name -> porchlight.v1.Harvest
+	7,  // 3: porchlight.v1.ClientMessage.move:type_name -> porchlight.v1.Move
+	8,  // 4: porchlight.v1.ServerMessage.welcome:type_name -> porchlight.v1.Welcome
+	14, // 5: porchlight.v1.ServerMessage.tile_update:type_name -> porchlight.v1.TileUpdate
+	19, // 6: porchlight.v1.ServerMessage.error:type_name -> porchlight.v1.Error
+	15, // 7: porchlight.v1.ServerMessage.plot_update:type_name -> porchlight.v1.PlotUpdate
+	16, // 8: porchlight.v1.ServerMessage.player_joined:type_name -> porchlight.v1.PlayerJoined
+	17, // 9: porchlight.v1.ServerMessage.player_left:type_name -> porchlight.v1.PlayerLeft
+	18, // 10: porchlight.v1.ServerMessage.player_moved:type_name -> porchlight.v1.PlayerMoved
+	11, // 11: porchlight.v1.Welcome.plots:type_name -> porchlight.v1.Plot
+	9,  // 12: porchlight.v1.Welcome.street:type_name -> porchlight.v1.Rect
+	9,  // 13: porchlight.v1.Welcome.bounds:type_name -> porchlight.v1.Rect
+	10, // 14: porchlight.v1.Welcome.players:type_name -> porchlight.v1.Player
+	12, // 15: porchlight.v1.Plot.tiles:type_name -> porchlight.v1.Tile
+	0,  // 16: porchlight.v1.Plot.side:type_name -> porchlight.v1.StreetSide
+	9,  // 17: porchlight.v1.Plot.lot:type_name -> porchlight.v1.Rect
+	9,  // 18: porchlight.v1.Plot.house:type_name -> porchlight.v1.Rect
+	13, // 19: porchlight.v1.Tile.crop:type_name -> porchlight.v1.Crop
+	1,  // 20: porchlight.v1.Crop.stage:type_name -> porchlight.v1.CropStage
+	12, // 21: porchlight.v1.TileUpdate.tile:type_name -> porchlight.v1.Tile
+	11, // 22: porchlight.v1.PlotUpdate.plot:type_name -> porchlight.v1.Plot
+	10, // 23: porchlight.v1.PlayerJoined.player:type_name -> porchlight.v1.Player
+	24, // [24:24] is the sub-list for method output_type
+	24, // [24:24] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_porchlight_v1_messages_proto_init() }
@@ -892,19 +1733,27 @@ func file_porchlight_v1_messages_proto_init() {
 		(*ClientMessage_Join)(nil),
 		(*ClientMessage_PlantSeed)(nil),
 		(*ClientMessage_Harvest)(nil),
+		(*ClientMessage_Move)(nil),
 	}
 	file_porchlight_v1_messages_proto_msgTypes[1].OneofWrappers = []any{
 		(*ServerMessage_Welcome)(nil),
 		(*ServerMessage_TileUpdate)(nil),
 		(*ServerMessage_Error)(nil),
+		(*ServerMessage_PlotUpdate)(nil),
+		(*ServerMessage_PlayerJoined)(nil),
+		(*ServerMessage_PlayerLeft)(nil),
+		(*ServerMessage_PlayerMoved)(nil),
+	}
+	file_porchlight_v1_messages_proto_msgTypes[2].OneofWrappers = []any{
+		(*Join_DevToken)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_porchlight_v1_messages_proto_rawDesc), len(file_porchlight_v1_messages_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   11,
+			NumEnums:      2,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

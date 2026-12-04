@@ -6,8 +6,27 @@ import (
 	"github.com/heyitsmdr/porchlight/server/internal/pb"
 )
 
+func (n *Neighborhood) plotToProto(p *Plot, now time.Time) *pb.Plot {
+	out := plotToProto(p, now)
+	l := n.LayoutOf(p)
+	out.Side = pb.StreetSide_STREET_SIDE_NORTH
+	if l.Side == South {
+		out.Side = pb.StreetSide_STREET_SIDE_SOUTH
+	}
+	out.Lot, out.House = rectToProto(l.Lot), rectToProto(l.House)
+	out.GardenX, out.GardenZ = float32(l.GardenX), float32(l.GardenZ)
+	return out
+}
+
 func plotToProto(p *Plot, now time.Time) *pb.Plot {
-	out := &pb.Plot{Width: int32(p.Width), Height: int32(p.Height)}
+	out := &pb.Plot{
+		Width:       int32(p.Width),
+		Height:      int32(p.Height),
+		Id:          int32(p.ID),
+		HouseNumber: int32(p.Number),
+		OwnerId:     p.OwnerID,
+		OwnerName:   p.OwnerName,
+	}
 	out.Tiles = make([]*pb.Tile, len(p.Tiles))
 	for i := range p.Tiles {
 		out.Tiles[i] = tileToProto(&p.Tiles[i], now)

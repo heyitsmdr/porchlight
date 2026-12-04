@@ -6,12 +6,13 @@ The game can be played actively, or passively in a small glance window on a seco
 
 ## Status
 
-Prototype. The first end-to-end slice runs: a Go server simulates one neighborhood with one plot, and the Unity client connects to it to plant and harvest tomatoes that grow in real time on the server. Everything uses placeholder shapes, and the server keeps state in memory only.
+Prototype. A Go server simulates one neighborhood: a street of plots with houses. Each player signs in with a development identity, gets their own plot, and plants and harvests tomatoes that grow in real time on the server. Neighbors see each other walk around, and a house's porch light is on while its owner is online. State is saved to SQLite and survives restarts. Everything uses placeholder shapes.
 
 ## Technology
 
 - **Client:** Unity 6.6 with URP, for PC (Windows first). It moves to Unity 6.7 LTS when that ships.
 - **Server:** Go. The server owns the persistent world simulation and is the source of truth. The client renders state and sends player actions.
+- **Storage:** SQLite for now, written so a move to PostgreSQL is small.
 - **Protocol:** Protocol Buffers over WebSocket. The schema lives in `proto/`, and both sides' code is generated from it.
 
 See [docs/architecture.md](docs/architecture.md) for details and open technical decisions.
@@ -31,7 +32,7 @@ Porchlight/
 ├── CLAUDE.md
 ├── README.md
 ├── client/          Unity project (scripts in client/Assets/Porchlight/)
-├── server/          Go module: neighborhood server and simulation
+├── server/          Go module: neighborhood server, simulation, storage, dev bot
 ├── proto/           Protobuf schema shared by client and server
 ├── tools/           Code generation script
 └── docs/
@@ -50,10 +51,17 @@ The architecture doc has the full layout.
    ```
    go run ./cmd/neighborhood -grow 30s
    ```
-   `-grow` sets how long a tomato takes to ripen (default 2 minutes). Run with `-h` for other flags.
+   `-grow` sets how long a tomato takes to ripen (default 2 minutes). State is saved to `server/porchlight.db`; delete it to start the street over. Run with `-h` for other flags, such as `-plots` and `-street`, which apply when the neighborhood is first created.
 5. Open `client/` in Unity Hub with Unity 6.6 (6000.6.0f1), open `Assets/Porchlight/Scenes/Prototype.unity` and press Play.
 
-Controls: WASD to move, hold right mouse to turn the camera, scroll to zoom. Right-click a tile for its actions, or double-click it to plant or harvest.
+Controls: WASD to move, hold right mouse to turn the camera, scroll to zoom. Right-click a tile for its actions, or double-click it to plant or harvest. You can only plant on your own plot.
+
+### Testing with more than one player
+
+Each client signs in with a development token kept in PlayerPrefs, one per profile. The Editor and a built player keep separate PlayerPrefs, so they are already different players.
+
+- **A bot neighbor:** from `server/`, run `go run ./cmd/devbot -name Robin`. It moves into the next vacant house, walks up and down the street and keeps its garden planted. Each name is its own player.
+- **More clients:** run a build with a different profile, for example `Porchlight.exe -profile sam -name Sam`. `-server` points it at another address. In the Editor, the profile and name are fields on the `GameBootstrap` component.
 
 ### Changing the protocol
 

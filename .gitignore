@@ -50,3 +50,9 @@ crashlytics-buildid.txt
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ---- Server ----
+# Local development databases.
+/server/*.db
+/server/*.db-shm
+/server/*.db-wal

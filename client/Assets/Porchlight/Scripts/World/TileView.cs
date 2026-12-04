@@ -25,21 +25,24 @@ namespace Porchlight.Client.World
         MaterialPropertyBlock props;
         bool highlighted;
 
+        /// <summary>The plot this tile belongs to.</summary>
+        public PlotView Plot { get; private set; }
         public int X { get; private set; }
         public int Y { get; private set; }
 
         /// <summary>The crop the server last reported, or null.</summary>
         public Crop Crop { get; private set; }
 
-        public static TileView Create(Transform parent, int x, int y, Vector3 localPos, NeighborhoodClient client)
+        public static TileView Create(Transform parent, PlotView plot, int x, int y, Vector3 localPos, NeighborhoodClient client)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = $"Tile {x},{y}";
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos + Vector3.down * 0.05f;
+            go.transform.localPosition = localPos + Vector3.down * 0.02f;
             go.transform.localScale = new Vector3(PlotView.TileSize * 0.94f, 0.1f, PlotView.TileSize * 0.94f);
 
             var view = go.AddComponent<TileView>();
+            view.Plot = plot;
             view.X = x;
             view.Y = y;
             view.client = client;

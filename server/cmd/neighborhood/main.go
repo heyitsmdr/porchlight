@@ -1,5 +1,6 @@
 // Command neighborhood runs a single neighborhood server for local
-// development. State lives in memory and is lost when it stops.
+// development. State is kept in a SQLite database and survives restarts.
+// Players sign in with development tokens, so don't expose it publicly.
 package main
 
 import (
@@ -12,34 +13,81 @@ import (
 	"os/signal"
 	"time"
 
+	"github.com/heyitsmdr/porchlight/server/internal/auth"
 	"github.com/heyitsmdr/porchlight/server/internal/gateway"
 	"github.com/heyitsmdr/porchlight/server/internal/sim"
+	"github.com/heyitsmdr/porchlight/server/internal/store"
 )
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:7777", "address to listen on")
+	dbPath := flag.String("db", "porchlight.db", "SQLite database file")
+	id := flag.String("neighborhood", "dev", "ID of the neighborhood to run")
+	street := flag.String("street", "Elm Street", "street name, used when the neighborhood is first created")
+	plots := flag.Int("plots", 8, "number of plots, used when the neighborhood is first created")
+	width := flag.Int("width", 8, "plot width in tiles, used when the neighborhood is first created")
+	height := flag.Int("height", 6, "plot height in tiles, used when the neighborhood is first created")
 	tick := flag.Duration("tick", time.Second, "simulation tick interval")
 	grow := flag.Duration("grow", 2*time.Minute, "how long a tomato takes to ripen")
-	width := flag.Int("width", 8, "plot width in tiles")
-	height := flag.Int("height", 6, "plot height in tiles")
+	saveEvery := flag.Duration("save", 10*time.Second, "how often to save changed state")
 	flag.Parse()
 
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	if err := run(*addr, *dbPath, *grow, sim.Config{
+		ID:         *id,
+		StreetName: *street,
+		PlotCount:  *plots,
+		PlotWidth:  *width,
+		PlotHeight: *height,
+		Tick:       *tick,
+		SaveEvery:  *saveEvery,
+		Log:        log,
+	}, log); err != nil {
+		log.Error("server failed", "err", err)
+		os.Exit(1)
+	}
+}
+
+func run(addr, dbPath string, grow time.Duration, cfg sim.Config, log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
-	n := sim.NewNeighborhood(sim.Config{
-		PlotWidth:  *width,
-		PlotHeight: *height,
-		GrowTimes:  map[string]time.Duration{"tomato": *grow},
-		Tick:       *tick,
-		Log:        log,
-	})
-	go n.Run(ctx)
+	db, err := store.Open(ctx, dbPath)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	cfg.GrowTimes = map[string]time.Duration{"tomato": grow}
+	cfg.Save = db.SaveNeighborhood
+
+	var n *sim.Neighborhood
+	snap, err := db.LoadNeighborhood(ctx, cfg.ID)
+	switch {
+	case errors.Is(err, store.ErrNotFound):
+		n = sim.NewNeighborhood(cfg)
+		log.Info("created neighborhood", "neighborhood", cfg.ID, "street", cfg.StreetName, "plots", cfg.PlotCount)
+	case err != nil:
+		return err
+	default:
+		if n, err = sim.Restore(cfg, snap); err != nil {
+			return err
+		}
+		log.Info("loaded neighborhood", "neighborhood", snap.ID, "street", snap.StreetName, "plots", len(snap.Plots))
+	}
+
+	// Run stops when ctx is cancelled and saves one last time; wait for it
+	// before closing the database.
+	simDone := make(chan struct{})
+	go func() {
+		n.Run(ctx)
+		close(simDone)
+	}()
+	defer func() { <-simDone }()
 
 	mux := http.NewServeMux()
-	mux.Handle("/ws", gateway.Handler(n, log))
-	srv := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	mux.Handle("/ws", gateway.Handler(n, auth.Dev{Accounts: db}, log))
+	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 
 	go func() {
 		<-ctx.Done()
@@ -48,9 +96,10 @@ func main() {
 		srv.Shutdown(shutdownCtx)
 	}()
 
-	log.Info("neighborhood server listening", "addr", "ws://"+*addr+"/ws", "tick", *tick, "grow", *grow)
+	log.Info("neighborhood server listening", "addr", "ws://"+addr+"/ws", "db", dbPath, "tick", cfg.Tick, "grow", grow)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		log.Error("server failed", "err", err)
-		os.Exit(1)
+		stop()
+		return err
 	}
+	return nil
 }

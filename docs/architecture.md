@@ -6,7 +6,7 @@ Last updated: 2026-12-04
 
 ## Current state
 
-The first end-to-end slice works: one player, one plot, planting tomatoes that grow on the server. A Go server ticks one neighborhood in memory, with no persistence yet. The Unity client connects over WebSocket, draws the plot from placeholder shapes, and sends plant and harvest intents. Crops keep growing while the client is closed.
+Two slices work end to end. The first is planting tomatoes that grow on the server. The second is a street of neighbors: each player signs in with a development identity, gets their own plot and house on one street, and sees the other players walk around, with porch lights on for whoever is online. A Go server ticks one neighborhood and saves it to SQLite, so plots, crops and positions survive a restart. The Unity client connects over WebSocket, draws everything from placeholder shapes, and sends intents. Crops keep growing while the client is closed or the server is down.
 
 ```
 Porchlight/
@@ -23,11 +23,14 @@ Porchlight/
 │           ├── Scenes/Prototype.unity The slice's scene; GameBootstrap builds the rest at runtime
 │           └── Scripts/               Networking/, World/, Controls/, bootstrap and HUD
 ├── server/                Go module github.com/heyitsmdr/porchlight/server
-│   ├── cmd/neighborhood/  Local development server: one neighborhood, in memory
+│   ├── cmd/neighborhood/  Local development server: one neighborhood, saved to SQLite
+│   ├── cmd/devbot/        A scripted neighbor for testing with one client
 │   └── internal/
+│       ├── auth/          Signs players in from the credential in Join
 │       ├── gateway/       WebSocket endpoint, one Protobuf message per WebSocket message
 │       ├── pb/            Go generated from proto/; do not edit
-│       └── sim/           Plot, crops and the neighborhood tick loop
+│       ├── sim/           Plots, crops, street layout, residents and the tick loop
+│       └── store/         SQL storage: accounts, neighborhood snapshots, migrations
 ├── proto/porchlight/v1/   The client/server message schema
 ├── tools/gen-proto.ps1    Regenerates pb/ and Generated/ from proto/
 └── docs/
@@ -37,12 +40,16 @@ Porchlight/
 
 How the slice works:
 
-- The client connects to `ws://127.0.0.1:7777/ws` and sends `Join`. The server replies with `Welcome`, the whole plot plus the server clock.
-- Player actions are intents (`PlantSeed`, `Harvest`). The server applies its rules and broadcasts a `TileUpdate`, or replies with an `Error`. The client changes nothing until the server answers.
+- The client connects to `ws://127.0.0.1:7777/ws` and sends `Join` with a name and a credential. The `auth` package checks the credential and returns the player's account. The neighborhood then gives a new player the first vacant plot and replies with `Welcome`: every plot with its layout, the street, who is online, and the server clock. A full neighborhood replies with an `Error`.
+- **Identity, for now:** the client makes a random development token once per profile and keeps it in PlayerPrefs. The first `Join` with a new token creates an account. The server stores only a SHA-256 hash of the token. One session per player: signing in again replaces the old session. `Join.credential` is a `oneof`, so password and Steam sign-in can be added as new cases.
+- Player actions are intents (`PlantSeed`, `Harvest`, `Move`). The server applies its rules and broadcasts the result (`TileUpdate`, `PlayerMoved`), or replies with an `Error`. Planting and harvesting only work on the player's own plot. The client changes nothing until the server answers, apart from its own character's movement.
+- **Movement:** the client moves its own character at once and sends `Move` up to 10 times a second. The server clamps moves to the walkable area and enforces a speed limit with a small allowance, so uneven network timing isn't punished. A refused move comes back to the sender as a `PlayerMoved` with their own ID, and the client snaps back. Other clients smooth remote characters towards the reported positions.
+- **Presence:** `PlayerJoined` and `PlayerLeft` tell everyone who is online. Each house's porch light is on while its owner is online.
+- **Layout** is decided by the server (`sim/layout.go`). One street runs along x. Odd house numbers are on the north side and even ones on the south side, facing each other in pairs. Each lot holds, from the street outward, a front yard, the house, and the garden. Plots carry their lot, house and garden positions, so the client only draws them.
 - A crop's stage is worked out from its planting time and the clock, so it grows the same whether or not anyone is connected. Each tick, the server broadcasts tiles whose stage changed.
 - The client smooths crop size between stages using the server's planting and ripening times, but never shows a crop as ripe before the server says so.
-- Player movement is local and cosmetic for now. The server doesn't track positions yet.
 - The neighborhood's state is owned by a single goroutine. Connections talk to it through channels, and a client that falls behind is dropped and can reconnect.
+- **Persistence:** when state has changed, the neighborhood copies it into a snapshot every 10 seconds (`-save`) and hands it to a saver goroutine, so the tick loop never waits on the database. It saves once more on shutdown. Each save is one transaction that replaces the neighborhood's plots, crops and resident positions. Accounts are written straight away when created. A failed save is retried at the next interval. A crash loses at most the last interval.
 
 ## System overview
 
@@ -94,11 +101,15 @@ flowchart LR
 - **Client/server contract:** the client and server share no code. They agree through a schema shared by both languages, from which the C# and Go types are generated.
 - **Schema format:** Protocol Buffers (proto3). `protoc` generates C# for Unity and Go for the server. The Go side uses `google.golang.org/protobuf`; Unity uses the `Google.Protobuf` DLL from NuGet, kept in `client/Assets/Plugins/`.
 - **Transport:** WebSocket, with one binary Protobuf message per WebSocket message. It is easy to debug, works in both Go and Unity without extra engines, and is fast enough for a slow-ticking simulation. The Go server uses `github.com/coder/websocket`; the client uses .NET's built-in `ClientWebSocket`. UDP or raw TCP can be revisited if it ever falls short.
+- **Storage, for now:** SQLite, through Go's `database/sql` and the pure-Go `modernc.org/sqlite` driver, so no C compiler is needed. All storage code is in `server/internal/store`. Its SQL sticks to what SQLite and PostgreSQL share (`ON CONFLICT` upserts, portable column types), so moving to Postgres means a new driver and switching `?` placeholders to `$1`. Schema changes are numbered migrations in `store.go`, recorded in a `schema_migrations` table. Migrations that have shipped are never edited.
+- **Sign-in, for now:** development tokens only, as described in *Current state*. They are for local development and must not be offered on a public server.
 
 **Proposed**
 
 - **Input:** Unity Input System package (installed by the template), using its Tap and Hold interactions to separate right-click menus from camera drags.
 - **Glance mode:** Run In Background enabled, a lowered frame rate, and a few Windows API calls to keep the window on top.
+- **Storage later:** PostgreSQL, once there is more than one server process or hosting needs it.
+- **Sign-in later:** username and password, Steam (Steamworks session tickets), or both, as new cases of `Join.credential` in the `auth` package.
 - **Robot programs:** the server parses, validates and runs robot programs. The client sends a program as blocks or text and gets back the parsed rules or errors, so the scripting language is implemented once, in Go. Blocks and rules travel in the shared schema format.
 
 ## Repository layout
@@ -130,7 +141,8 @@ Porchlight/
 - [ ] Upgrade the client to Unity 6.7 LTS once it is released.
 - [x] Client/server transport and schema format: WebSocket carrying Protobuf messages.
 - [ ] How clients find the server hosting their neighborhood, and how neighborhoods move between machines.
-- [ ] Persistent storage for world state (for example PostgreSQL) and how often neighborhoods snapshot.
-- [ ] Authentication and accounts, and whether to integrate with Steam.
+- [x] Persistent storage for world state: SQLite for now, snapshotting every 10 seconds while state changes and on shutdown. PostgreSQL is the likely next step.
+- [ ] When to move from SQLite to PostgreSQL.
+- [ ] Authentication and accounts: development tokens for now. Username/password, Steam, or both, and whether accounts live in a shared service.
 - [ ] The scripting language and sandbox for garden robot programs.
 - [ ] Hosting and deployment for neighborhood servers.

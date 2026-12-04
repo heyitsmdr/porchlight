@@ -17,6 +17,11 @@ import (
 	"github.com/heyitsmdr/porchlight/server/internal/sim"
 )
 
+// Authenticator signs a player in from their Join message.
+type Authenticator interface {
+	SignIn(ctx context.Context, join *pb.Join) (sim.Player, error)
+}
+
 const (
 	joinTimeout  = 10 * time.Second
 	writeTimeout = 10 * time.Second
@@ -24,7 +29,7 @@ const (
 )
 
 // Handler serves the WebSocket endpoint for one neighborhood.
-func Handler(n *sim.Neighborhood, log *slog.Logger) http.Handler {
+func Handler(n *sim.Neighborhood, auth Authenticator, log *slog.Logger) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// The Unity client sends no Origin header, so the default same-origin
 		// check passes it. Browsers are not a supported client yet.
@@ -34,7 +39,7 @@ func Handler(n *sim.Neighborhood, log *slog.Logger) http.Handler {
 			return
 		}
 		conn.SetReadLimit(maxMessage)
-		err = serve(r.Context(), conn, n, log)
+		err = serve(r.Context(), conn, n, auth, log)
 		var ce websocket.CloseError
 		switch {
 		// EOF is a client that went away without a close frame (the Unity client
@@ -48,7 +53,7 @@ func Handler(n *sim.Neighborhood, log *slog.Logger) http.Handler {
 	})
 }
 
-func serve(ctx context.Context, conn *websocket.Conn, n *sim.Neighborhood, log *slog.Logger) error {
+func serve(ctx context.Context, conn *websocket.Conn, n *sim.Neighborhood, auth Authenticator, log *slog.Logger) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
@@ -64,7 +69,14 @@ func serve(ctx context.Context, conn *websocket.Conn, n *sim.Neighborhood, log *
 		return errors.New("first message was not Join")
 	}
 
-	s := n.Join(ctx, join.PlayerName)
+	player, err := auth.SignIn(ctx, join)
+	if err != nil {
+		log.Info("sign-in refused", "err", err)
+		// Tell the client why, then end the connection normally.
+		return writeOne(ctx, conn, &pb.ServerMessage{Msg: &pb.ServerMessage_Error{Error: &pb.Error{Message: err.Error()}}})
+	}
+
+	s := n.Join(ctx, player)
 	if s == nil {
 		return errors.New("neighborhood is not running")
 	}
@@ -95,18 +107,21 @@ func serve(ctx context.Context, conn *websocket.Conn, n *sim.Neighborhood, log *
 
 func writeLoop(ctx context.Context, conn *websocket.Conn, out <-chan *pb.ServerMessage) error {
 	for msg := range out {
-		data, err := proto.Marshal(msg)
-		if err != nil {
-			return err
-		}
-		wctx, cancel := context.WithTimeout(ctx, writeTimeout)
-		err = conn.Write(wctx, websocket.MessageBinary, data)
-		cancel()
-		if err != nil {
+		if err := writeOne(ctx, conn, msg); err != nil {
 			return err
 		}
 	}
 	return nil // neighborhood ended the session
+}
+
+func writeOne(ctx context.Context, conn *websocket.Conn, msg *pb.ServerMessage) error {
+	data, err := proto.Marshal(msg)
+	if err != nil {
+		return err
+	}
+	wctx, cancel := context.WithTimeout(ctx, writeTimeout)
+	defer cancel()
+	return conn.Write(wctx, websocket.MessageBinary, data)
 }
 
 func read(ctx context.Context, conn *websocket.Conn) (*pb.ClientMessage, error) {

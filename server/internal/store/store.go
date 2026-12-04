@@ -1,0 +1,139 @@
+// Package store keeps accounts and neighborhood state in SQL storage.
+//
+// It uses SQLite for now, through database/sql and the pure-Go
+// modernc.org/sqlite driver, so no C compiler is needed. The SQL sticks to
+// what SQLite and PostgreSQL share (ON CONFLICT upserts, no SQLite-only
+// types) so a later move to Postgres is mostly a driver change plus
+// switching ? placeholders to $1.
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"net/url"
+
+	_ "modernc.org/sqlite"
+)
+
+// ErrNotFound is returned when a requested record doesn't exist.
+var ErrNotFound = errors.New("not found")
+
+// Store is a handle to the database. It is safe for concurrent use.
+type Store struct {
+	db *sql.DB
+}
+
+// Open opens (creating if needed) the SQLite database at path and brings
+// its schema up to date.
+func Open(ctx context.Context, path string) (*Store, error) {
+	q := url.Values{}
+	q.Add("_pragma", "foreign_keys(1)")
+	q.Add("_pragma", "journal_mode(WAL)")
+	q.Add("_pragma", "busy_timeout(5000)")
+	db, err := sql.Open("sqlite", "file:"+path+"?"+q.Encode())
+	if err != nil {
+		return nil, err
+	}
+	// SQLite allows one writer at a time. A single connection keeps writes
+	// from ever contending, and this server's load is tiny.
+	db.SetMaxOpenConns(1)
+	s := &Store{db: db}
+	if err := s.migrate(ctx); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("migrate %s: %w", path, err)
+	}
+	return s, nil
+}
+
+// Close closes the database.
+func (s *Store) Close() error { return s.db.Close() }
+
+// migrations are applied in order, each once. Never edit one that has
+// shipped; add a new one instead.
+var migrations = [][]string{
+	1: {
+		`CREATE TABLE players (
+			id             TEXT PRIMARY KEY,
+			name           TEXT NOT NULL,
+			dev_token_hash TEXT UNIQUE,
+			created_at_ms  BIGINT NOT NULL
+		)`,
+		`CREATE TABLE neighborhoods (
+			id            TEXT PRIMARY KEY,
+			street_name   TEXT NOT NULL,
+			plot_width    INTEGER NOT NULL,
+			plot_height   INTEGER NOT NULL,
+			created_at_ms BIGINT NOT NULL
+		)`,
+		`CREATE TABLE plots (
+			neighborhood_id TEXT NOT NULL REFERENCES neighborhoods(id),
+			id              INTEGER NOT NULL,
+			house_number    INTEGER NOT NULL,
+			owner_id        TEXT REFERENCES players(id),
+			PRIMARY KEY (neighborhood_id, id)
+		)`,
+		`CREATE TABLE crops (
+			neighborhood_id TEXT NOT NULL,
+			plot_id         INTEGER NOT NULL,
+			x               INTEGER NOT NULL,
+			y               INTEGER NOT NULL,
+			kind            TEXT NOT NULL,
+			planted_at_ms   BIGINT NOT NULL,
+			ripe_at_ms      BIGINT NOT NULL,
+			PRIMARY KEY (neighborhood_id, plot_id, x, y),
+			FOREIGN KEY (neighborhood_id, plot_id) REFERENCES plots(neighborhood_id, id)
+		)`,
+	},
+	2: {
+		// Where each resident's character was last, so they come back to it.
+		`CREATE TABLE residents (
+			neighborhood_id TEXT NOT NULL REFERENCES neighborhoods(id),
+			player_id       TEXT NOT NULL REFERENCES players(id),
+			x               DOUBLE PRECISION NOT NULL,
+			z               DOUBLE PRECISION NOT NULL,
+			heading         DOUBLE PRECISION NOT NULL,
+			PRIMARY KEY (neighborhood_id, player_id)
+		)`,
+	},
+}
+
+func (s *Store) migrate(ctx context.Context) error {
+	if _, err := s.db.ExecContext(ctx,
+		`CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY)`); err != nil {
+		return err
+	}
+	var current int
+	if err := s.db.QueryRowContext(ctx,
+		`SELECT COALESCE(MAX(version), 0) FROM schema_migrations`).Scan(&current); err != nil {
+		return err
+	}
+	for v := current + 1; v < len(migrations); v++ {
+		err := s.tx(ctx, func(tx *sql.Tx) error {
+			for _, stmt := range migrations[v] {
+				if _, err := tx.ExecContext(ctx, stmt); err != nil {
+					return err
+				}
+			}
+			_, err := tx.ExecContext(ctx, `INSERT INTO schema_migrations (version) VALUES (?)`, v)
+			return err
+		})
+		if err != nil {
+			return fmt.Errorf("migration %d: %w", v, err)
+		}
+	}
+	return nil
+}
+
+func (s *Store) tx(ctx context.Context, fn func(*sql.Tx) error) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	if err := fn(tx); err != nil {
+		tx.Rollback()
+		return err
+	}
+	return tx.Commit()
+}

@@ -1,0 +1,89 @@
+using Porchlight.Client.Networking;
+using Porchlight.Protocol;
+using UnityEngine;
+
+namespace Porchlight.Client.Controls
+{
+    /// <summary>
+    /// Keeps the signed-in player's character in step with the server. The
+    /// character moves locally straight away; this sends where it is a few
+    /// times a second, places it where the server says on Welcome, and snaps
+    /// it back if the server refuses a move.
+    /// </summary>
+    public sealed class LocalPlayerSync : MonoBehaviour
+    {
+        const float SendInterval = 0.1f;
+        const float MinDistance = 0.02f;
+        const float MinTurn = 2f;
+        const float Height = 1f; // the placeholder capsule's centre sits this far above the ground
+
+        NeighborhoodClient client;
+        bool placed;
+        float nextSend;
+        Vector3 lastSentPos;
+        float lastSentHeading;
+
+        public void Bind(NeighborhoodClient neighborhoodClient)
+        {
+            client = neighborhoodClient;
+            client.WelcomeReceived += OnWelcome;
+            client.PlayerMoved += OnMoved;
+        }
+
+        void OnDestroy()
+        {
+            if (client == null) return;
+            client.WelcomeReceived -= OnWelcome;
+            client.PlayerMoved -= OnMoved;
+        }
+
+        void OnWelcome(Welcome welcome)
+        {
+            foreach (var p in welcome.Players)
+                if (p.Id == welcome.PlayerId) Place(p.X, p.Z, p.Heading);
+        }
+
+        void OnMoved(PlayerMoved moved)
+        {
+            // Only the server's corrections to our own character arrive here.
+            if (moved.PlayerId == client.PlayerId) Place(moved.X, moved.Z, moved.Heading);
+        }
+
+        void Place(float x, float z, float heading)
+        {
+            transform.SetPositionAndRotation(new Vector3(x, Height, z), Quaternion.Euler(0f, heading, 0f));
+            lastSentPos = transform.position;
+            lastSentHeading = heading;
+            placed = true;
+        }
+
+        void LateUpdate()
+        {
+            if (!placed || client.State != ConnectionState.Connected) return;
+
+            // Stay inside the walkable area, so the server never has to clamp us.
+            var b = client.Bounds;
+            if (b != null)
+            {
+                var p = transform.position;
+                p.x = Mathf.Clamp(p.x, b.X, b.X + b.Width);
+                p.z = Mathf.Clamp(p.z, b.Z, b.Z + b.Depth);
+                transform.position = p;
+            }
+
+            if (Time.unscaledTime < nextSend) return;
+            var heading = transform.eulerAngles.y;
+            if ((transform.position - lastSentPos).sqrMagnitude < MinDistance * MinDistance &&
+                Mathf.Abs(Mathf.DeltaAngle(heading, lastSentHeading)) < MinTurn)
+                return;
+
+            nextSend = Time.unscaledTime + SendInterval;
+            lastSentPos = transform.position;
+            lastSentHeading = heading;
+            client.Send(new ClientMessage
+            {
+                Move = new Move { X = lastSentPos.x, Z = lastSentPos.z, Heading = heading },
+            });
+        }
+    }
+}

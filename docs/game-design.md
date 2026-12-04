@@ -21,6 +21,7 @@ Items marked **Proposed** throughout this doc came up in discussion but are not 
 - A player's porch light turns on when they're online, so neighbors can see who's home. Players can also switch it on to say "come say hi."
 - Every porch light in the neighborhood comes on at dusk, the same moment demand on the grid peaks.
 - The title screen shows a quiet street at dusk with porch lights coming on one by one.
+- The prototype already has the first part: a house's porch light is on while its owner is online.
 
 ## World structure
 
@@ -56,6 +57,8 @@ Each level has its own way in and its own elected government, from a mayor up to
 - The mayor names new streets, or residents vote on the name.
 - The post office forwards mail for a while after a player moves.
 - NPC townsfolk fill the town center, shops and station so the neighborhood never feels empty.
+- Streets have odd house numbers on one side and even numbers on the other, with houses facing each other in pairs. Each lot has a front yard, the house, then the garden behind it. The prototype street works this way.
+- Only a plot's owner can plant and harvest on it for now. Neighbors help through gigs later.
 
 On the technical side, one neighborhood of 50 players fits easily on one server instance, so a few thousand players means roughly a hundred neighborhoods.
 
@@ -337,10 +340,14 @@ Unity builds the game client for PC, and the world simulation runs on servers th
 - Unity for the client, on PC.
 - Power, water, the economy, mail, rent and votes run as one persistent simulation on the server, not inside Unity.
 - The server is written in Go. The simulation ticks slowly and has no twitchy combat, so it needs no game engine, and owning the backend keeps the game independent of Unity's own hosting services.
+- The world is saved to a database, so plots, crops and where players stand survive server restarts. SQLite for now.
+- Players sign in with a development identity for now, which is enough to tell players apart while prototyping.
 
 **Proposed**
 
 - One server process hosts many neighborhoods, each running independently, rather than one process per neighborhood.
+- The database moves to PostgreSQL later.
+- Real sign-in is a username and password, Steam, or both.
 - Glance mode turns on Unity's Run In Background setting, lowers the frame rate to save GPU, and uses a few Windows API calls to stay on top.
 
 ## Open questions and next steps

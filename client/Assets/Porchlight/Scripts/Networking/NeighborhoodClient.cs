@@ -1,6 +1,7 @@
 using System;
 using Porchlight.Protocol;
 using UnityEngine;
+using Rect = Porchlight.Protocol.Rect;
 
 namespace Porchlight.Client.Networking
 {
@@ -14,25 +15,44 @@ namespace Porchlight.Client.Networking
         [SerializeField] string playerName = "Player";
         [SerializeField] float reconnectDelay = 3f;
 
+        string devToken;
+
         ServerConnection connection;
         float nextAttempt;
         long clockOffsetMs;
 
         public event Action<Welcome> WelcomeReceived;
         public event Action<TileUpdate> TileUpdated;
+        public event Action<PlotUpdate> PlotUpdated;
+        public event Action<Player> PlayerJoined;
+        public event Action<string> PlayerLeft;
+        public event Action<PlayerMoved> PlayerMoved;
         public event Action<string> ErrorReceived;
 
         public ConnectionState State => connection?.State ?? ConnectionState.Disconnected;
         public string LastError => connection?.LastError;
         public string ServerUrl => serverUrl;
+        public string PlayerName => playerName;
+
+        /// <summary>The signed-in player's account ID, from the last Welcome.</summary>
+        public string PlayerId { get; private set; }
+
+        /// <summary>The plot the player lives on, from the last Welcome.</summary>
+        public int HomePlotId { get; private set; }
+
+        public string StreetName { get; private set; }
+
+        /// <summary>The area players can walk in, from the last Welcome.</summary>
+        public Rect Bounds { get; private set; }
 
         /// <summary>The server's clock, estimated from the last Welcome.</summary>
         public long ServerNowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + clockOffsetMs;
 
-        public void Configure(string url, string name)
+        public void Configure(string url, string name, string token)
         {
             serverUrl = url;
             playerName = name;
+            devToken = token;
         }
 
         public void Send(ClientMessage message) => connection?.Send(message);
@@ -51,10 +71,26 @@ namespace Porchlight.Client.Networking
                 {
                     case ServerMessage.MsgOneofCase.Welcome:
                         clockOffsetMs = message.Welcome.ServerTimeMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                        PlayerId = message.Welcome.PlayerId;
+                        HomePlotId = message.Welcome.HomePlotId;
+                        StreetName = message.Welcome.StreetName;
+                        Bounds = message.Welcome.Bounds;
                         WelcomeReceived?.Invoke(message.Welcome);
                         break;
                     case ServerMessage.MsgOneofCase.TileUpdate:
                         TileUpdated?.Invoke(message.TileUpdate);
+                        break;
+                    case ServerMessage.MsgOneofCase.PlotUpdate:
+                        PlotUpdated?.Invoke(message.PlotUpdate);
+                        break;
+                    case ServerMessage.MsgOneofCase.PlayerJoined:
+                        PlayerJoined?.Invoke(message.PlayerJoined.Player);
+                        break;
+                    case ServerMessage.MsgOneofCase.PlayerLeft:
+                        PlayerLeft?.Invoke(message.PlayerLeft.PlayerId);
+                        break;
+                    case ServerMessage.MsgOneofCase.PlayerMoved:
+                        PlayerMoved?.Invoke(message.PlayerMoved);
                         break;
                     case ServerMessage.MsgOneofCase.Error:
                         Debug.LogWarning($"Server: {message.Error.Message}");
@@ -71,7 +107,7 @@ namespace Porchlight.Client.Networking
             connection?.Dispose();
             nextAttempt = Time.unscaledTime + reconnectDelay;
             connection = new ServerConnection();
-            _ = connection.ConnectAsync(new Uri(serverUrl), playerName);
+            _ = connection.ConnectAsync(new Uri(serverUrl), new Join { PlayerName = playerName, DevToken = devToken });
         }
 
         void OnDestroy()

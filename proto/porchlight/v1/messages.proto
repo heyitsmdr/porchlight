@@ -18,6 +18,7 @@ message ClientMessage {
     Join join = 1;
     PlantSeed plant_seed = 2;
     Harvest harvest = 3;
+    Move move = 4;
   }
 }
 
@@ -26,25 +27,53 @@ message ServerMessage {
     Welcome welcome = 1;
     TileUpdate tile_update = 2;
     Error error = 3;
+    PlotUpdate plot_update = 4;
+    PlayerJoined player_joined = 5;
+    PlayerLeft player_left = 6;
+    PlayerMoved player_moved = 7;
   }
 }
 
 // ---- Client intents ----
 
-// First message on a connection.
+// First message on a connection. It signs the player in and joins their
+// neighborhood. The server replies with Welcome, or with Error and closes.
 message Join {
+  // Display name. The server trims it and may shorten it.
   string player_name = 1;
+
+  // How the player proves who they are. Password and Steam sign-in will be
+  // added here as new cases.
+  oneof credential {
+    // Development only: a random secret the client generates once and keeps.
+    // The first Join with a new token creates an account for it.
+    string dev_token = 2;
+  }
 }
 
+// Plant and harvest are only allowed on the player's own plot.
 message PlantSeed {
   int32 x = 1;
   int32 y = 2;
   string crop_kind = 3;
+  int32 plot_id = 4;
 }
 
 message Harvest {
   int32 x = 1;
   int32 y = 2;
+  int32 plot_id = 3;
+}
+
+// Where the player's character is, sent while it moves. The client moves its
+// own character straight away; the server checks the move and tells everyone
+// else. If the server refuses a move it sends a PlayerMoved for the player's
+// own ID, and the client snaps back to that position.
+message Move {
+  float x = 1;
+  float z = 2;
+  // Facing, in degrees clockwise from +z.
+  float heading = 3;
 }
 
 // ---- Server state ----
@@ -53,7 +82,43 @@ message Harvest {
 message Welcome {
   // Server clock at send time, so the client can work out its clock offset.
   int64 server_time_ms = 1;
-  Plot plot = 2;
+  reserved 2; // was the single plot, before neighborhoods had several
+  // The signed-in player's account ID.
+  string player_id = 3;
+  // The plot the player lives on.
+  int32 home_plot_id = 4;
+  string street_name = 5;
+  // Every plot in the neighborhood, vacant or not.
+  repeated Plot plots = 6;
+  // The street the plots face, and the area players can walk in.
+  Rect street = 7;
+  Rect bounds = 8;
+  // Everyone online, including the signed-in player.
+  repeated Player players = 9;
+}
+
+// An axis-aligned rectangle on the ground, in world units (one unit is one
+// garden tile). x and z are its minimum corner.
+message Rect {
+  float x = 1;
+  float z = 2;
+  float width = 3;
+  float depth = 4;
+}
+
+enum StreetSide {
+  STREET_SIDE_UNSPECIFIED = 0;
+  STREET_SIDE_NORTH = 1; // +z of the street; odd house numbers
+  STREET_SIDE_SOUTH = 2; // -z of the street; even house numbers
+}
+
+message Player {
+  string id = 1;
+  string name = 2;
+  float x = 3;
+  float z = 4;
+  float heading = 5;
+  int32 home_plot_id = 6;
 }
 
 message Plot {
@@ -61,6 +126,20 @@ message Plot {
   int32 height = 2;
   // Row-major: index = y * width + x.
   repeated Tile tiles = 3;
+  // Stable within the neighborhood, starting at 1.
+  int32 id = 4;
+  int32 house_number = 5;
+  // Empty while the plot is vacant.
+  string owner_id = 6;
+  string owner_name = 7;
+  // Layout, decided by the server.
+  StreetSide side = 8;
+  Rect lot = 9;
+  Rect house = 10;
+  // World position of the minimum corner of tile (0, 0). Tile x runs along
+  // world x and tile y along world z.
+  float garden_x = 11;
+  float garden_z = 12;
 }
 
 message Tile {
@@ -91,6 +170,31 @@ message Crop {
 message TileUpdate {
   int64 server_time_ms = 1;
   Tile tile = 2;
+  int32 plot_id = 3;
+}
+
+// Sent when something about a plot other than its tiles changes, such as a
+// new owner moving in.
+message PlotUpdate {
+  int64 server_time_ms = 1;
+  Plot plot = 2;
+}
+
+// A player came online.
+message PlayerJoined {
+  Player player = 1;
+}
+
+// A player went offline.
+message PlayerLeft {
+  string player_id = 1;
+}
+
+message PlayerMoved {
+  string player_id = 1;
+  float x = 2;
+  float z = 3;
+  float heading = 4;
 }
 
 // The server rejected an intent.

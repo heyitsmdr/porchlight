@@ -25,25 +25,53 @@ namespace Porchlight.Protocol {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Chxwb3JjaGxpZ2h0L3YxL21lc3NhZ2VzLnByb3RvEg1wb3JjaGxpZ2h0LnYx",
-            "IpYBCg1DbGllbnRNZXNzYWdlEiMKBGpvaW4YASABKAsyEy5wb3JjaGxpZ2h0",
+            "IrsBCg1DbGllbnRNZXNzYWdlEiMKBGpvaW4YASABKAsyEy5wb3JjaGxpZ2h0",
             "LnYxLkpvaW5IABIuCgpwbGFudF9zZWVkGAIgASgLMhgucG9yY2hsaWdodC52",
             "MS5QbGFudFNlZWRIABIpCgdoYXJ2ZXN0GAMgASgLMhYucG9yY2hsaWdodC52",
-            "MS5IYXJ2ZXN0SABCBQoDbXNnIpoBCg1TZXJ2ZXJNZXNzYWdlEikKB3dlbGNv",
-            "bWUYASABKAsyFi5wb3JjaGxpZ2h0LnYxLldlbGNvbWVIABIwCgt0aWxlX3Vw",
-            "ZGF0ZRgCIAEoCzIZLnBvcmNobGlnaHQudjEuVGlsZVVwZGF0ZUgAEiUKBWVy",
-            "cm9yGAMgASgLMhQucG9yY2hsaWdodC52MS5FcnJvckgAQgUKA21zZyIbCgRK",
-            "b2luEhMKC3BsYXllcl9uYW1lGAEgASgJIjQKCVBsYW50U2VlZBIJCgF4GAEg",
-            "ASgFEgkKAXkYAiABKAUSEQoJY3JvcF9raW5kGAMgASgJIh8KB0hhcnZlc3QS",
-            "CQoBeBgBIAEoBRIJCgF5GAIgASgFIkQKB1dlbGNvbWUSFgoOc2VydmVyX3Rp",
-            "bWVfbXMYASABKAMSIQoEcGxvdBgCIAEoCzITLnBvcmNobGlnaHQudjEuUGxv",
-            "dCJJCgRQbG90Eg0KBXdpZHRoGAEgASgFEg4KBmhlaWdodBgCIAEoBRIiCgV0",
-            "aWxlcxgDIAMoCzITLnBvcmNobGlnaHQudjEuVGlsZSI/CgRUaWxlEgkKAXgY",
-            "ASABKAUSCQoBeRgCIAEoBRIhCgRjcm9wGAMgASgLMhMucG9yY2hsaWdodC52",
-            "MS5Dcm9wImgKBENyb3ASDAoEa2luZBgBIAEoCRInCgVzdGFnZRgCIAEoDjIY",
-            "LnBvcmNobGlnaHQudjEuQ3JvcFN0YWdlEhUKDXBsYW50ZWRfYXRfbXMYAyAB",
-            "KAMSEgoKcmlwZV9hdF9tcxgEIAEoAyJHCgpUaWxlVXBkYXRlEhYKDnNlcnZl",
-            "cl90aW1lX21zGAEgASgDEiEKBHRpbGUYAiABKAsyEy5wb3JjaGxpZ2h0LnYx",
-            "LlRpbGUiGAoFRXJyb3ISDwoHbWVzc2FnZRgBIAEoCSqAAQoJQ3JvcFN0YWdl",
+            "MS5IYXJ2ZXN0SAASIwoEbW92ZRgEIAEoCzITLnBvcmNobGlnaHQudjEuTW92",
+            "ZUgAQgUKA21zZyLoAgoNU2VydmVyTWVzc2FnZRIpCgd3ZWxjb21lGAEgASgL",
+            "MhYucG9yY2hsaWdodC52MS5XZWxjb21lSAASMAoLdGlsZV91cGRhdGUYAiAB",
+            "KAsyGS5wb3JjaGxpZ2h0LnYxLlRpbGVVcGRhdGVIABIlCgVlcnJvchgDIAEo",
+            "CzIULnBvcmNobGlnaHQudjEuRXJyb3JIABIwCgtwbG90X3VwZGF0ZRgEIAEo",
+            "CzIZLnBvcmNobGlnaHQudjEuUGxvdFVwZGF0ZUgAEjQKDXBsYXllcl9qb2lu",
+            "ZWQYBSABKAsyGy5wb3JjaGxpZ2h0LnYxLlBsYXllckpvaW5lZEgAEjAKC3Bs",
+            "YXllcl9sZWZ0GAYgASgLMhkucG9yY2hsaWdodC52MS5QbGF5ZXJMZWZ0SAAS",
+            "MgoMcGxheWVyX21vdmVkGAcgASgLMhoucG9yY2hsaWdodC52MS5QbGF5ZXJN",
+            "b3ZlZEgAQgUKA21zZyI+CgRKb2luEhMKC3BsYXllcl9uYW1lGAEgASgJEhMK",
+            "CWRldl90b2tlbhgCIAEoCUgAQgwKCmNyZWRlbnRpYWwiRQoJUGxhbnRTZWVk",
+            "EgkKAXgYASABKAUSCQoBeRgCIAEoBRIRCgljcm9wX2tpbmQYAyABKAkSDwoH",
+            "cGxvdF9pZBgEIAEoBSIwCgdIYXJ2ZXN0EgkKAXgYASABKAUSCQoBeRgCIAEo",
+            "BRIPCgdwbG90X2lkGAMgASgFIi0KBE1vdmUSCQoBeBgBIAEoAhIJCgF6GAIg",
+            "ASgCEg8KB2hlYWRpbmcYAyABKAIi+wEKB1dlbGNvbWUSFgoOc2VydmVyX3Rp",
+            "bWVfbXMYASABKAMSEQoJcGxheWVyX2lkGAMgASgJEhQKDGhvbWVfcGxvdF9p",
+            "ZBgEIAEoBRITCgtzdHJlZXRfbmFtZRgFIAEoCRIiCgVwbG90cxgGIAMoCzIT",
+            "LnBvcmNobGlnaHQudjEuUGxvdBIjCgZzdHJlZXQYByABKAsyEy5wb3JjaGxp",
+            "Z2h0LnYxLlJlY3QSIwoGYm91bmRzGAggASgLMhMucG9yY2hsaWdodC52MS5S",
+            "ZWN0EiYKB3BsYXllcnMYCSADKAsyFS5wb3JjaGxpZ2h0LnYxLlBsYXllckoE",
+            "CAIQAyI6CgRSZWN0EgkKAXgYASABKAISCQoBehgCIAEoAhINCgV3aWR0aBgD",
+            "IAEoAhINCgVkZXB0aBgEIAEoAiJfCgZQbGF5ZXISCgoCaWQYASABKAkSDAoE",
+            "bmFtZRgCIAEoCRIJCgF4GAMgASgCEgkKAXoYBCABKAISDwoHaGVhZGluZxgF",
+            "IAEoAhIUCgxob21lX3Bsb3RfaWQYBiABKAUipAIKBFBsb3QSDQoFd2lkdGgY",
+            "ASABKAUSDgoGaGVpZ2h0GAIgASgFEiIKBXRpbGVzGAMgAygLMhMucG9yY2hs",
+            "aWdodC52MS5UaWxlEgoKAmlkGAQgASgFEhQKDGhvdXNlX251bWJlchgFIAEo",
+            "BRIQCghvd25lcl9pZBgGIAEoCRISCgpvd25lcl9uYW1lGAcgASgJEicKBHNp",
+            "ZGUYCCABKA4yGS5wb3JjaGxpZ2h0LnYxLlN0cmVldFNpZGUSIAoDbG90GAkg",
+            "ASgLMhMucG9yY2hsaWdodC52MS5SZWN0EiIKBWhvdXNlGAogASgLMhMucG9y",
+            "Y2hsaWdodC52MS5SZWN0EhAKCGdhcmRlbl94GAsgASgCEhAKCGdhcmRlbl96",
+            "GAwgASgCIj8KBFRpbGUSCQoBeBgBIAEoBRIJCgF5GAIgASgFEiEKBGNyb3AY",
+            "AyABKAsyEy5wb3JjaGxpZ2h0LnYxLkNyb3AiaAoEQ3JvcBIMCgRraW5kGAEg",
+            "ASgJEicKBXN0YWdlGAIgASgOMhgucG9yY2hsaWdodC52MS5Dcm9wU3RhZ2US",
+            "FQoNcGxhbnRlZF9hdF9tcxgDIAEoAxISCgpyaXBlX2F0X21zGAQgASgDIlgK",
+            "ClRpbGVVcGRhdGUSFgoOc2VydmVyX3RpbWVfbXMYASABKAMSIQoEdGlsZRgC",
+            "IAEoCzITLnBvcmNobGlnaHQudjEuVGlsZRIPCgdwbG90X2lkGAMgASgFIkcK",
+            "ClBsb3RVcGRhdGUSFgoOc2VydmVyX3RpbWVfbXMYASABKAMSIQoEcGxvdBgC",
+            "IAEoCzITLnBvcmNobGlnaHQudjEuUGxvdCI1CgxQbGF5ZXJKb2luZWQSJQoG",
+            "cGxheWVyGAEgASgLMhUucG9yY2hsaWdodC52MS5QbGF5ZXIiHwoKUGxheWVy",
+            "TGVmdBIRCglwbGF5ZXJfaWQYASABKAkiRwoLUGxheWVyTW92ZWQSEQoJcGxh",
+            "eWVyX2lkGAEgASgJEgkKAXgYAiABKAISCQoBehgDIAEoAhIPCgdoZWFkaW5n",
+            "GAQgASgCIhgKBUVycm9yEg8KB21lc3NhZ2UYASABKAkqVwoKU3RyZWV0U2lk",
+            "ZRIbChdTVFJFRVRfU0lERV9VTlNQRUNJRklFRBAAEhUKEVNUUkVFVF9TSURF",
+            "X05PUlRIEAESFQoRU1RSRUVUX1NJREVfU09VVEgQAiqAAQoJQ3JvcFN0YWdl",
             "EhoKFkNST1BfU1RBR0VfVU5TUEVDSUZJRUQQABITCg9DUk9QX1NUQUdFX1NF",
             "RUQQARIVChFDUk9QX1NUQUdFX1NQUk9VVBACEhYKEkNST1BfU1RBR0VfR1JP",
             "V0lORxADEhMKD0NST1BfU1RBR0VfUklQRRAEQkpaMmdpdGh1Yi5jb20vaGV5",
@@ -51,17 +79,24 @@ namespace Porchlight.Protocol {
             "aWdodC5Qcm90b2NvbGIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Porchlight.Protocol.CropStage), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ClientMessage), global::Porchlight.Protocol.ClientMessage.Parser, new[]{ "Join", "PlantSeed", "Harvest" }, new[]{ "Msg" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ServerMessage), global::Porchlight.Protocol.ServerMessage.Parser, new[]{ "Welcome", "TileUpdate", "Error" }, new[]{ "Msg" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Join), global::Porchlight.Protocol.Join.Parser, new[]{ "PlayerName" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlantSeed), global::Porchlight.Protocol.PlantSeed.Parser, new[]{ "X", "Y", "CropKind" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Harvest), global::Porchlight.Protocol.Harvest.Parser, new[]{ "X", "Y" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Welcome), global::Porchlight.Protocol.Welcome.Parser, new[]{ "ServerTimeMs", "Plot" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Plot), global::Porchlight.Protocol.Plot.Parser, new[]{ "Width", "Height", "Tiles" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Porchlight.Protocol.StreetSide), typeof(global::Porchlight.Protocol.CropStage), }, null, new pbr::GeneratedClrTypeInfo[] {
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ClientMessage), global::Porchlight.Protocol.ClientMessage.Parser, new[]{ "Join", "PlantSeed", "Harvest", "Move" }, new[]{ "Msg" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ServerMessage), global::Porchlight.Protocol.ServerMessage.Parser, new[]{ "Welcome", "TileUpdate", "Error", "PlotUpdate", "PlayerJoined", "PlayerLeft", "PlayerMoved" }, new[]{ "Msg" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Join), global::Porchlight.Protocol.Join.Parser, new[]{ "PlayerName", "DevToken" }, new[]{ "Credential" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlantSeed), global::Porchlight.Protocol.PlantSeed.Parser, new[]{ "X", "Y", "CropKind", "PlotId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Harvest), global::Porchlight.Protocol.Harvest.Parser, new[]{ "X", "Y", "PlotId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Move), global::Porchlight.Protocol.Move.Parser, new[]{ "X", "Z", "Heading" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Welcome), global::Porchlight.Protocol.Welcome.Parser, new[]{ "ServerTimeMs", "PlayerId", "HomePlotId", "StreetName", "Plots", "Street", "Bounds", "Players" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Rect), global::Porchlight.Protocol.Rect.Parser, new[]{ "X", "Z", "Width", "Depth" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Player), global::Porchlight.Protocol.Player.Parser, new[]{ "Id", "Name", "X", "Z", "Heading", "HomePlotId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Plot), global::Porchlight.Protocol.Plot.Parser, new[]{ "Width", "Height", "Tiles", "Id", "HouseNumber", "OwnerId", "OwnerName", "Side", "Lot", "House", "GardenX", "GardenZ" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Tile), global::Porchlight.Protocol.Tile.Parser, new[]{ "X", "Y", "Crop" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Crop), global::Porchlight.Protocol.Crop.Parser, new[]{ "Kind", "Stage", "PlantedAtMs", "RipeAtMs" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.TileUpdate), global::Porchlight.Protocol.TileUpdate.Parser, new[]{ "ServerTimeMs", "Tile" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.TileUpdate), global::Porchlight.Protocol.TileUpdate.Parser, new[]{ "ServerTimeMs", "Tile", "PlotId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlotUpdate), global::Porchlight.Protocol.PlotUpdate.Parser, new[]{ "ServerTimeMs", "Plot" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlayerJoined), global::Porchlight.Protocol.PlayerJoined.Parser, new[]{ "Player" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlayerLeft), global::Porchlight.Protocol.PlayerLeft.Parser, new[]{ "PlayerId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlayerMoved), global::Porchlight.Protocol.PlayerMoved.Parser, new[]{ "PlayerId", "X", "Z", "Heading" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Error), global::Porchlight.Protocol.Error.Parser, new[]{ "Message" }, null, null, null, null)
           }));
     }
@@ -69,6 +104,18 @@ namespace Porchlight.Protocol {
 
   }
   #region Enums
+  public enum StreetSide {
+    [pbr::OriginalName("STREET_SIDE_UNSPECIFIED")] Unspecified = 0,
+    /// <summary>
+    /// +z of the street; odd house numbers
+    /// </summary>
+    [pbr::OriginalName("STREET_SIDE_NORTH")] North = 1,
+    /// <summary>
+    /// -z of the street; even house numbers
+    /// </summary>
+    [pbr::OriginalName("STREET_SIDE_SOUTH")] South = 2,
+  }
+
   public enum CropStage {
     [pbr::OriginalName("CROP_STAGE_UNSPECIFIED")] Unspecified = 0,
     [pbr::OriginalName("CROP_STAGE_SEED")] Seed = 1,
@@ -125,6 +172,9 @@ namespace Porchlight.Protocol {
         case MsgOneofCase.Harvest:
           Harvest = other.Harvest.Clone();
           break;
+        case MsgOneofCase.Move:
+          Move = other.Move.Clone();
+          break;
       }
 
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
@@ -172,6 +222,18 @@ namespace Porchlight.Protocol {
       }
     }
 
+    /// <summary>Field number for the "move" field.</summary>
+    public const int MoveFieldNumber = 4;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.Move Move {
+      get { return msgCase_ == MsgOneofCase.Move ? (global::Porchlight.Protocol.Move) msg_ : null; }
+      set {
+        msg_ = value;
+        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.Move;
+      }
+    }
+
     private object msg_;
     /// <summary>Enum of possible cases for the "msg" oneof.</summary>
     public enum MsgOneofCase {
@@ -179,6 +241,7 @@ namespace Porchlight.Protocol {
       Join = 1,
       PlantSeed = 2,
       Harvest = 3,
+      Move = 4,
     }
     private MsgOneofCase msgCase_ = MsgOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -212,6 +275,7 @@ namespace Porchlight.Protocol {
       if (!object.Equals(Join, other.Join)) return false;
       if (!object.Equals(PlantSeed, other.PlantSeed)) return false;
       if (!object.Equals(Harvest, other.Harvest)) return false;
+      if (!object.Equals(Move, other.Move)) return false;
       if (MsgCase != other.MsgCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -223,6 +287,7 @@ namespace Porchlight.Protocol {
       if (msgCase_ == MsgOneofCase.Join) hash ^= Join.GetHashCode();
       if (msgCase_ == MsgOneofCase.PlantSeed) hash ^= PlantSeed.GetHashCode();
       if (msgCase_ == MsgOneofCase.Harvest) hash ^= Harvest.GetHashCode();
+      if (msgCase_ == MsgOneofCase.Move) hash ^= Move.GetHashCode();
       hash ^= (int) msgCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -254,6 +319,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(26);
         output.WriteMessage(Harvest);
       }
+      if (msgCase_ == MsgOneofCase.Move) {
+        output.WriteRawTag(34);
+        output.WriteMessage(Move);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -276,6 +345,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(26);
         output.WriteMessage(Harvest);
       }
+      if (msgCase_ == MsgOneofCase.Move) {
+        output.WriteRawTag(34);
+        output.WriteMessage(Move);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -294,6 +367,9 @@ namespace Porchlight.Protocol {
       }
       if (msgCase_ == MsgOneofCase.Harvest) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Harvest);
+      }
+      if (msgCase_ == MsgOneofCase.Move) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Move);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -325,6 +401,12 @@ namespace Porchlight.Protocol {
             Harvest = new global::Porchlight.Protocol.Harvest();
           }
           Harvest.MergeFrom(other.Harvest);
+          break;
+        case MsgOneofCase.Move:
+          if (Move == null) {
+            Move = new global::Porchlight.Protocol.Move();
+          }
+          Move.MergeFrom(other.Move);
           break;
       }
 
@@ -374,6 +456,15 @@ namespace Porchlight.Protocol {
             Harvest = subBuilder;
             break;
           }
+          case 34: {
+            global::Porchlight.Protocol.Move subBuilder = new global::Porchlight.Protocol.Move();
+            if (msgCase_ == MsgOneofCase.Move) {
+              subBuilder.MergeFrom(Move);
+            }
+            input.ReadMessage(subBuilder);
+            Move = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -418,6 +509,15 @@ namespace Porchlight.Protocol {
             }
             input.ReadMessage(subBuilder);
             Harvest = subBuilder;
+            break;
+          }
+          case 34: {
+            global::Porchlight.Protocol.Move subBuilder = new global::Porchlight.Protocol.Move();
+            if (msgCase_ == MsgOneofCase.Move) {
+              subBuilder.MergeFrom(Move);
+            }
+            input.ReadMessage(subBuilder);
+            Move = subBuilder;
             break;
           }
         }
@@ -472,6 +572,18 @@ namespace Porchlight.Protocol {
         case MsgOneofCase.Error:
           Error = other.Error.Clone();
           break;
+        case MsgOneofCase.PlotUpdate:
+          PlotUpdate = other.PlotUpdate.Clone();
+          break;
+        case MsgOneofCase.PlayerJoined:
+          PlayerJoined = other.PlayerJoined.Clone();
+          break;
+        case MsgOneofCase.PlayerLeft:
+          PlayerLeft = other.PlayerLeft.Clone();
+          break;
+        case MsgOneofCase.PlayerMoved:
+          PlayerMoved = other.PlayerMoved.Clone();
+          break;
       }
 
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
@@ -519,6 +631,54 @@ namespace Porchlight.Protocol {
       }
     }
 
+    /// <summary>Field number for the "plot_update" field.</summary>
+    public const int PlotUpdateFieldNumber = 4;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.PlotUpdate PlotUpdate {
+      get { return msgCase_ == MsgOneofCase.PlotUpdate ? (global::Porchlight.Protocol.PlotUpdate) msg_ : null; }
+      set {
+        msg_ = value;
+        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.PlotUpdate;
+      }
+    }
+
+    /// <summary>Field number for the "player_joined" field.</summary>
+    public const int PlayerJoinedFieldNumber = 5;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.PlayerJoined PlayerJoined {
+      get { return msgCase_ == MsgOneofCase.PlayerJoined ? (global::Porchlight.Protocol.PlayerJoined) msg_ : null; }
+      set {
+        msg_ = value;
+        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.PlayerJoined;
+      }
+    }
+
+    /// <summary>Field number for the "player_left" field.</summary>
+    public const int PlayerLeftFieldNumber = 6;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.PlayerLeft PlayerLeft {
+      get { return msgCase_ == MsgOneofCase.PlayerLeft ? (global::Porchlight.Protocol.PlayerLeft) msg_ : null; }
+      set {
+        msg_ = value;
+        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.PlayerLeft;
+      }
+    }
+
+    /// <summary>Field number for the "player_moved" field.</summary>
+    public const int PlayerMovedFieldNumber = 7;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.PlayerMoved PlayerMoved {
+      get { return msgCase_ == MsgOneofCase.PlayerMoved ? (global::Porchlight.Protocol.PlayerMoved) msg_ : null; }
+      set {
+        msg_ = value;
+        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.PlayerMoved;
+      }
+    }
+
     private object msg_;
     /// <summary>Enum of possible cases for the "msg" oneof.</summary>
     public enum MsgOneofCase {
@@ -526,6 +686,10 @@ namespace Porchlight.Protocol {
       Welcome = 1,
       TileUpdate = 2,
       Error = 3,
+      PlotUpdate = 4,
+      PlayerJoined = 5,
+      PlayerLeft = 6,
+      PlayerMoved = 7,
     }
     private MsgOneofCase msgCase_ = MsgOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -559,6 +723,10 @@ namespace Porchlight.Protocol {
       if (!object.Equals(Welcome, other.Welcome)) return false;
       if (!object.Equals(TileUpdate, other.TileUpdate)) return false;
       if (!object.Equals(Error, other.Error)) return false;
+      if (!object.Equals(PlotUpdate, other.PlotUpdate)) return false;
+      if (!object.Equals(PlayerJoined, other.PlayerJoined)) return false;
+      if (!object.Equals(PlayerLeft, other.PlayerLeft)) return false;
+      if (!object.Equals(PlayerMoved, other.PlayerMoved)) return false;
       if (MsgCase != other.MsgCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -570,6 +738,10 @@ namespace Porchlight.Protocol {
       if (msgCase_ == MsgOneofCase.Welcome) hash ^= Welcome.GetHashCode();
       if (msgCase_ == MsgOneofCase.TileUpdate) hash ^= TileUpdate.GetHashCode();
       if (msgCase_ == MsgOneofCase.Error) hash ^= Error.GetHashCode();
+      if (msgCase_ == MsgOneofCase.PlotUpdate) hash ^= PlotUpdate.GetHashCode();
+      if (msgCase_ == MsgOneofCase.PlayerJoined) hash ^= PlayerJoined.GetHashCode();
+      if (msgCase_ == MsgOneofCase.PlayerLeft) hash ^= PlayerLeft.GetHashCode();
+      if (msgCase_ == MsgOneofCase.PlayerMoved) hash ^= PlayerMoved.GetHashCode();
       hash ^= (int) msgCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -601,6 +773,22 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(26);
         output.WriteMessage(Error);
       }
+      if (msgCase_ == MsgOneofCase.PlotUpdate) {
+        output.WriteRawTag(34);
+        output.WriteMessage(PlotUpdate);
+      }
+      if (msgCase_ == MsgOneofCase.PlayerJoined) {
+        output.WriteRawTag(42);
+        output.WriteMessage(PlayerJoined);
+      }
+      if (msgCase_ == MsgOneofCase.PlayerLeft) {
+        output.WriteRawTag(50);
+        output.WriteMessage(PlayerLeft);
+      }
+      if (msgCase_ == MsgOneofCase.PlayerMoved) {
+        output.WriteRawTag(58);
+        output.WriteMessage(PlayerMoved);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -623,6 +811,22 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(26);
         output.WriteMessage(Error);
       }
+      if (msgCase_ == MsgOneofCase.PlotUpdate) {
+        output.WriteRawTag(34);
+        output.WriteMessage(PlotUpdate);
+      }
+      if (msgCase_ == MsgOneofCase.PlayerJoined) {
+        output.WriteRawTag(42);
+        output.WriteMessage(PlayerJoined);
+      }
+      if (msgCase_ == MsgOneofCase.PlayerLeft) {
+        output.WriteRawTag(50);
+        output.WriteMessage(PlayerLeft);
+      }
+      if (msgCase_ == MsgOneofCase.PlayerMoved) {
+        output.WriteRawTag(58);
+        output.WriteMessage(PlayerMoved);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -641,6 +845,18 @@ namespace Porchlight.Protocol {
       }
       if (msgCase_ == MsgOneofCase.Error) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Error);
+      }
+      if (msgCase_ == MsgOneofCase.PlotUpdate) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PlotUpdate);
+      }
+      if (msgCase_ == MsgOneofCase.PlayerJoined) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PlayerJoined);
+      }
+      if (msgCase_ == MsgOneofCase.PlayerLeft) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PlayerLeft);
+      }
+      if (msgCase_ == MsgOneofCase.PlayerMoved) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PlayerMoved);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -672,6 +888,30 @@ namespace Porchlight.Protocol {
             Error = new global::Porchlight.Protocol.Error();
           }
           Error.MergeFrom(other.Error);
+          break;
+        case MsgOneofCase.PlotUpdate:
+          if (PlotUpdate == null) {
+            PlotUpdate = new global::Porchlight.Protocol.PlotUpdate();
+          }
+          PlotUpdate.MergeFrom(other.PlotUpdate);
+          break;
+        case MsgOneofCase.PlayerJoined:
+          if (PlayerJoined == null) {
+            PlayerJoined = new global::Porchlight.Protocol.PlayerJoined();
+          }
+          PlayerJoined.MergeFrom(other.PlayerJoined);
+          break;
+        case MsgOneofCase.PlayerLeft:
+          if (PlayerLeft == null) {
+            PlayerLeft = new global::Porchlight.Protocol.PlayerLeft();
+          }
+          PlayerLeft.MergeFrom(other.PlayerLeft);
+          break;
+        case MsgOneofCase.PlayerMoved:
+          if (PlayerMoved == null) {
+            PlayerMoved = new global::Porchlight.Protocol.PlayerMoved();
+          }
+          PlayerMoved.MergeFrom(other.PlayerMoved);
           break;
       }
 
@@ -721,6 +961,42 @@ namespace Porchlight.Protocol {
             Error = subBuilder;
             break;
           }
+          case 34: {
+            global::Porchlight.Protocol.PlotUpdate subBuilder = new global::Porchlight.Protocol.PlotUpdate();
+            if (msgCase_ == MsgOneofCase.PlotUpdate) {
+              subBuilder.MergeFrom(PlotUpdate);
+            }
+            input.ReadMessage(subBuilder);
+            PlotUpdate = subBuilder;
+            break;
+          }
+          case 42: {
+            global::Porchlight.Protocol.PlayerJoined subBuilder = new global::Porchlight.Protocol.PlayerJoined();
+            if (msgCase_ == MsgOneofCase.PlayerJoined) {
+              subBuilder.MergeFrom(PlayerJoined);
+            }
+            input.ReadMessage(subBuilder);
+            PlayerJoined = subBuilder;
+            break;
+          }
+          case 50: {
+            global::Porchlight.Protocol.PlayerLeft subBuilder = new global::Porchlight.Protocol.PlayerLeft();
+            if (msgCase_ == MsgOneofCase.PlayerLeft) {
+              subBuilder.MergeFrom(PlayerLeft);
+            }
+            input.ReadMessage(subBuilder);
+            PlayerLeft = subBuilder;
+            break;
+          }
+          case 58: {
+            global::Porchlight.Protocol.PlayerMoved subBuilder = new global::Porchlight.Protocol.PlayerMoved();
+            if (msgCase_ == MsgOneofCase.PlayerMoved) {
+              subBuilder.MergeFrom(PlayerMoved);
+            }
+            input.ReadMessage(subBuilder);
+            PlayerMoved = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -767,6 +1043,42 @@ namespace Porchlight.Protocol {
             Error = subBuilder;
             break;
           }
+          case 34: {
+            global::Porchlight.Protocol.PlotUpdate subBuilder = new global::Porchlight.Protocol.PlotUpdate();
+            if (msgCase_ == MsgOneofCase.PlotUpdate) {
+              subBuilder.MergeFrom(PlotUpdate);
+            }
+            input.ReadMessage(subBuilder);
+            PlotUpdate = subBuilder;
+            break;
+          }
+          case 42: {
+            global::Porchlight.Protocol.PlayerJoined subBuilder = new global::Porchlight.Protocol.PlayerJoined();
+            if (msgCase_ == MsgOneofCase.PlayerJoined) {
+              subBuilder.MergeFrom(PlayerJoined);
+            }
+            input.ReadMessage(subBuilder);
+            PlayerJoined = subBuilder;
+            break;
+          }
+          case 50: {
+            global::Porchlight.Protocol.PlayerLeft subBuilder = new global::Porchlight.Protocol.PlayerLeft();
+            if (msgCase_ == MsgOneofCase.PlayerLeft) {
+              subBuilder.MergeFrom(PlayerLeft);
+            }
+            input.ReadMessage(subBuilder);
+            PlayerLeft = subBuilder;
+            break;
+          }
+          case 58: {
+            global::Porchlight.Protocol.PlayerMoved subBuilder = new global::Porchlight.Protocol.PlayerMoved();
+            if (msgCase_ == MsgOneofCase.PlayerMoved) {
+              subBuilder.MergeFrom(PlayerMoved);
+            }
+            input.ReadMessage(subBuilder);
+            PlayerMoved = subBuilder;
+            break;
+          }
         }
       }
     }
@@ -775,7 +1087,8 @@ namespace Porchlight.Protocol {
   }
 
   /// <summary>
-  /// First message on a connection.
+  /// First message on a connection. It signs the player in and joins their
+  /// neighborhood. The server replies with Welcome, or with Error and closes.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Join : pb::IMessage<Join>
@@ -813,6 +1126,12 @@ namespace Porchlight.Protocol {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public Join(Join other) : this() {
       playerName_ = other.playerName_;
+      switch (other.CredentialCase) {
+        case CredentialOneofCase.DevToken:
+          DevToken = other.DevToken;
+          break;
+      }
+
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -825,6 +1144,9 @@ namespace Porchlight.Protocol {
     /// <summary>Field number for the "player_name" field.</summary>
     public const int PlayerNameFieldNumber = 1;
     private string playerName_ = "";
+    /// <summary>
+    /// Display name. The server trims it and may shorten it.
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string PlayerName {
@@ -832,6 +1154,56 @@ namespace Porchlight.Protocol {
       set {
         playerName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
       }
+    }
+
+    /// <summary>Field number for the "dev_token" field.</summary>
+    public const int DevTokenFieldNumber = 2;
+    /// <summary>
+    /// Development only: a random secret the client generates once and keeps.
+    /// The first Join with a new token creates an account for it.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string DevToken {
+      get { return HasDevToken ? (string) credential_ : ""; }
+      set {
+        credential_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+        credentialCase_ = CredentialOneofCase.DevToken;
+      }
+    }
+    /// <summary>Gets whether the "dev_token" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasDevToken {
+      get { return credentialCase_ == CredentialOneofCase.DevToken; }
+    }
+    /// <summary> Clears the value of the oneof if it's currently set to "dev_token" </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearDevToken() {
+      if (HasDevToken) {
+        ClearCredential();
+      }
+    }
+
+    private object credential_;
+    /// <summary>Enum of possible cases for the "credential" oneof.</summary>
+    public enum CredentialOneofCase {
+      None = 0,
+      DevToken = 2,
+    }
+    private CredentialOneofCase credentialCase_ = CredentialOneofCase.None;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public CredentialOneofCase CredentialCase {
+      get { return credentialCase_; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearCredential() {
+      credentialCase_ = CredentialOneofCase.None;
+      credential_ = null;
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -850,6 +1222,8 @@ namespace Porchlight.Protocol {
         return true;
       }
       if (PlayerName != other.PlayerName) return false;
+      if (DevToken != other.DevToken) return false;
+      if (CredentialCase != other.CredentialCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -858,6 +1232,8 @@ namespace Porchlight.Protocol {
     public override int GetHashCode() {
       int hash = 1;
       if (PlayerName.Length != 0) hash ^= PlayerName.GetHashCode();
+      if (HasDevToken) hash ^= DevToken.GetHashCode();
+      hash ^= (int) credentialCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -880,6 +1256,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(10);
         output.WriteString(PlayerName);
       }
+      if (HasDevToken) {
+        output.WriteRawTag(18);
+        output.WriteString(DevToken);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -894,6 +1274,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(10);
         output.WriteString(PlayerName);
       }
+      if (HasDevToken) {
+        output.WriteRawTag(18);
+        output.WriteString(DevToken);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -906,6 +1290,9 @@ namespace Porchlight.Protocol {
       int size = 0;
       if (PlayerName.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(PlayerName);
+      }
+      if (HasDevToken) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(DevToken);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -922,6 +1309,12 @@ namespace Porchlight.Protocol {
       if (other.PlayerName.Length != 0) {
         PlayerName = other.PlayerName;
       }
+      switch (other.CredentialCase) {
+        case CredentialOneofCase.DevToken:
+          DevToken = other.DevToken;
+          break;
+      }
+
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -943,6 +1336,10 @@ namespace Porchlight.Protocol {
             break;
           case 10: {
             PlayerName = input.ReadString();
+            break;
+          }
+          case 18: {
+            DevToken = input.ReadString();
             break;
           }
         }
@@ -968,6 +1365,10 @@ namespace Porchlight.Protocol {
             PlayerName = input.ReadString();
             break;
           }
+          case 18: {
+            DevToken = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -975,6 +1376,9 @@ namespace Porchlight.Protocol {
 
   }
 
+  /// <summary>
+  /// Plant and harvest are only allowed on the player's own plot.
+  /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class PlantSeed : pb::IMessage<PlantSeed>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1013,6 +1417,7 @@ namespace Porchlight.Protocol {
       x_ = other.x_;
       y_ = other.y_;
       cropKind_ = other.cropKind_;
+      plotId_ = other.plotId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1058,6 +1463,18 @@ namespace Porchlight.Protocol {
       }
     }
 
+    /// <summary>Field number for the "plot_id" field.</summary>
+    public const int PlotIdFieldNumber = 4;
+    private int plotId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int PlotId {
+      get { return plotId_; }
+      set {
+        plotId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1076,6 +1493,7 @@ namespace Porchlight.Protocol {
       if (X != other.X) return false;
       if (Y != other.Y) return false;
       if (CropKind != other.CropKind) return false;
+      if (PlotId != other.PlotId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1086,6 +1504,7 @@ namespace Porchlight.Protocol {
       if (X != 0) hash ^= X.GetHashCode();
       if (Y != 0) hash ^= Y.GetHashCode();
       if (CropKind.Length != 0) hash ^= CropKind.GetHashCode();
+      if (PlotId != 0) hash ^= PlotId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1116,6 +1535,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(26);
         output.WriteString(CropKind);
       }
+      if (PlotId != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(PlotId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1138,6 +1561,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(26);
         output.WriteString(CropKind);
       }
+      if (PlotId != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(PlotId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1156,6 +1583,9 @@ namespace Porchlight.Protocol {
       }
       if (CropKind.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(CropKind);
+      }
+      if (PlotId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(PlotId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1177,6 +1607,9 @@ namespace Porchlight.Protocol {
       }
       if (other.CropKind.Length != 0) {
         CropKind = other.CropKind;
+      }
+      if (other.PlotId != 0) {
+        PlotId = other.PlotId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1209,6 +1642,10 @@ namespace Porchlight.Protocol {
             CropKind = input.ReadString();
             break;
           }
+          case 32: {
+            PlotId = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -1238,6 +1675,10 @@ namespace Porchlight.Protocol {
           }
           case 26: {
             CropKind = input.ReadString();
+            break;
+          }
+          case 32: {
+            PlotId = input.ReadInt32();
             break;
           }
         }
@@ -1284,6 +1725,7 @@ namespace Porchlight.Protocol {
     public Harvest(Harvest other) : this() {
       x_ = other.x_;
       y_ = other.y_;
+      plotId_ = other.plotId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1317,6 +1759,18 @@ namespace Porchlight.Protocol {
       }
     }
 
+    /// <summary>Field number for the "plot_id" field.</summary>
+    public const int PlotIdFieldNumber = 3;
+    private int plotId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int PlotId {
+      get { return plotId_; }
+      set {
+        plotId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1334,6 +1788,7 @@ namespace Porchlight.Protocol {
       }
       if (X != other.X) return false;
       if (Y != other.Y) return false;
+      if (PlotId != other.PlotId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1343,6 +1798,7 @@ namespace Porchlight.Protocol {
       int hash = 1;
       if (X != 0) hash ^= X.GetHashCode();
       if (Y != 0) hash ^= Y.GetHashCode();
+      if (PlotId != 0) hash ^= PlotId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1369,6 +1825,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(16);
         output.WriteInt32(Y);
       }
+      if (PlotId != 0) {
+        output.WriteRawTag(24);
+        output.WriteInt32(PlotId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1387,6 +1847,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(16);
         output.WriteInt32(Y);
       }
+      if (PlotId != 0) {
+        output.WriteRawTag(24);
+        output.WriteInt32(PlotId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1402,6 +1866,9 @@ namespace Porchlight.Protocol {
       }
       if (Y != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Y);
+      }
+      if (PlotId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(PlotId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1420,6 +1887,9 @@ namespace Porchlight.Protocol {
       }
       if (other.Y != 0) {
         Y = other.Y;
+      }
+      if (other.PlotId != 0) {
+        PlotId = other.PlotId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1448,6 +1918,10 @@ namespace Porchlight.Protocol {
             Y = input.ReadInt32();
             break;
           }
+          case 24: {
+            PlotId = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -1473,6 +1947,291 @@ namespace Porchlight.Protocol {
           }
           case 16: {
             Y = input.ReadInt32();
+            break;
+          }
+          case 24: {
+            PlotId = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Where the player's character is, sent while it moves. The client moves its
+  /// own character straight away; the server checks the move and tells everyone
+  /// else. If the server refuses a move it sends a PlayerMoved for the player's
+  /// own ID, and the client snaps back to that position.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class Move : pb::IMessage<Move>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<Move> _parser = new pb::MessageParser<Move>(() => new Move());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<Move> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[5]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Move() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Move(Move other) : this() {
+      x_ = other.x_;
+      z_ = other.z_;
+      heading_ = other.heading_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Move Clone() {
+      return new Move(this);
+    }
+
+    /// <summary>Field number for the "x" field.</summary>
+    public const int XFieldNumber = 1;
+    private float x_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float X {
+      get { return x_; }
+      set {
+        x_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "z" field.</summary>
+    public const int ZFieldNumber = 2;
+    private float z_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Z {
+      get { return z_; }
+      set {
+        z_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "heading" field.</summary>
+    public const int HeadingFieldNumber = 3;
+    private float heading_;
+    /// <summary>
+    /// Facing, in degrees clockwise from +z.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Heading {
+      get { return heading_; }
+      set {
+        heading_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as Move);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(Move other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(X, other.X)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Heading, other.Heading)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (X != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(X);
+      if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
+      if (Heading != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Heading);
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (X != 0F) {
+        output.WriteRawTag(13);
+        output.WriteFloat(X);
+      }
+      if (Z != 0F) {
+        output.WriteRawTag(21);
+        output.WriteFloat(Z);
+      }
+      if (Heading != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Heading);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (X != 0F) {
+        output.WriteRawTag(13);
+        output.WriteFloat(X);
+      }
+      if (Z != 0F) {
+        output.WriteRawTag(21);
+        output.WriteFloat(Z);
+      }
+      if (Heading != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Heading);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (X != 0F) {
+        size += 1 + 4;
+      }
+      if (Z != 0F) {
+        size += 1 + 4;
+      }
+      if (Heading != 0F) {
+        size += 1 + 4;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(Move other) {
+      if (other == null) {
+        return;
+      }
+      if (other.X != 0F) {
+        X = other.X;
+      }
+      if (other.Z != 0F) {
+        Z = other.Z;
+      }
+      if (other.Heading != 0F) {
+        Heading = other.Heading;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 13: {
+            X = input.ReadFloat();
+            break;
+          }
+          case 21: {
+            Z = input.ReadFloat();
+            break;
+          }
+          case 29: {
+            Heading = input.ReadFloat();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 13: {
+            X = input.ReadFloat();
+            break;
+          }
+          case 21: {
+            Z = input.ReadFloat();
+            break;
+          }
+          case 29: {
+            Heading = input.ReadFloat();
             break;
           }
         }
@@ -1500,7 +2259,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[5]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[6]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1521,7 +2280,13 @@ namespace Porchlight.Protocol {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public Welcome(Welcome other) : this() {
       serverTimeMs_ = other.serverTimeMs_;
-      plot_ = other.plot_ != null ? other.plot_.Clone() : null;
+      playerId_ = other.playerId_;
+      homePlotId_ = other.homePlotId_;
+      streetName_ = other.streetName_;
+      plots_ = other.plots_.Clone();
+      street_ = other.street_ != null ? other.street_.Clone() : null;
+      bounds_ = other.bounds_ != null ? other.bounds_.Clone() : null;
+      players_ = other.players_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1546,16 +2311,101 @@ namespace Porchlight.Protocol {
       }
     }
 
-    /// <summary>Field number for the "plot" field.</summary>
-    public const int PlotFieldNumber = 2;
-    private global::Porchlight.Protocol.Plot plot_;
+    /// <summary>Field number for the "player_id" field.</summary>
+    public const int PlayerIdFieldNumber = 3;
+    private string playerId_ = "";
+    /// <summary>
+    /// The signed-in player's account ID.
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::Porchlight.Protocol.Plot Plot {
-      get { return plot_; }
+    public string PlayerId {
+      get { return playerId_; }
       set {
-        plot_ = value;
+        playerId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
       }
+    }
+
+    /// <summary>Field number for the "home_plot_id" field.</summary>
+    public const int HomePlotIdFieldNumber = 4;
+    private int homePlotId_;
+    /// <summary>
+    /// The plot the player lives on.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int HomePlotId {
+      get { return homePlotId_; }
+      set {
+        homePlotId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "street_name" field.</summary>
+    public const int StreetNameFieldNumber = 5;
+    private string streetName_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string StreetName {
+      get { return streetName_; }
+      set {
+        streetName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "plots" field.</summary>
+    public const int PlotsFieldNumber = 6;
+    private static readonly pb::FieldCodec<global::Porchlight.Protocol.Plot> _repeated_plots_codec
+        = pb::FieldCodec.ForMessage(50, global::Porchlight.Protocol.Plot.Parser);
+    private readonly pbc::RepeatedField<global::Porchlight.Protocol.Plot> plots_ = new pbc::RepeatedField<global::Porchlight.Protocol.Plot>();
+    /// <summary>
+    /// Every plot in the neighborhood, vacant or not.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Porchlight.Protocol.Plot> Plots {
+      get { return plots_; }
+    }
+
+    /// <summary>Field number for the "street" field.</summary>
+    public const int StreetFieldNumber = 7;
+    private global::Porchlight.Protocol.Rect street_;
+    /// <summary>
+    /// The street the plots face, and the area players can walk in.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.Rect Street {
+      get { return street_; }
+      set {
+        street_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "bounds" field.</summary>
+    public const int BoundsFieldNumber = 8;
+    private global::Porchlight.Protocol.Rect bounds_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.Rect Bounds {
+      get { return bounds_; }
+      set {
+        bounds_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "players" field.</summary>
+    public const int PlayersFieldNumber = 9;
+    private static readonly pb::FieldCodec<global::Porchlight.Protocol.Player> _repeated_players_codec
+        = pb::FieldCodec.ForMessage(74, global::Porchlight.Protocol.Player.Parser);
+    private readonly pbc::RepeatedField<global::Porchlight.Protocol.Player> players_ = new pbc::RepeatedField<global::Porchlight.Protocol.Player>();
+    /// <summary>
+    /// Everyone online, including the signed-in player.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Porchlight.Protocol.Player> Players {
+      get { return players_; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1574,7 +2424,13 @@ namespace Porchlight.Protocol {
         return true;
       }
       if (ServerTimeMs != other.ServerTimeMs) return false;
-      if (!object.Equals(Plot, other.Plot)) return false;
+      if (PlayerId != other.PlayerId) return false;
+      if (HomePlotId != other.HomePlotId) return false;
+      if (StreetName != other.StreetName) return false;
+      if(!plots_.Equals(other.plots_)) return false;
+      if (!object.Equals(Street, other.Street)) return false;
+      if (!object.Equals(Bounds, other.Bounds)) return false;
+      if(!players_.Equals(other.players_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1583,7 +2439,13 @@ namespace Porchlight.Protocol {
     public override int GetHashCode() {
       int hash = 1;
       if (ServerTimeMs != 0L) hash ^= ServerTimeMs.GetHashCode();
-      if (plot_ != null) hash ^= Plot.GetHashCode();
+      if (PlayerId.Length != 0) hash ^= PlayerId.GetHashCode();
+      if (HomePlotId != 0) hash ^= HomePlotId.GetHashCode();
+      if (StreetName.Length != 0) hash ^= StreetName.GetHashCode();
+      hash ^= plots_.GetHashCode();
+      if (street_ != null) hash ^= Street.GetHashCode();
+      if (bounds_ != null) hash ^= Bounds.GetHashCode();
+      hash ^= players_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1606,10 +2468,28 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(8);
         output.WriteInt64(ServerTimeMs);
       }
-      if (plot_ != null) {
-        output.WriteRawTag(18);
-        output.WriteMessage(Plot);
+      if (PlayerId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(PlayerId);
       }
+      if (HomePlotId != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(HomePlotId);
+      }
+      if (StreetName.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(StreetName);
+      }
+      plots_.WriteTo(output, _repeated_plots_codec);
+      if (street_ != null) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Street);
+      }
+      if (bounds_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(Bounds);
+      }
+      players_.WriteTo(output, _repeated_players_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1624,10 +2504,28 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(8);
         output.WriteInt64(ServerTimeMs);
       }
-      if (plot_ != null) {
-        output.WriteRawTag(18);
-        output.WriteMessage(Plot);
+      if (PlayerId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(PlayerId);
       }
+      if (HomePlotId != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(HomePlotId);
+      }
+      if (StreetName.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(StreetName);
+      }
+      plots_.WriteTo(ref output, _repeated_plots_codec);
+      if (street_ != null) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Street);
+      }
+      if (bounds_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(Bounds);
+      }
+      players_.WriteTo(ref output, _repeated_players_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1641,9 +2539,23 @@ namespace Porchlight.Protocol {
       if (ServerTimeMs != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(ServerTimeMs);
       }
-      if (plot_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Plot);
+      if (PlayerId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PlayerId);
       }
+      if (HomePlotId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(HomePlotId);
+      }
+      if (StreetName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(StreetName);
+      }
+      size += plots_.CalculateSize(_repeated_plots_codec);
+      if (street_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Street);
+      }
+      if (bounds_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Bounds);
+      }
+      size += players_.CalculateSize(_repeated_players_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -1659,12 +2571,29 @@ namespace Porchlight.Protocol {
       if (other.ServerTimeMs != 0L) {
         ServerTimeMs = other.ServerTimeMs;
       }
-      if (other.plot_ != null) {
-        if (plot_ == null) {
-          Plot = new global::Porchlight.Protocol.Plot();
-        }
-        Plot.MergeFrom(other.Plot);
+      if (other.PlayerId.Length != 0) {
+        PlayerId = other.PlayerId;
       }
+      if (other.HomePlotId != 0) {
+        HomePlotId = other.HomePlotId;
+      }
+      if (other.StreetName.Length != 0) {
+        StreetName = other.StreetName;
+      }
+      plots_.Add(other.plots_);
+      if (other.street_ != null) {
+        if (street_ == null) {
+          Street = new global::Porchlight.Protocol.Rect();
+        }
+        Street.MergeFrom(other.Street);
+      }
+      if (other.bounds_ != null) {
+        if (bounds_ == null) {
+          Bounds = new global::Porchlight.Protocol.Rect();
+        }
+        Bounds.MergeFrom(other.Bounds);
+      }
+      players_.Add(other.players_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -1688,11 +2617,38 @@ namespace Porchlight.Protocol {
             ServerTimeMs = input.ReadInt64();
             break;
           }
-          case 18: {
-            if (plot_ == null) {
-              Plot = new global::Porchlight.Protocol.Plot();
+          case 26: {
+            PlayerId = input.ReadString();
+            break;
+          }
+          case 32: {
+            HomePlotId = input.ReadInt32();
+            break;
+          }
+          case 42: {
+            StreetName = input.ReadString();
+            break;
+          }
+          case 50: {
+            plots_.AddEntriesFrom(input, _repeated_plots_codec);
+            break;
+          }
+          case 58: {
+            if (street_ == null) {
+              Street = new global::Porchlight.Protocol.Rect();
             }
-            input.ReadMessage(Plot);
+            input.ReadMessage(Street);
+            break;
+          }
+          case 66: {
+            if (bounds_ == null) {
+              Bounds = new global::Porchlight.Protocol.Rect();
+            }
+            input.ReadMessage(Bounds);
+            break;
+          }
+          case 74: {
+            players_.AddEntriesFrom(input, _repeated_players_codec);
             break;
           }
         }
@@ -1718,11 +2674,734 @@ namespace Porchlight.Protocol {
             ServerTimeMs = input.ReadInt64();
             break;
           }
-          case 18: {
-            if (plot_ == null) {
-              Plot = new global::Porchlight.Protocol.Plot();
+          case 26: {
+            PlayerId = input.ReadString();
+            break;
+          }
+          case 32: {
+            HomePlotId = input.ReadInt32();
+            break;
+          }
+          case 42: {
+            StreetName = input.ReadString();
+            break;
+          }
+          case 50: {
+            plots_.AddEntriesFrom(ref input, _repeated_plots_codec);
+            break;
+          }
+          case 58: {
+            if (street_ == null) {
+              Street = new global::Porchlight.Protocol.Rect();
             }
-            input.ReadMessage(Plot);
+            input.ReadMessage(Street);
+            break;
+          }
+          case 66: {
+            if (bounds_ == null) {
+              Bounds = new global::Porchlight.Protocol.Rect();
+            }
+            input.ReadMessage(Bounds);
+            break;
+          }
+          case 74: {
+            players_.AddEntriesFrom(ref input, _repeated_players_codec);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// An axis-aligned rectangle on the ground, in world units (one unit is one
+  /// garden tile). x and z are its minimum corner.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class Rect : pb::IMessage<Rect>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<Rect> _parser = new pb::MessageParser<Rect>(() => new Rect());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<Rect> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[7]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Rect() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Rect(Rect other) : this() {
+      x_ = other.x_;
+      z_ = other.z_;
+      width_ = other.width_;
+      depth_ = other.depth_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Rect Clone() {
+      return new Rect(this);
+    }
+
+    /// <summary>Field number for the "x" field.</summary>
+    public const int XFieldNumber = 1;
+    private float x_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float X {
+      get { return x_; }
+      set {
+        x_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "z" field.</summary>
+    public const int ZFieldNumber = 2;
+    private float z_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Z {
+      get { return z_; }
+      set {
+        z_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "width" field.</summary>
+    public const int WidthFieldNumber = 3;
+    private float width_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Width {
+      get { return width_; }
+      set {
+        width_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "depth" field.</summary>
+    public const int DepthFieldNumber = 4;
+    private float depth_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Depth {
+      get { return depth_; }
+      set {
+        depth_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as Rect);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(Rect other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(X, other.X)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Width, other.Width)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Depth, other.Depth)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (X != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(X);
+      if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
+      if (Width != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Width);
+      if (Depth != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Depth);
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (X != 0F) {
+        output.WriteRawTag(13);
+        output.WriteFloat(X);
+      }
+      if (Z != 0F) {
+        output.WriteRawTag(21);
+        output.WriteFloat(Z);
+      }
+      if (Width != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Width);
+      }
+      if (Depth != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(Depth);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (X != 0F) {
+        output.WriteRawTag(13);
+        output.WriteFloat(X);
+      }
+      if (Z != 0F) {
+        output.WriteRawTag(21);
+        output.WriteFloat(Z);
+      }
+      if (Width != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Width);
+      }
+      if (Depth != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(Depth);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (X != 0F) {
+        size += 1 + 4;
+      }
+      if (Z != 0F) {
+        size += 1 + 4;
+      }
+      if (Width != 0F) {
+        size += 1 + 4;
+      }
+      if (Depth != 0F) {
+        size += 1 + 4;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(Rect other) {
+      if (other == null) {
+        return;
+      }
+      if (other.X != 0F) {
+        X = other.X;
+      }
+      if (other.Z != 0F) {
+        Z = other.Z;
+      }
+      if (other.Width != 0F) {
+        Width = other.Width;
+      }
+      if (other.Depth != 0F) {
+        Depth = other.Depth;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 13: {
+            X = input.ReadFloat();
+            break;
+          }
+          case 21: {
+            Z = input.ReadFloat();
+            break;
+          }
+          case 29: {
+            Width = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            Depth = input.ReadFloat();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 13: {
+            X = input.ReadFloat();
+            break;
+          }
+          case 21: {
+            Z = input.ReadFloat();
+            break;
+          }
+          case 29: {
+            Width = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            Depth = input.ReadFloat();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class Player : pb::IMessage<Player>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<Player> _parser = new pb::MessageParser<Player>(() => new Player());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<Player> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[8]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Player() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Player(Player other) : this() {
+      id_ = other.id_;
+      name_ = other.name_;
+      x_ = other.x_;
+      z_ = other.z_;
+      heading_ = other.heading_;
+      homePlotId_ = other.homePlotId_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Player Clone() {
+      return new Player(this);
+    }
+
+    /// <summary>Field number for the "id" field.</summary>
+    public const int IdFieldNumber = 1;
+    private string id_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Id {
+      get { return id_; }
+      set {
+        id_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "name" field.</summary>
+    public const int NameFieldNumber = 2;
+    private string name_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Name {
+      get { return name_; }
+      set {
+        name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "x" field.</summary>
+    public const int XFieldNumber = 3;
+    private float x_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float X {
+      get { return x_; }
+      set {
+        x_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "z" field.</summary>
+    public const int ZFieldNumber = 4;
+    private float z_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Z {
+      get { return z_; }
+      set {
+        z_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "heading" field.</summary>
+    public const int HeadingFieldNumber = 5;
+    private float heading_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Heading {
+      get { return heading_; }
+      set {
+        heading_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "home_plot_id" field.</summary>
+    public const int HomePlotIdFieldNumber = 6;
+    private int homePlotId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int HomePlotId {
+      get { return homePlotId_; }
+      set {
+        homePlotId_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as Player);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(Player other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Id != other.Id) return false;
+      if (Name != other.Name) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(X, other.X)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Heading, other.Heading)) return false;
+      if (HomePlotId != other.HomePlotId) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Id.Length != 0) hash ^= Id.GetHashCode();
+      if (Name.Length != 0) hash ^= Name.GetHashCode();
+      if (X != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(X);
+      if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
+      if (Heading != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Heading);
+      if (HomePlotId != 0) hash ^= HomePlotId.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Id.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Id);
+      }
+      if (Name.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Name);
+      }
+      if (X != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(X);
+      }
+      if (Z != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(Z);
+      }
+      if (Heading != 0F) {
+        output.WriteRawTag(45);
+        output.WriteFloat(Heading);
+      }
+      if (HomePlotId != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(HomePlotId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Id.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Id);
+      }
+      if (Name.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Name);
+      }
+      if (X != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(X);
+      }
+      if (Z != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(Z);
+      }
+      if (Heading != 0F) {
+        output.WriteRawTag(45);
+        output.WriteFloat(Heading);
+      }
+      if (HomePlotId != 0) {
+        output.WriteRawTag(48);
+        output.WriteInt32(HomePlotId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Id.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Id);
+      }
+      if (Name.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
+      }
+      if (X != 0F) {
+        size += 1 + 4;
+      }
+      if (Z != 0F) {
+        size += 1 + 4;
+      }
+      if (Heading != 0F) {
+        size += 1 + 4;
+      }
+      if (HomePlotId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(HomePlotId);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(Player other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Id.Length != 0) {
+        Id = other.Id;
+      }
+      if (other.Name.Length != 0) {
+        Name = other.Name;
+      }
+      if (other.X != 0F) {
+        X = other.X;
+      }
+      if (other.Z != 0F) {
+        Z = other.Z;
+      }
+      if (other.Heading != 0F) {
+        Heading = other.Heading;
+      }
+      if (other.HomePlotId != 0) {
+        HomePlotId = other.HomePlotId;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Id = input.ReadString();
+            break;
+          }
+          case 18: {
+            Name = input.ReadString();
+            break;
+          }
+          case 29: {
+            X = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            Z = input.ReadFloat();
+            break;
+          }
+          case 45: {
+            Heading = input.ReadFloat();
+            break;
+          }
+          case 48: {
+            HomePlotId = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Id = input.ReadString();
+            break;
+          }
+          case 18: {
+            Name = input.ReadString();
+            break;
+          }
+          case 29: {
+            X = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            Z = input.ReadFloat();
+            break;
+          }
+          case 45: {
+            Heading = input.ReadFloat();
+            break;
+          }
+          case 48: {
+            HomePlotId = input.ReadInt32();
             break;
           }
         }
@@ -1747,7 +3426,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[6]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[9]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1770,6 +3449,15 @@ namespace Porchlight.Protocol {
       width_ = other.width_;
       height_ = other.height_;
       tiles_ = other.tiles_.Clone();
+      id_ = other.id_;
+      houseNumber_ = other.houseNumber_;
+      ownerId_ = other.ownerId_;
+      ownerName_ = other.ownerName_;
+      side_ = other.side_;
+      lot_ = other.lot_ != null ? other.lot_.Clone() : null;
+      house_ = other.house_ != null ? other.house_.Clone() : null;
+      gardenX_ = other.gardenX_;
+      gardenZ_ = other.gardenZ_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1817,6 +3505,127 @@ namespace Porchlight.Protocol {
       get { return tiles_; }
     }
 
+    /// <summary>Field number for the "id" field.</summary>
+    public const int IdFieldNumber = 4;
+    private int id_;
+    /// <summary>
+    /// Stable within the neighborhood, starting at 1.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Id {
+      get { return id_; }
+      set {
+        id_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "house_number" field.</summary>
+    public const int HouseNumberFieldNumber = 5;
+    private int houseNumber_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int HouseNumber {
+      get { return houseNumber_; }
+      set {
+        houseNumber_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "owner_id" field.</summary>
+    public const int OwnerIdFieldNumber = 6;
+    private string ownerId_ = "";
+    /// <summary>
+    /// Empty while the plot is vacant.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string OwnerId {
+      get { return ownerId_; }
+      set {
+        ownerId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "owner_name" field.</summary>
+    public const int OwnerNameFieldNumber = 7;
+    private string ownerName_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string OwnerName {
+      get { return ownerName_; }
+      set {
+        ownerName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "side" field.</summary>
+    public const int SideFieldNumber = 8;
+    private global::Porchlight.Protocol.StreetSide side_ = global::Porchlight.Protocol.StreetSide.Unspecified;
+    /// <summary>
+    /// Layout, decided by the server.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.StreetSide Side {
+      get { return side_; }
+      set {
+        side_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "lot" field.</summary>
+    public const int LotFieldNumber = 9;
+    private global::Porchlight.Protocol.Rect lot_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.Rect Lot {
+      get { return lot_; }
+      set {
+        lot_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "house" field.</summary>
+    public const int HouseFieldNumber = 10;
+    private global::Porchlight.Protocol.Rect house_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.Rect House {
+      get { return house_; }
+      set {
+        house_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "garden_x" field.</summary>
+    public const int GardenXFieldNumber = 11;
+    private float gardenX_;
+    /// <summary>
+    /// World position of the minimum corner of tile (0, 0). Tile x runs along
+    /// world x and tile y along world z.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float GardenX {
+      get { return gardenX_; }
+      set {
+        gardenX_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "garden_z" field.</summary>
+    public const int GardenZFieldNumber = 12;
+    private float gardenZ_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float GardenZ {
+      get { return gardenZ_; }
+      set {
+        gardenZ_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1835,6 +3644,15 @@ namespace Porchlight.Protocol {
       if (Width != other.Width) return false;
       if (Height != other.Height) return false;
       if(!tiles_.Equals(other.tiles_)) return false;
+      if (Id != other.Id) return false;
+      if (HouseNumber != other.HouseNumber) return false;
+      if (OwnerId != other.OwnerId) return false;
+      if (OwnerName != other.OwnerName) return false;
+      if (Side != other.Side) return false;
+      if (!object.Equals(Lot, other.Lot)) return false;
+      if (!object.Equals(House, other.House)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(GardenX, other.GardenX)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(GardenZ, other.GardenZ)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1845,6 +3663,15 @@ namespace Porchlight.Protocol {
       if (Width != 0) hash ^= Width.GetHashCode();
       if (Height != 0) hash ^= Height.GetHashCode();
       hash ^= tiles_.GetHashCode();
+      if (Id != 0) hash ^= Id.GetHashCode();
+      if (HouseNumber != 0) hash ^= HouseNumber.GetHashCode();
+      if (OwnerId.Length != 0) hash ^= OwnerId.GetHashCode();
+      if (OwnerName.Length != 0) hash ^= OwnerName.GetHashCode();
+      if (Side != global::Porchlight.Protocol.StreetSide.Unspecified) hash ^= Side.GetHashCode();
+      if (lot_ != null) hash ^= Lot.GetHashCode();
+      if (house_ != null) hash ^= House.GetHashCode();
+      if (GardenX != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(GardenX);
+      if (GardenZ != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(GardenZ);
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1872,6 +3699,42 @@ namespace Porchlight.Protocol {
         output.WriteInt32(Height);
       }
       tiles_.WriteTo(output, _repeated_tiles_codec);
+      if (Id != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(Id);
+      }
+      if (HouseNumber != 0) {
+        output.WriteRawTag(40);
+        output.WriteInt32(HouseNumber);
+      }
+      if (OwnerId.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(OwnerId);
+      }
+      if (OwnerName.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(OwnerName);
+      }
+      if (Side != global::Porchlight.Protocol.StreetSide.Unspecified) {
+        output.WriteRawTag(64);
+        output.WriteEnum((int) Side);
+      }
+      if (lot_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(Lot);
+      }
+      if (house_ != null) {
+        output.WriteRawTag(82);
+        output.WriteMessage(House);
+      }
+      if (GardenX != 0F) {
+        output.WriteRawTag(93);
+        output.WriteFloat(GardenX);
+      }
+      if (GardenZ != 0F) {
+        output.WriteRawTag(101);
+        output.WriteFloat(GardenZ);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1891,6 +3754,42 @@ namespace Porchlight.Protocol {
         output.WriteInt32(Height);
       }
       tiles_.WriteTo(ref output, _repeated_tiles_codec);
+      if (Id != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(Id);
+      }
+      if (HouseNumber != 0) {
+        output.WriteRawTag(40);
+        output.WriteInt32(HouseNumber);
+      }
+      if (OwnerId.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(OwnerId);
+      }
+      if (OwnerName.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(OwnerName);
+      }
+      if (Side != global::Porchlight.Protocol.StreetSide.Unspecified) {
+        output.WriteRawTag(64);
+        output.WriteEnum((int) Side);
+      }
+      if (lot_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(Lot);
+      }
+      if (house_ != null) {
+        output.WriteRawTag(82);
+        output.WriteMessage(House);
+      }
+      if (GardenX != 0F) {
+        output.WriteRawTag(93);
+        output.WriteFloat(GardenX);
+      }
+      if (GardenZ != 0F) {
+        output.WriteRawTag(101);
+        output.WriteFloat(GardenZ);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1908,6 +3807,33 @@ namespace Porchlight.Protocol {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Height);
       }
       size += tiles_.CalculateSize(_repeated_tiles_codec);
+      if (Id != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Id);
+      }
+      if (HouseNumber != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(HouseNumber);
+      }
+      if (OwnerId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(OwnerId);
+      }
+      if (OwnerName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(OwnerName);
+      }
+      if (Side != global::Porchlight.Protocol.StreetSide.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Side);
+      }
+      if (lot_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Lot);
+      }
+      if (house_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(House);
+      }
+      if (GardenX != 0F) {
+        size += 1 + 4;
+      }
+      if (GardenZ != 0F) {
+        size += 1 + 4;
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -1927,6 +3853,39 @@ namespace Porchlight.Protocol {
         Height = other.Height;
       }
       tiles_.Add(other.tiles_);
+      if (other.Id != 0) {
+        Id = other.Id;
+      }
+      if (other.HouseNumber != 0) {
+        HouseNumber = other.HouseNumber;
+      }
+      if (other.OwnerId.Length != 0) {
+        OwnerId = other.OwnerId;
+      }
+      if (other.OwnerName.Length != 0) {
+        OwnerName = other.OwnerName;
+      }
+      if (other.Side != global::Porchlight.Protocol.StreetSide.Unspecified) {
+        Side = other.Side;
+      }
+      if (other.lot_ != null) {
+        if (lot_ == null) {
+          Lot = new global::Porchlight.Protocol.Rect();
+        }
+        Lot.MergeFrom(other.Lot);
+      }
+      if (other.house_ != null) {
+        if (house_ == null) {
+          House = new global::Porchlight.Protocol.Rect();
+        }
+        House.MergeFrom(other.House);
+      }
+      if (other.GardenX != 0F) {
+        GardenX = other.GardenX;
+      }
+      if (other.GardenZ != 0F) {
+        GardenZ = other.GardenZ;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -1956,6 +3915,48 @@ namespace Porchlight.Protocol {
           }
           case 26: {
             tiles_.AddEntriesFrom(input, _repeated_tiles_codec);
+            break;
+          }
+          case 32: {
+            Id = input.ReadInt32();
+            break;
+          }
+          case 40: {
+            HouseNumber = input.ReadInt32();
+            break;
+          }
+          case 50: {
+            OwnerId = input.ReadString();
+            break;
+          }
+          case 58: {
+            OwnerName = input.ReadString();
+            break;
+          }
+          case 64: {
+            Side = (global::Porchlight.Protocol.StreetSide) input.ReadEnum();
+            break;
+          }
+          case 74: {
+            if (lot_ == null) {
+              Lot = new global::Porchlight.Protocol.Rect();
+            }
+            input.ReadMessage(Lot);
+            break;
+          }
+          case 82: {
+            if (house_ == null) {
+              House = new global::Porchlight.Protocol.Rect();
+            }
+            input.ReadMessage(House);
+            break;
+          }
+          case 93: {
+            GardenX = input.ReadFloat();
+            break;
+          }
+          case 101: {
+            GardenZ = input.ReadFloat();
             break;
           }
         }
@@ -1989,6 +3990,48 @@ namespace Porchlight.Protocol {
             tiles_.AddEntriesFrom(ref input, _repeated_tiles_codec);
             break;
           }
+          case 32: {
+            Id = input.ReadInt32();
+            break;
+          }
+          case 40: {
+            HouseNumber = input.ReadInt32();
+            break;
+          }
+          case 50: {
+            OwnerId = input.ReadString();
+            break;
+          }
+          case 58: {
+            OwnerName = input.ReadString();
+            break;
+          }
+          case 64: {
+            Side = (global::Porchlight.Protocol.StreetSide) input.ReadEnum();
+            break;
+          }
+          case 74: {
+            if (lot_ == null) {
+              Lot = new global::Porchlight.Protocol.Rect();
+            }
+            input.ReadMessage(Lot);
+            break;
+          }
+          case 82: {
+            if (house_ == null) {
+              House = new global::Porchlight.Protocol.Rect();
+            }
+            input.ReadMessage(House);
+            break;
+          }
+          case 93: {
+            GardenX = input.ReadFloat();
+            break;
+          }
+          case 101: {
+            GardenZ = input.ReadFloat();
+            break;
+          }
         }
       }
     }
@@ -2011,7 +4054,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[7]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[10]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2295,7 +4338,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[8]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2611,7 +4654,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[9]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2633,6 +4676,7 @@ namespace Porchlight.Protocol {
     public TileUpdate(TileUpdate other) : this() {
       serverTimeMs_ = other.serverTimeMs_;
       tile_ = other.tile_ != null ? other.tile_.Clone() : null;
+      plotId_ = other.plotId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2666,6 +4710,18 @@ namespace Porchlight.Protocol {
       }
     }
 
+    /// <summary>Field number for the "plot_id" field.</summary>
+    public const int PlotIdFieldNumber = 3;
+    private int plotId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int PlotId {
+      get { return plotId_; }
+      set {
+        plotId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2683,6 +4739,7 @@ namespace Porchlight.Protocol {
       }
       if (ServerTimeMs != other.ServerTimeMs) return false;
       if (!object.Equals(Tile, other.Tile)) return false;
+      if (PlotId != other.PlotId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2692,6 +4749,7 @@ namespace Porchlight.Protocol {
       int hash = 1;
       if (ServerTimeMs != 0L) hash ^= ServerTimeMs.GetHashCode();
       if (tile_ != null) hash ^= Tile.GetHashCode();
+      if (PlotId != 0) hash ^= PlotId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2718,6 +4776,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(18);
         output.WriteMessage(Tile);
       }
+      if (PlotId != 0) {
+        output.WriteRawTag(24);
+        output.WriteInt32(PlotId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2736,6 +4798,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(18);
         output.WriteMessage(Tile);
       }
+      if (PlotId != 0) {
+        output.WriteRawTag(24);
+        output.WriteInt32(PlotId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2751,6 +4817,9 @@ namespace Porchlight.Protocol {
       }
       if (tile_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Tile);
+      }
+      if (PlotId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(PlotId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2772,6 +4841,9 @@ namespace Porchlight.Protocol {
           Tile = new global::Porchlight.Protocol.Tile();
         }
         Tile.MergeFrom(other.Tile);
+      }
+      if (other.PlotId != 0) {
+        PlotId = other.PlotId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -2801,6 +4873,10 @@ namespace Porchlight.Protocol {
               Tile = new global::Porchlight.Protocol.Tile();
             }
             input.ReadMessage(Tile);
+            break;
+          }
+          case 24: {
+            PlotId = input.ReadInt32();
             break;
           }
         }
@@ -2833,6 +4909,978 @@ namespace Porchlight.Protocol {
             input.ReadMessage(Tile);
             break;
           }
+          case 24: {
+            PlotId = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Sent when something about a plot other than its tiles changes, such as a
+  /// new owner moving in.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class PlotUpdate : pb::IMessage<PlotUpdate>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<PlotUpdate> _parser = new pb::MessageParser<PlotUpdate>(() => new PlotUpdate());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<PlotUpdate> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[13]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlotUpdate() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlotUpdate(PlotUpdate other) : this() {
+      serverTimeMs_ = other.serverTimeMs_;
+      plot_ = other.plot_ != null ? other.plot_.Clone() : null;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlotUpdate Clone() {
+      return new PlotUpdate(this);
+    }
+
+    /// <summary>Field number for the "server_time_ms" field.</summary>
+    public const int ServerTimeMsFieldNumber = 1;
+    private long serverTimeMs_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long ServerTimeMs {
+      get { return serverTimeMs_; }
+      set {
+        serverTimeMs_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "plot" field.</summary>
+    public const int PlotFieldNumber = 2;
+    private global::Porchlight.Protocol.Plot plot_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.Plot Plot {
+      get { return plot_; }
+      set {
+        plot_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as PlotUpdate);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(PlotUpdate other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (ServerTimeMs != other.ServerTimeMs) return false;
+      if (!object.Equals(Plot, other.Plot)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (ServerTimeMs != 0L) hash ^= ServerTimeMs.GetHashCode();
+      if (plot_ != null) hash ^= Plot.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (ServerTimeMs != 0L) {
+        output.WriteRawTag(8);
+        output.WriteInt64(ServerTimeMs);
+      }
+      if (plot_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Plot);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (ServerTimeMs != 0L) {
+        output.WriteRawTag(8);
+        output.WriteInt64(ServerTimeMs);
+      }
+      if (plot_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Plot);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (ServerTimeMs != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(ServerTimeMs);
+      }
+      if (plot_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Plot);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(PlotUpdate other) {
+      if (other == null) {
+        return;
+      }
+      if (other.ServerTimeMs != 0L) {
+        ServerTimeMs = other.ServerTimeMs;
+      }
+      if (other.plot_ != null) {
+        if (plot_ == null) {
+          Plot = new global::Porchlight.Protocol.Plot();
+        }
+        Plot.MergeFrom(other.Plot);
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            ServerTimeMs = input.ReadInt64();
+            break;
+          }
+          case 18: {
+            if (plot_ == null) {
+              Plot = new global::Porchlight.Protocol.Plot();
+            }
+            input.ReadMessage(Plot);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            ServerTimeMs = input.ReadInt64();
+            break;
+          }
+          case 18: {
+            if (plot_ == null) {
+              Plot = new global::Porchlight.Protocol.Plot();
+            }
+            input.ReadMessage(Plot);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// A player came online.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class PlayerJoined : pb::IMessage<PlayerJoined>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<PlayerJoined> _parser = new pb::MessageParser<PlayerJoined>(() => new PlayerJoined());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<PlayerJoined> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[14]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerJoined() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerJoined(PlayerJoined other) : this() {
+      player_ = other.player_ != null ? other.player_.Clone() : null;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerJoined Clone() {
+      return new PlayerJoined(this);
+    }
+
+    /// <summary>Field number for the "player" field.</summary>
+    public const int PlayerFieldNumber = 1;
+    private global::Porchlight.Protocol.Player player_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.Player Player {
+      get { return player_; }
+      set {
+        player_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as PlayerJoined);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(PlayerJoined other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(Player, other.Player)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (player_ != null) hash ^= Player.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (player_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Player);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (player_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Player);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (player_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Player);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(PlayerJoined other) {
+      if (other == null) {
+        return;
+      }
+      if (other.player_ != null) {
+        if (player_ == null) {
+          Player = new global::Porchlight.Protocol.Player();
+        }
+        Player.MergeFrom(other.Player);
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            if (player_ == null) {
+              Player = new global::Porchlight.Protocol.Player();
+            }
+            input.ReadMessage(Player);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            if (player_ == null) {
+              Player = new global::Porchlight.Protocol.Player();
+            }
+            input.ReadMessage(Player);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// A player went offline.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class PlayerLeft : pb::IMessage<PlayerLeft>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<PlayerLeft> _parser = new pb::MessageParser<PlayerLeft>(() => new PlayerLeft());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<PlayerLeft> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[15]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerLeft() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerLeft(PlayerLeft other) : this() {
+      playerId_ = other.playerId_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerLeft Clone() {
+      return new PlayerLeft(this);
+    }
+
+    /// <summary>Field number for the "player_id" field.</summary>
+    public const int PlayerIdFieldNumber = 1;
+    private string playerId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PlayerId {
+      get { return playerId_; }
+      set {
+        playerId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as PlayerLeft);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(PlayerLeft other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (PlayerId != other.PlayerId) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (PlayerId.Length != 0) hash ^= PlayerId.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (PlayerId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(PlayerId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (PlayerId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(PlayerId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (PlayerId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PlayerId);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(PlayerLeft other) {
+      if (other == null) {
+        return;
+      }
+      if (other.PlayerId.Length != 0) {
+        PlayerId = other.PlayerId;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            PlayerId = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            PlayerId = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class PlayerMoved : pb::IMessage<PlayerMoved>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<PlayerMoved> _parser = new pb::MessageParser<PlayerMoved>(() => new PlayerMoved());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<PlayerMoved> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[16]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerMoved() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerMoved(PlayerMoved other) : this() {
+      playerId_ = other.playerId_;
+      x_ = other.x_;
+      z_ = other.z_;
+      heading_ = other.heading_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerMoved Clone() {
+      return new PlayerMoved(this);
+    }
+
+    /// <summary>Field number for the "player_id" field.</summary>
+    public const int PlayerIdFieldNumber = 1;
+    private string playerId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PlayerId {
+      get { return playerId_; }
+      set {
+        playerId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "x" field.</summary>
+    public const int XFieldNumber = 2;
+    private float x_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float X {
+      get { return x_; }
+      set {
+        x_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "z" field.</summary>
+    public const int ZFieldNumber = 3;
+    private float z_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Z {
+      get { return z_; }
+      set {
+        z_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "heading" field.</summary>
+    public const int HeadingFieldNumber = 4;
+    private float heading_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Heading {
+      get { return heading_; }
+      set {
+        heading_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as PlayerMoved);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(PlayerMoved other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (PlayerId != other.PlayerId) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(X, other.X)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Heading, other.Heading)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (PlayerId.Length != 0) hash ^= PlayerId.GetHashCode();
+      if (X != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(X);
+      if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
+      if (Heading != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Heading);
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (PlayerId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(PlayerId);
+      }
+      if (X != 0F) {
+        output.WriteRawTag(21);
+        output.WriteFloat(X);
+      }
+      if (Z != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Z);
+      }
+      if (Heading != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(Heading);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (PlayerId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(PlayerId);
+      }
+      if (X != 0F) {
+        output.WriteRawTag(21);
+        output.WriteFloat(X);
+      }
+      if (Z != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Z);
+      }
+      if (Heading != 0F) {
+        output.WriteRawTag(37);
+        output.WriteFloat(Heading);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (PlayerId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PlayerId);
+      }
+      if (X != 0F) {
+        size += 1 + 4;
+      }
+      if (Z != 0F) {
+        size += 1 + 4;
+      }
+      if (Heading != 0F) {
+        size += 1 + 4;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(PlayerMoved other) {
+      if (other == null) {
+        return;
+      }
+      if (other.PlayerId.Length != 0) {
+        PlayerId = other.PlayerId;
+      }
+      if (other.X != 0F) {
+        X = other.X;
+      }
+      if (other.Z != 0F) {
+        Z = other.Z;
+      }
+      if (other.Heading != 0F) {
+        Heading = other.Heading;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            PlayerId = input.ReadString();
+            break;
+          }
+          case 21: {
+            X = input.ReadFloat();
+            break;
+          }
+          case 29: {
+            Z = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            Heading = input.ReadFloat();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            PlayerId = input.ReadString();
+            break;
+          }
+          case 21: {
+            X = input.ReadFloat();
+            break;
+          }
+          case 29: {
+            Z = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            Heading = input.ReadFloat();
+            break;
+          }
         }
       }
     }
@@ -2858,7 +5906,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[10]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[17]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

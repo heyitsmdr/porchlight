@@ -14,25 +14,25 @@ namespace Porchlight.Client
     {
         [SerializeField] string serverUrl = "ws://127.0.0.1:7777/ws";
         [SerializeField] string playerName = "Player";
+        [Tooltip("Which saved development identity to sign in as. Override with -profile on the command line.")]
+        [SerializeField] string profile = "default";
 
         void Awake()
         {
             // The world keeps running when the window loses focus (glance mode later).
             Application.runInBackground = true;
 
+            var url = DevIdentity.CommandLine("-server") ?? serverUrl;
+            var who = DevIdentity.CommandLine("-profile") ?? profile;
+            var name = DevIdentity.CommandLine("-name") ?? playerName;
             var client = gameObject.AddComponent<NeighborhoodClient>();
-            client.Configure(serverUrl, playerName);
+            client.Configure(url, name, DevIdentity.Token(who));
 
             var gestures = gameObject.AddComponent<PointerGestures>();
 
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
-            ground.transform.position = new Vector3(0f, -0.11f, 0f);
-            ground.transform.localScale = new Vector3(20f, 1f, 20f);
-            SetColor(ground, new Color(0.45f, 0.62f, 0.35f));
-
-            var plot = new GameObject("Plot").AddComponent<PlotView>();
-            plot.Bind(client);
+            var neighborhood = new GameObject("Neighborhood").AddComponent<NeighborhoodView>();
+            neighborhood.Bind(client);
+            new GameObject("Neighbors").AddComponent<ResidentsView>().Bind(client);
 
             var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player";
@@ -40,6 +40,9 @@ namespace Porchlight.Client
             player.transform.position = new Vector3(0f, 1f, -5f);
             player.transform.localScale = new Vector3(0.6f, 0.9f, 0.6f);
             SetColor(player, new Color(0.95f, 0.8f, 0.45f));
+            Shapes.Box(player.transform, "Nose", new Vector3(0f, 0.3f, 0.5f), new Vector3(0.25f, 0.17f, 0.33f),
+                new Color(0.75f, 0.6f, 0.3f));
+            player.AddComponent<LocalPlayerSync>().Bind(client);
 
             var cam = Camera.main;
             if (cam == null)
@@ -52,8 +55,17 @@ namespace Porchlight.Client
 
             player.AddComponent<PlayerMover>().Bind(overhead);
 
+            // On first sign-in, look across the street at the front of the player's own house.
+            void FaceHome(Protocol.Welcome welcome)
+            {
+                client.WelcomeReceived -= FaceHome;
+                var home = welcome.Plots[welcome.HomePlotId - 1];
+                overhead.Face(home.Side == Protocol.StreetSide.South ? 180f : 0f);
+            }
+            client.WelcomeReceived += FaceHome;
+
             gameObject.AddComponent<TileInteraction>().Bind(cam, gestures, client);
-            gameObject.AddComponent<StatusOverlay>().Bind(client);
+            gameObject.AddComponent<StatusOverlay>().Bind(client, neighborhood);
         }
 
         static void SetColor(GameObject go, Color color)

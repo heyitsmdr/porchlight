@@ -1,0 +1,70 @@
+using Porchlight.Protocol;
+using UnityEngine;
+using Rect = Porchlight.Protocol.Rect;
+
+namespace Porchlight.Client.World
+{
+    /// <summary>
+    /// A placeholder house: walls, a roof, a door facing the street, and a
+    /// porch light that is on while the owner is online.
+    /// </summary>
+    public sealed class HouseView : MonoBehaviour
+    {
+        const float WallHeight = 2.4f;
+        static readonly Color VacantWalls = new Color(0.62f, 0.6f, 0.56f);
+        static readonly Color LivedInWalls = new Color(0.93f, 0.86f, 0.72f);
+        static readonly Color Roof = new Color(0.55f, 0.27f, 0.22f);
+        static readonly Color Door = new Color(0.35f, 0.22f, 0.14f);
+        static readonly Color LampOff = new Color(0.25f, 0.25f, 0.25f);
+        static readonly Color LampOn = new Color(1f, 0.85f, 0.45f);
+
+        Renderer walls;
+        Renderer lamp;
+        Light porchLight;
+
+        /// <summary>The front of the house: where the label and door are.</summary>
+        public Vector3 Front { get; private set; }
+
+        public static HouseView Create(Transform parent, Rect rect, StreetSide side)
+        {
+            var go = new GameObject("House");
+            go.transform.SetParent(parent, false);
+            var view = go.AddComponent<HouseView>();
+
+            var center = new Vector3(rect.X + rect.Width * 0.5f, 0f, rect.Z + rect.Depth * 0.5f);
+            // The front faces the street: -z for houses north of it, +z for south.
+            var toStreet = side == StreetSide.South ? Vector3.forward : Vector3.back;
+            view.Front = center + toStreet * (rect.Depth * 0.5f);
+
+            view.walls = Shapes.Box(go.transform, "Walls", center, new Vector3(rect.Width, WallHeight, rect.Depth), VacantWalls)
+                .GetComponent<Renderer>();
+            Shapes.Box(go.transform, "Roof", center + Vector3.up * WallHeight,
+                new Vector3(rect.Width + 0.4f, 0.5f, rect.Depth + 0.4f), Roof);
+            Shapes.Box(go.transform, "Door", view.Front + toStreet * 0.03f, new Vector3(0.8f, 1.6f, 0.06f), Door);
+
+            var lampPos = view.Front + toStreet * 0.15f + Vector3.right * 0.8f + Vector3.up * 1.8f;
+            var lampGo = Shapes.Box(go.transform, "Porch lamp", lampPos, new Vector3(0.2f, 0.25f, 0.2f), LampOff);
+            view.lamp = lampGo.GetComponent<Renderer>();
+
+            var lightGo = new GameObject("Porch light");
+            lightGo.transform.SetParent(go.transform, false);
+            lightGo.transform.localPosition = lampPos + toStreet * 0.4f;
+            view.porchLight = lightGo.AddComponent<Light>();
+            view.porchLight.type = LightType.Point;
+            view.porchLight.color = LampOn;
+            view.porchLight.range = 6f;
+            view.porchLight.intensity = 3f;
+            view.porchLight.enabled = false;
+            return view;
+        }
+
+        public void SetOccupied(bool occupied) => Shapes.SetColor(walls, occupied ? LivedInWalls : VacantWalls);
+
+        /// <summary>The porch light is on while someone is home.</summary>
+        public void SetPorchLight(bool on)
+        {
+            porchLight.enabled = on;
+            Shapes.SetColor(lamp, on ? LampOn : LampOff);
+        }
+    }
+}
