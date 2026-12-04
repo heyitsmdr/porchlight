@@ -109,10 +109,10 @@ Rent and taxes go to the treasury, the treasury funds contracts, and contract wa
 - The currency is called **coins** for now. Amounts are whole coins.
 - Every player has a wallet with a full journal. Each coin in or out is recorded with the time, the amount, the balance after, what it was for and who the other party was. Players can page back through their whole history.
 - First money loop: new players start with 50 coins and a few seeds. Seeds cost coins, ripe tomatoes sell to an NPC produce stand, and a plot fee is charged on a timer. Rent goes to the town treasury.
+- Prototype prices: a seed costs 2 coins, a ripe tomato sells for 5, and the plot fee is 20 coins per rent period. These hold until more of the game uses money, then pricing gets a full rethink.
 
 **Proposed**
 
-- Starting prices for the prototype: a seed costs 2 coins, a ripe tomato sells for 5, and the plot fee is 20 coins per rent period.
 - Unpaid rent is recorded as owed and collected when the player next has the coins. For now it only sends a warning; eviction comes later.
 
 **Eviction**
@@ -391,3 +391,4 @@ The biggest open question is how deep the house itself goes. The rest are choice
 - [ ] Check trademarks and Steam listings for the name Porchlight before investing in branding.
 - [ ] Pick the first production chain to prototype end to end.
 - [ ] The list of skills, and which of them have certificates.
+- [ ] Rethink pricing across the economy once more systems use money. The prototype prices are placeholders until then.
