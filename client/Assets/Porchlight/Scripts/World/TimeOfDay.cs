@@ -12,6 +12,9 @@ namespace Porchlight.Client.World
     ///
     /// Lights in the world read <see cref="Darkness"/> (0 in daylight, 1 at
     /// night) to decide how brightly to shine. All of this is cosmetic.
+    ///
+    /// <see cref="SetHour"/> places the look at a clock hour, blending
+    /// through dawn, day, dusk and night; the console's time command uses it.
     /// </summary>
     public sealed class TimeOfDay : MonoBehaviour
     {
@@ -70,6 +73,11 @@ namespace Porchlight.Client.World
             ColorFilter = new Color(1f, 0.95f, 0.9f), PostExposure = -0.05f, Darkness = 0.6f,
         };
 
+        // Dawn is dusk's colours with the sun low in the east instead of the west.
+        static readonly Look DawnLook = WithSun(DuskLook, new Vector2(12f, 95f));
+
+        static Look WithSun(Look look, Vector2 angles) { look.SunAngles = angles; return look; }
+
         static readonly Look NightLook = new Look
         {
             Sun = new Color(0.58f, 0.68f, 1f), SunIntensity = 0.26f, SunAngles = new Vector2(42f, 120f), ShadowStrength = 0.5f,
@@ -78,15 +86,30 @@ namespace Porchlight.Client.World
             ColorFilter = new Color(0.92f, 0.94f, 1f), PostExposure = -0.1f, Darkness = 1f,
         };
 
+        // Clock hours where each look is at full strength; between two keys
+        // the look blends from one to the next.
+        static readonly (float Hour, Look Look)[] Clock =
+        {
+            (0f, NightLook), (4.5f, NightLook), (6.5f, DawnLook), (9f, DayLook),
+            (16f, DayLook), (18.5f, DuskLook), (20.5f, NightLook), (24f, NightLook),
+        };
+
         Light sun;
         Camera view;
         ColorAdjustments grading;
         Phase phase = Phase.Day;
-        Look from, current;
+        Look from, current, target = DayLook;
+        float? hour;
         float blend = 1f;
         GUIStyle hint;
 
         public Phase Current => phase;
+
+        /// <summary>The clock hour last set with <see cref="SetHour"/>, or null when showing a phase.</summary>
+        public float? Hour => hour;
+
+        /// <summary>What the corner label shows: the phase, or the hour as HH:MM.</summary>
+        public string Describe() => hour is float h ? $"{(int)h:00}:{(int)Mathf.Round(h % 1f * 60f) % 60:00}" : phase.ToString();
 
         public void Bind(Camera camera)
         {
@@ -118,12 +141,43 @@ namespace Porchlight.Client.World
         public void Set(Phase next, bool instant = false)
         {
             phase = next;
+            hour = null;
+            BlendTo(Target(next), instant);
+        }
+
+        /// <summary>
+        /// Shows the look for a clock hour (0 to 24, fractions allowed),
+        /// blending there over a couple of seconds or jumping straight there.
+        /// </summary>
+        public void SetHour(float h, bool instant = false)
+        {
+            h = Mathf.Repeat(h, 24f);
+            hour = h;
+            phase = h >= 9f && h < 17f ? Phase.Day : h >= 6f && h < 20f ? Phase.Dusk : Phase.Night;
+            BlendTo(AtHour(h), instant);
+        }
+
+        void BlendTo(Look look, bool instant)
+        {
+            target = look;
             from = current;
             blend = 0f;
             if (!instant) return;
             blend = 1f;
-            current = Target(next);
+            current = target;
             Apply(current);
+        }
+
+        static Look AtHour(float h)
+        {
+            for (var i = 1; i < Clock.Length; i++)
+            {
+                if (h > Clock[i].Hour) continue;
+                var (h0, a) = Clock[i - 1];
+                var (h1, b) = Clock[i];
+                return Look.Lerp(a, b, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(h0, h1, h)));
+            }
+            return NightLook;
         }
 
         void BuildPostProcessing()
@@ -159,7 +213,7 @@ namespace Porchlight.Client.World
 
             if (blend >= 1f) return;
             blend = Mathf.Min(1f, blend + Time.deltaTime / BlendSeconds);
-            current = Look.Lerp(from, Target(phase), Mathf.SmoothStep(0f, 1f, blend));
+            current = Look.Lerp(from, target, Mathf.SmoothStep(0f, 1f, blend));
             Apply(current);
         }
 
@@ -190,8 +244,9 @@ namespace Porchlight.Client.World
 
         void OnGUI()
         {
+            Hud.BeginGUI();
             hint ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerRight, normal = { textColor = new Color(1f, 1f, 1f, 0.8f) } };
-            GUI.Label(new UnityEngine.Rect(Screen.width - 220, Screen.height - 28, 210, 22), $"{phase} (T to change)", hint);
+            GUI.Label(new UnityEngine.Rect(Hud.Width - 220, Hud.Height - 28, 210, 22), $"{Describe()} (T to change)", hint);
         }
     }
 }

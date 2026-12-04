@@ -39,8 +39,9 @@ namespace Porchlight.Client.Economy
 
         void OnGUI()
         {
+            Hud.BeginGUI();
             if (!open || holdings?.Wallet == null) return;
-            windowRect = GUI.Window(WindowId, windowRect, Draw, "Wallet (J)");
+            windowRect = Hud.KeepOnScreen(GUI.Window(WindowId, windowRect, Draw, "Wallet (J)"));
         }
 
         void Draw(int id)

@@ -61,6 +61,7 @@ namespace Porchlight.Client
 
         void OnGUI()
         {
+            Hud.BeginGUI();
             if (client == null) return;
             GUILayout.BeginArea(new Rect(10, 10, 520, 185), GUI.skin.box);
             var state = client.State == ConnectionState.Disconnected && client.LastError != null

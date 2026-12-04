@@ -27,10 +27,11 @@ namespace Porchlight.Client.Economy
 
         void OnGUI()
         {
+            Hud.BeginGUI();
             var shop = holdings == null ? null : holdings.ShopAt(player.position);
             if (shop == null) return;
-            if (windowRect.width == 0) windowRect = new Rect(Screen.width - 340, 10, 320, 10);
-            windowRect = GUILayout.Window(WindowId, windowRect, _ => Draw(shop), shop.Name);
+            if (windowRect.width == 0) windowRect = new Rect(Hud.Width - 340, 10, 320, 10);
+            windowRect = Hud.KeepOnScreen(GUILayout.Window(WindowId, windowRect, _ => Draw(shop), shop.Name));
         }
 
         void Draw(Shop shop)

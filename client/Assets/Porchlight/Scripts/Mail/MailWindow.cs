@@ -117,8 +117,9 @@ namespace Porchlight.Client.Mail
 
         void OnGUI()
         {
+            Hud.BeginGUI();
             if (!open || mailbox == null) return;
-            windowRect = GUI.Window(WindowId, windowRect, Draw, "Mail (M)");
+            windowRect = Hud.KeepOnScreen(GUI.Window(WindowId, windowRect, Draw, "Mail (M)"));
         }
 
         void Draw(int id)

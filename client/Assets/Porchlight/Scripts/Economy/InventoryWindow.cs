@@ -43,8 +43,9 @@ namespace Porchlight.Client.Economy
 
         void OnGUI()
         {
+            Hud.BeginGUI();
             if (!open || holdings == null || holdings.Containers.Count == 0) return;
-            windowRect = GUI.Window(WindowId, windowRect, Draw, "Inventory (I)");
+            windowRect = Hud.KeepOnScreen(GUI.Window(WindowId, windowRect, Draw, "Inventory (I)"));
         }
 
         void Draw(int id)

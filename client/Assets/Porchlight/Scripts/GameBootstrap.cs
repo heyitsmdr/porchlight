@@ -1,4 +1,5 @@
 using Porchlight.Client.Controls;
+using Porchlight.Client.DevTools;
 using Porchlight.Client.Economy;
 using Porchlight.Client.Mail;
 using Porchlight.Client.Networking;
@@ -57,7 +58,10 @@ namespace Porchlight.Client
                 cam = new GameObject("Main Camera").AddComponent<Camera>();
                 cam.tag = "MainCamera";
             }
-            gameObject.AddComponent<TimeOfDay>().Bind(cam);
+            var timeOfDay = gameObject.AddComponent<TimeOfDay>();
+            timeOfDay.Bind(cam);
+            gameObject.AddComponent<DevConsole>();
+            AdminCommands.Register(timeOfDay);
 
             var overhead = cam.gameObject.AddComponent<OverheadCamera>();
             overhead.Bind(player.transform, gestures);

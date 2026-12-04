@@ -21,6 +21,7 @@ namespace Porchlight.Client.Controls
     {
         const float MenuWidth = 220f;
         const float RowHeight = 26f;
+        const int MenuWindowId = 0x3A20;
 
         [SerializeField] Camera view;
         [SerializeField] PointerGestures gestures;
@@ -35,6 +36,8 @@ namespace Porchlight.Client.Controls
         TileView menuTile;
         Interactable menuThing;
         Rect menuRect;
+
+        bool focusMenu;   // bring the menu window to the front on the next OnGUI
         readonly List<MenuOption> menuItems = new List<MenuOption>();
 
         bool MenuOpen => menuTile != null || menuThing != null;
@@ -51,7 +54,11 @@ namespace Porchlight.Client.Controls
         {
             if (view == null || gestures == null) return;
 
-            var overMenu = MenuOpen && menuRect.Contains(ToGui(gestures.Position));
+            // The Input System's pointer, not IMGUI's Event.mousePosition: IMGUI
+            // only updates that on mouse events, which arrive after Update, so
+            // it can be a click or more out of date here.
+            var pointer = Hud.ToGui(gestures.Position);
+            var overMenu = MenuOpen && menuRect.Contains(pointer);
             TileView tile = null;
             Interactable thing = null;
             if (!overMenu && !gestures.CameraDragging) Pick(out tile, out thing);
@@ -62,8 +69,8 @@ namespace Porchlight.Client.Controls
 
             if (gestures.ContextTap)
             {
-                if (thing != null) OpenMenu(null, thing, gestures.Position);
-                else if (tile != null) OpenMenu(tile, null, gestures.Position);
+                if (thing != null) OpenMenu(null, thing, pointer);
+                else if (tile != null) OpenMenu(tile, null, pointer);
                 else CloseMenu();
             }
             else if (gestures.LeftClick)
@@ -179,17 +186,17 @@ namespace Porchlight.Client.Controls
 
         string MenuTitle => menuThing != null ? menuThing.Title : $"{menuTile.Plot.Address}, tile {menuTile.X},{menuTile.Y}";
 
-        void OpenMenu(TileView tile, Interactable thing, Vector2 screenPos)
+        void OpenMenu(TileView tile, Interactable thing, Vector2 gui)
         {
             menuTile = tile;
             menuThing = thing;
             BuildMenu();
-            var gui = ToGui(screenPos);
             var height = RowHeight * (menuItems.Count + 1) + 8f;
             menuRect = new Rect(
-                Mathf.Min(gui.x, Screen.width - MenuWidth),
-                Mathf.Min(gui.y, Screen.height - height),
+                Mathf.Min(gui.x, Hud.Width - MenuWidth),
+                Mathf.Min(gui.y, Hud.Height - height),
                 MenuWidth, height);
+            focusMenu = true;
         }
 
         void CloseMenu()
@@ -200,6 +207,7 @@ namespace Porchlight.Client.Controls
 
         void OnGUI()
         {
+            Hud.BeginGUI();
             if (!MenuOpen) return;
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
             {
@@ -208,23 +216,30 @@ namespace Porchlight.Client.Controls
             }
 
             BuildMenu(); // keep countdowns and options live
-            GUILayout.BeginArea(menuRect, MenuTitle, GUI.skin.window);
-            foreach (var item in menuItems)
+            // A window, like the inventory and mail, so IMGUI's window
+            // ordering can't put another window's input ahead of it.
+            menuRect = GUI.Window(MenuWindowId, menuRect, DrawMenu, MenuTitle);
+            if (focusMenu && Event.current.type == EventType.Repaint)
             {
-                if (item.Action == null)
-                {
-                    GUILayout.Label(item.Label);
-                }
-                else if (GUILayout.Button(item.Label))
-                {
-                    item.Action();
-                    CloseMenu();
-                }
+                GUI.BringWindowToFront(MenuWindowId);
+                GUI.FocusWindow(MenuWindowId);
+                focusMenu = false;
             }
-            GUILayout.EndArea();
         }
 
-        static Vector2 ToGui(Vector2 screen) => new Vector2(screen.x, Screen.height - screen.y);
+        void DrawMenu(int id)
+        {
+            System.Action chosen = null;
+            foreach (var item in menuItems)
+            {
+                if (item.Action == null) GUILayout.Label(item.Label);
+                else if (GUILayout.Button(item.Label))
+                    chosen = item.Action;
+            }
+            if (chosen == null) return;
+            CloseMenu();
+            chosen();
+        }
 
         static string Capitalize(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
     }
