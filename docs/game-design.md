@@ -1,0 +1,358 @@
+# Porchlight — Design Document
+
+Last updated: 2026-12-04 · Mike DuRussel
+
+> This file is the source of truth for Porchlight's design. An earlier online draft exists but is no longer maintained.
+
+## Vision and pillars
+
+Porchlight is an online life game built in Unity for PC and played from an overhead camera, where potentially thousands of players live in neighborhoods of up to 50 households. It is cozy and easy to play on the surface, with deep, intertwined systems underneath that players learn as topics get more advanced.
+
+Items marked **Proposed** throughout this doc came up in discussion but are not yet confirmed.
+
+- **Cozy surface, deep systems.** Gardening, mail and trading are easy to pick up. Power, water, production and politics open up as players get curious.
+- **Active or passive.** Fully playable from an overhead camera, and glanceable on a second monitor. Nothing punishes a player for stepping away.
+- **Neighborhoods are home.** Up to 50 plots, so active neighbors get to know each other well.
+- **NPC floor, player ceiling.** NPCs keep every system running at a basic level. Players make it better, cheaper or bigger.
+- **Systems feed each other.** Farming, engineering, crafting, jobs and governance are intertwined rather than separate minigames.
+
+**Proposed: the porch light as a mechanic**
+
+- A player's porch light turns on when they're online, so neighbors can see who's home. Players can also switch it on to say "come say hi."
+- Every porch light in the neighborhood comes on at dusk, the same moment demand on the grid peaks.
+- The title screen shows a quiet street at dusk with porch lights coming on one by one.
+
+## World structure
+
+The world nests neighborhoods inside zones inside regions. Players reach other zones by train and other regions by plane.
+
+```mermaid
+flowchart TB
+  subgraph Region["Region: reached by plane, governed by an elected party that decides by vote"]
+    subgraph Zone["Zone: reached by train, governed by an elected official who founds new neighborhoods"]
+      N1["<b>Neighborhood</b><br/>Up to 50 plots, starting around 30<br/>Governed by an elected mayor<br/>Town center, train station, airport<br/>Quarry, forest and other sites<br/>Named streets and house numbers"]
+      N2["<b>More neighborhoods</b><br/>Each up to 50 plots"]
+    end
+    Z2["<b>More zones</b><br/>Each reached by train"]
+  end
+```
+
+Each level has its own way in and its own elected government, from a mayor up to a ruling party.
+
+**Decided**
+
+- Each player is assigned a neighborhood, or can request one, for example to live near a friend. Moving between neighborhoods comes later.
+- New players start on an empty plot with a small house.
+- A neighborhood holds up to 50 plots. It starts partly built, around 30 plots, and the mayor's expansion contracts grow it toward the cap.
+- Once neighborhoods are full, the zone official founds a new one.
+- Every neighborhood has a town center, train station, airport and resource sites such as a quarry and a forest, all overseen by a mayor.
+- There are many neighborhood variations.
+- Streets have names and houses have numbers, so every player has a proper address.
+
+**Proposed**
+
+- Different neighborhood layouts have different resource sites, giving each variation an economic identity.
+- Postal codes encode zone and region, and mail delivery time is worked out from the address.
+- The mayor names new streets, or residents vote on the name.
+- The post office forwards mail for a while after a player moves.
+- NPC townsfolk fill the town center, shops and station so the neighborhood never feels empty.
+
+On the technical side, one neighborhood of 50 players fits easily on one server instance, so a few thousand players means roughly a hundred neighborhoods.
+
+## Play modes
+
+The game is played actively from an overhead camera, or passively on a second monitor beside a PC. The world runs in real time, so gardens grow, mail travels and utilities run while a player is away.
+
+**Decided**
+
+- Active play uses an overhead camera. Players move with WASD.
+- Right-clicking something opens a context menu, and double-clicking interacts with it.
+- Holding right-click controls the camera.
+- Passive play happens on a second monitor next to a PC, for now.
+- Glance mode is a small resizable window that can stay on top of other windows.
+- In glance mode the camera pulls back over the player's plot, with a feed of events such as mail arriving, crops ready or grid strain at dusk.
+- Clicking into the glance window switches to full active play.
+
+**Proposed**
+
+- A quick right-click release without moving the mouse opens the context menu. Holding, or dragging more than a few pixels, moves the camera. Unity's Input System has Tap and Hold interactions for this.
+- Single-click does something instant and harmless, like select or highlight, so it never waits to rule out a double-click.
+- Glance mode is the same overhead camera, zoomed out.
+- The feed also shows prompts like "shed running low, about 2 days left" and the weather forecast.
+- Political votes stay open for about a day so members can vote from the glance window.
+
+## Economy
+
+Money comes in from wages, gigs, solar sales and crops, and drains out through rent, worker wages and supplies. Rent funds the town, and the town pays players through contracts.
+
+```mermaid
+flowchart LR
+  Income["<b>Other income</b><br/>Official job wages<br/>Gigs and mundane jobs<br/>Solar sold to the grid<br/>Crop sales<br/>Trash cleanup"] --> Residents["<b>Residents</b>"]
+  Residents -- "rent and taxes" --> Treasury["<b>Town treasury</b>"]
+  Treasury -- "funds" --> Contracts["<b>Mayor's contracts</b><br/>Pipes, lines, new plots"]
+  Contracts -- "wages for contract work" --> Residents
+  Residents -- "spending" --> Sinks["<b>Money sinks</b><br/>Robots and upkeep<br/>Shed supplies<br/>Shop purchases"]
+```
+
+Rent and taxes go to the treasury, the treasury funds contracts, and contract wages return to residents.
+
+**Decided**
+
+- **Income:** job wages, paid gigs and mundane jobs, solar power sold back to the grid (varies with weather and sunlight), crop sales, and cleaning up trash around town.
+- **Money sinks:** rent, garden robots and their upkeep, and supplies to stock the shed.
+- **Rent** covers plot fees and taxes that fund utilities.
+- Rent appears as an itemized bill: plot fee, town tax, and utilities based on actual usage. Rain barrels and solar lower the bill, which pulls casual players into engineering.
+- Rent and taxes flow to the town, which pays for the mayor's contracts. Workers who complete contracts spend their pay at shops and trading posts.
+
+**Eviction**
+
+- A player who stops playing sees income dwindle. Bills go unpaid, and the player is eventually evicted.
+- Eviction is gentle and predictable. Warnings arrive in the mailbox with plenty of lead time, and players can prepay rent before a vacation.
+- Evicted players' belongings go to storage rather than being deleted. A returning player can request a new plot.
+- Passive play should earn enough to cover rent, so eviction only reaches players who are truly gone.
+- Freed plots keep neighborhoods lively and give newcomers a place to move in.
+
+## Jobs and gigs
+
+Jobs pay a wage, and a job board lists both official town positions and gigs posted by neighbors. Every official position has an NPC fallback, so no neighborhood breaks when a player quits.
+
+**Decided**
+
+- The job board focuses on the player's own neighborhood, but also lists openings in other neighborhoods a player could move to.
+- Neighbors can advertise a position locally, zone-wide or region-wide.
+- **Official positions** such as power operator, water operator and mayor pay a wage. Anyone can apply, but certified players do the job noticeably better and earn higher pay.
+- If an official holder goes inactive or is evicted, the position reopens on the board automatically. A basic NPC utility keeps things running until someone takes it.
+- **Neighbor gigs** are mundane jobs players post, often while idle: water my garden while I'm away, build a fence, deliver 20 tomatoes. They pay too.
+- **Garden robots** tend a player's crops instead of hired NPC workers. See Garden robots below.
+- Players can still hire a neighbor for garden work through a gig.
+- Moving for a job makes neighborhoods compete for residents.
+
+**Proposed**
+
+- Only a handful of positions per neighborhood need a player: mayor, a couple of utility operators, maybe a site foreman. NPCs cover the rest.
+
+## Garden robots
+
+Little AI robots tend players' crops in place of hired NPC workers. Players program each robot with a set of rules, and the robot follows them to do its tasks.
+
+**Decided**
+
+- Robots replace hired NPC workers for tending crops and similar tasks.
+- Players program robots in-game with a set of rules, and the robot follows those rules to perform its tasks.
+- Robots keep working as long as the shed stays stocked.
+- Players build rules from visual blocks first. Text scripting unlocks later as an advanced skill.
+
+**Proposed**
+
+- Blocks and scripts produce the same rules underneath, so a player can open a block program as script to see how it reads. That makes blocks a gentle on-ramp to scripting.
+- Robot programs run on the server in a sandbox with a step budget per tick, so no program can stall a neighborhood.
+- Rules read as "when this, do that", in priority order. For example: when soil is dry, water it; when a crop is ripe, harvest it into the shed; when seeds run low, mail me.
+- A basic robot with a ready-made program is always for sale at the hardware store, as the NPC floor. Custom programs and better-built robots do more, as the player ceiling.
+- Robots run on power and recharge from the grid or rooftop solar, adding load the utility operator plans for.
+- Robots are crafted from production-chain parts such as wire and metal. Part quality affects how well they work, and slow decay means they need occasional repair.
+- The programming skill is taught at school, and a programming certificate unlocks text scripting.
+- Players can share or sell their programs at the trading post or by mail.
+- Robots work only on their owner's plot, so they never replace gigs, jobs or trash pickup around town.
+- The glance feed shows each robot's activity log, such as "watered 6 plants, skipped tomatoes: shed out of fertilizer".
+
+## Trash and cleanliness
+
+Trash slowly turns up around town, and anyone can pick it up for a little cash. How much trash is lying around also sets the neighborhood's cleanliness score.
+
+**Decided**
+
+- Trash appears randomly around town over long periods of time.
+- Players can pick it up and throw it out at a nearby trash bin to earn a little extra cash.
+- Trash feeds a neighborhood cleanliness score.
+
+**Proposed**
+
+- Sorting what you pick up into trash, recycling and compost pays more. Scrap metal, glass and food waste then feed the production chains and compost.
+- Trash still appears at random, but more often near busy shops, after events and on windy days.
+- A tidy neighborhood attracts new residents and keeps NPC townsfolk happy, which gives neighborhoods something to compete on.
+- The mayor can hire a sanitation worker or post cleanup gigs to keep the score up.
+- Payouts stay small and taper off for each player over a day, so trash pickup stays a pleasant side activity rather than a grind.
+- Later, waste could become a third utility beside power and water: bins fill up, someone empties them, and the landfill or recycling center has limited capacity.
+
+## Skills and education
+
+Players get better at skills by doing tasks, or by attending classes while idle. Some skills also need a certificate that takes both practice and coursework.
+
+**Decided**
+
+- Doing a task improves its associated skill.
+- Players can attend a school and sit in class to improve a skill without practicing it. This is a core form of idle play.
+- Some skills require a degree or certificate, earned through both practice and classes.
+- Anyone can apply for an official position, but certified players do the job noticeably better and earn higher pay.
+
+**Proposed**
+
+- Practice builds raw skill faster, while classes are slower but can be taken idle.
+- Each town center has a community school for basics. Zones have trade schools and regions have universities for advanced certificates.
+- NPC teachers always run basic classes. Skilled players with a teaching certificate can teach too, earning tuition while their students learn faster.
+- Courses run as a set number of sessions with tuition paid up front, so idling can't soak up unlimited skill.
+- A garden robot tends crops while the player is in class, so study time and income overlap.
+- Some contracts require a license, such as stringing power lines.
+
+## Engineering systems
+
+Power and water are simulated networks that every house depends on. Most players only see their lights on and their garden watered, while the depth opens up for those who want it.
+
+**Decided**
+
+- Power and water buildings are overseen by players in utility jobs, with a basic NPC utility as the fallback.
+- The mayor creates contracts for the power and water authorities to lay more lines and pipes.
+- Rooftop solar sells extra power back to the grid. Output varies with weather and sunlight.
+
+**Proposed**
+
+- Depth comes in layers:
+   1. Everyone: lights work, the garden is watered, and the bill shows usage.
+   2. Hobbyists: rain barrels, wells and rooftop solar on their own plot.
+   3. Utility operators: balancing supply and demand, line capacity, outages and storage.
+   4. Mayor and higher: planning expansions and funding infrastructure.
+- Everyone turns lights on at dusk just as solar drops off (the real-world "duck curve"). Operators decide on storage and the buy-back rate for solar.
+- Water needs pressure, so elevation and water towers matter.
+- Weather is simulated per zone or region, with a forecast in the glance feed.
+- Regions have different climates. Sunny regions suit solar, rainy ones suit rain barrels.
+- Industrial workshops are large loads the utility operator has to plan for.
+
+## Crafting and production
+
+Crafting and production are in the game as deep systems intertwined with power, water, trade and the town. Raw materials come from resource sites the town owns.
+
+**Decided**
+
+- Each neighborhood has resource sites such as a quarry and a forest.
+- Production chains are deep and connect to the other systems.
+
+**Proposed**
+
+- **Regional materials.** Each region has different raw materials, such as copper and iron, timber, or clay and sand. No region can build everything alone, so trade between regions matters.
+- **Example chains.** Copper ore to ingot to wire to power lines. Sand to glass to solar panels. Clay to water pipe.
+- **NPC floor.** The hardware store always sells basic pipe, wire and poles at a premium. Players with workshops make them cheaper or better.
+- **Grid-aware workshops.** A smelter draws heavy power, so crafters schedule production around cheap midday solar.
+- **Quality matters.** Cheap pipe leaks and loses pressure, and better wire loses less power over long lines.
+- **Closed loops.** Garden scraps become compost and fertilizer, timber becomes furniture, and cooked meals buff workers.
+- **Cozy surface.** Basic crafting is a workbench with simple recipes for furniture and decorations.
+- **Site management.** Anyone can gather slowly by hand, while jobs and player operations work at scale. Forests regrow slowly, quarries run out, and the mayor sets permits or quotas.
+- **Prototype first.** Build one complete chain, such as clay to pipe to a water main the mayor contracted, before adding more.
+
+## Item quality and decay
+
+Everything players grow, gather or craft has a quality rating shaped by many factors. Higher quality sells for more and works better.
+
+**Decided**
+
+- Items from plants, crafting and other sources carry a quality rating based on many factors.
+- Higher-quality items sell for more and are more useful in how they're used.
+- Items decay very slowly over time.
+
+**Proposed**
+
+- Most players see quality as stars. Hovering shows the exact rating and the factors behind it.
+- **Crop factors:** seed quality, soil and fertilizer, consistent watering, weather fit, who tended it, and harvest timing. Saving seeds from a great harvest improves the next one.
+- **Crafting factors:** input quality carried through the chain, tools, the crafter's skill or club rank, and steady power during production.
+- **Extraction factors:** how rich the site is. A fresh quarry seam yields better stone than one nearly worked out.
+- Quality compounds across the town. Better pipe leaks less, water pressure holds, and crops come out better.
+- In use, better pipe and wire lose less, better fertilizer gives bigger yields, and better meals give longer buffs.
+- NPCs produce at a fixed middling quality, so skilled players are clearly better without NPC goods being useless.
+- Items carry a maker's mark, such as "tomatoes grown at 14 Elm St", so players build reputations.
+- Slow decay keeps steady demand for growers, crafters and certified repair work.
+
+## Mail, trading and markets
+
+Every house has a mailbox that sends and receives items with anyone in the game. Markets have the same three scopes as the map: neighborhood, zone and region.
+
+**Decided**
+
+- NPC shops sell basic goods.
+- Trading posts let players sell to their own neighborhood.
+- Players can list items for sale to their zone or region. They put the items in their mailbox, where the items are collected and mailed to the buyer.
+
+**Proposed**
+
+- Mail takes real time to arrive, scaled by distance: quick within a neighborhood, about an hour across a zone, longer across a region.
+
+## Governance
+
+Each level of the map has its own elected government: a mayor for the neighborhood, an official for the zone, and a party for the region. At the region level no single person decides anything.
+
+**Decided**
+
+- The mayor oversees the neighborhood: plans expansions, adds plots, and creates contracts for the power and water authorities.
+- Zones will eventually be led by an elected official, who founds new neighborhoods when existing ones are full.
+- Regions are controlled by an elected party. Every decision or change is made by party vote.
+
+**Proposed:** what each level controls, matching the tiers of a real power grid.
+
+| Level | Controls | Grid tier |
+| --- | --- | --- |
+| Mayor (neighborhood) | Plots, street names, local power and water networks, resource site permits, local taxes | Distribution |
+| Zone official | Train lines, connections between neighborhoods such as shared lines or a reservoir, founding neighborhoods | Transmission |
+| Region party | Airports, power plants and dams, region-wide taxes, trade policy between regions | Generation and planning |
+
+**Proposed guardrails**
+
+- Tax caps.
+- Term limits and regular elections.
+- The NPC floor as a guaranteed right: no government can drop a neighborhood's water or power below the NPC baseline.
+- Proposals stay open for voting for about a day, to suit async play.
+
+## Social groups
+
+Players can belong to three kinds of groups: families for close friends and family, clubs for specialization, and political parties.
+
+**Decided**
+
+- **Families** are small groupings of real friends or family.
+- **Clubs** let players specialize in certain areas, which helps them with everyday tasks.
+- **Political parties** are open to everyone. A mayor, a zone leader or an individual player can be a member. A party can eventually control a region.
+
+**Proposed**
+
+- Families share storage, can move together onto neighboring plots, and can cover each other's rent while someone is away.
+- Clubs teach the game's depth. The gardening club teaches soil and yields, and the engineering club teaches load balancing and water pressure.
+- Rising through a club's ranks unlocks recipes and perks.
+
+## New player experience
+
+**Proposed:** the first week introduces each core system once, in a gentle order.
+
+1. **Arrive by train.** The first view of the new neighborhood is from the station platform.
+2. **Get the keys.** An NPC greeter at town hall, or the mayor if online, walks the player to their address.
+3. **Check the mailbox.** It holds a welcome letter, a packet of seeds and a starter tool.
+4. **Plant something.** The first garden is watered from the tap, already drawing on the town's water system.
+5. **Take a first gig.** A neighbor's posting earns the first money and an introduction.
+6. **Get the first bill.** About a week in, the itemized rent bill arrives. By then the player has earned enough to pay it.
+
+After that, clubs, workshops and politics are there whenever the player gets curious.
+
+## Technology
+
+Unity builds the game client for PC, and the world simulation runs on servers the project owns. Unity draws the world and sends player actions, and the server is the source of truth.
+
+**Decided**
+
+- Unity for the client, on PC.
+- Power, water, the economy, mail, rent and votes run as one persistent simulation on the server, not inside Unity.
+
+**Proposed**
+
+- One server process per neighborhood, written in Go. The simulation ticks slowly and has no twitchy combat, so the server needs no game engine.
+- The alternative is Unity dedicated server builds. They keep everything in C#, but each server is heavier and the backend is tied to the engine.
+- Owning the backend keeps the game independent of Unity's own hosting services.
+- Glance mode turns on Unity's Run In Background setting, lowers the frame rate to save GPU, and uses a few Windows API calls to stay on top.
+
+## Open questions and next steps
+
+The biggest open question is how deep the house itself goes. The rest are choices about which proposals to adopt.
+
+- [ ] House depth: decorating and furniture, upgrading to bigger houses, building and rearranging rooms, or all of these?
+- [ ] Rules and timing for moving between neighborhoods.
+- [ ] What the shed holds, and how much a garden robot's rules can express.
+- [ ] Which **Proposed** items to adopt, section by section.
+- [ ] Backend for the neighborhood servers: a Go service, or Unity dedicated server builds in C#?
+- [ ] Check trademarks and Steam listings for the name Porchlight before investing in branding.
+- [ ] Pick the first production chain to prototype end to end.
+- [ ] The list of skills, and which of them have certificates.
