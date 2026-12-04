@@ -48,6 +48,9 @@ func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot,
 	if err := s.loadResidents(ctx, snap); err != nil {
 		return nil, err
 	}
+	if err := s.loadHoldings(ctx, snap); err != nil {
+		return nil, err
+	}
 
 	rows, err = s.db.QueryContext(ctx,
 		`SELECT plot_id, x, y, kind, planted_at_ms, ripe_at_ms
@@ -123,7 +126,7 @@ func (s *Store) SaveNeighborhood(ctx context.Context, snap *sim.Snapshot) error 
 				return err
 			}
 		}
-		return nil
+		return saveHoldings(ctx, tx, snap)
 	})
 }
 

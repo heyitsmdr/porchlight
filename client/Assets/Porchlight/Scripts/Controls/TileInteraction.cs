@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Porchlight.Client.Economy;
 using Porchlight.Client.Networking;
 using Porchlight.Client.World;
 using Porchlight.Protocol;
@@ -21,6 +22,7 @@ namespace Porchlight.Client.Controls
         [SerializeField] Camera view;
         [SerializeField] PointerGestures gestures;
         [SerializeField] NeighborhoodClient client;
+        Holdings holdings;
 
         TileView hovered;
         TileView selected;
@@ -35,11 +37,12 @@ namespace Porchlight.Client.Controls
             public ClientMessage Intent; // null for a disabled info row
         }
 
-        public void Bind(Camera camera, PointerGestures pointerGestures, NeighborhoodClient neighborhoodClient)
+        public void Bind(Camera camera, PointerGestures pointerGestures, NeighborhoodClient neighborhoodClient, Holdings playerHoldings)
         {
             view = camera;
             gestures = pointerGestures;
             client = neighborhoodClient;
+            holdings = playerHoldings;
         }
 
         void Update()
@@ -129,7 +132,10 @@ namespace Porchlight.Client.Controls
             }
             else if (crop == null)
             {
-                menuItems.Add(new MenuItem { Label = "Plant tomato", Intent = Plant(tile, "tomato") });
+                var seeds = holdings != null ? holdings.Count(ContainerKind.Backpack, "tomato_seed") : 0;
+                menuItems.Add(seeds > 0
+                    ? new MenuItem { Label = $"Plant tomato ({seeds} seeds)", Intent = Plant(tile, "tomato") }
+                    : new MenuItem { Label = "No tomato seeds: buy some at the produce stand" });
             }
             else if (crop.Stage == CropStage.Ripe)
             {

@@ -15,6 +15,7 @@ func (n *Neighborhood) plotToProto(p *Plot, now time.Time) *pb.Plot {
 	}
 	out.Lot, out.House = rectToProto(l.Lot), rectToProto(l.House)
 	out.GardenX, out.GardenZ = float32(l.GardenX), float32(l.GardenZ)
+	out.DoorX, out.DoorZ, out.StorageReach = float32(l.DoorX), float32(l.DoorZ), storageReach
 	return out
 }
 

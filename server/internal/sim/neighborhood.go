@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -46,21 +47,42 @@ type Neighborhood struct {
 	plotWidth  int
 	plotHeight int
 	plots      []*Plot // plots[i].ID == i+1
+	shops      []*Shop
 
 	tick      time.Duration
 	saveEvery time.Duration
 	save      SaveFunc
 	now       func() time.Time
 	log       *slog.Logger
+	journal   JournalFunc
+
+	rentAmount int64
+	rentEvery  time.Duration
 
 	joins   chan *Session
 	leaves  chan *Session
 	intents chan intent
+	calls   chan func() // work handed back to the simulation goroutine
 	done    chan struct{}
 
 	sessions  map[*Session]struct{}
 	online    map[string]*Session  // player ID to their current session
 	residents map[string]*Resident // player ID to where they are, online or not
+
+	// Holdings of everyone who lives here, by player ID.
+	wallets     map[string]*Wallet
+	inventories map[string]*Inventory
+	treasury    int64
+
+	// Last IDs handed out. Items and containers share one sequence.
+	nextObjectID  int64
+	nextJournalID int64
+
+	// unsaved holds journal entries that may not be in storage yet.
+	// savedJournalID is the newest entry the saver has written; entries up
+	// to it are dropped from unsaved at the next snapshot.
+	unsaved        []JournalEntry
+	savedJournalID atomic.Int64
 
 	// dirty means state changed since the last snapshot was handed to the saver.
 	dirty bool
@@ -85,6 +107,16 @@ type Config struct {
 	Save      SaveFunc
 	SaveEvery time.Duration // defaults to 10s
 
+	// Journal, if set, reads saved wallet journal entries.
+	Journal JournalFunc
+
+	RentAmount int64         // coins per rent period; defaults to 20
+	RentEvery  time.Duration // defaults to 24h
+
+	// The last item and journal IDs already used in storage, for a new
+	// neighborhood. Restore takes them from the snapshot instead.
+	LastObjectID, LastJournalID int64
+
 	Now func() time.Time // defaults to time.Now
 	Log *slog.Logger     // defaults to slog.Default()
 }
@@ -98,6 +130,12 @@ func (cfg *Config) defaults() {
 	}
 	if cfg.SaveEvery <= 0 {
 		cfg.SaveEvery = 10 * time.Second
+	}
+	if cfg.RentAmount <= 0 {
+		cfg.RentAmount = 20
+	}
+	if cfg.RentEvery <= 0 {
+		cfg.RentEvery = 24 * time.Hour
 	}
 	if cfg.Now == nil {
 		cfg.Now = time.Now
@@ -116,6 +154,8 @@ func NewNeighborhood(cfg Config) *Neighborhood {
 		p.ID, p.Number = i+1, i+1
 		n.plots = append(n.plots, p)
 	}
+	n.placeShops()
+	n.nextObjectID, n.nextJournalID = cfg.LastObjectID, cfg.LastJournalID
 	n.dirty = true // a new neighborhood hasn't been saved yet
 	return n
 }
@@ -148,27 +188,37 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 		}
 		n.residents[rs.PlayerID] = &Resident{PlayerID: rs.PlayerID, X: rs.X, Z: rs.Z, Heading: rs.Heading}
 	}
+	n.placeShops()
+	if err := n.restoreHoldings(s); err != nil {
+		return nil, err
+	}
 	return n, nil
 }
 
 func newNeighborhood(cfg Config, id, street string, w, h int) *Neighborhood {
 	return &Neighborhood{
-		id:         id,
-		streetName: street,
-		plotWidth:  w,
-		plotHeight: h,
-		tick:       cfg.Tick,
-		saveEvery:  cfg.SaveEvery,
-		save:       cfg.Save,
-		now:        cfg.Now,
-		log:        cfg.Log,
-		joins:      make(chan *Session),
-		leaves:     make(chan *Session),
-		intents:    make(chan intent, 64),
-		done:       make(chan struct{}),
-		sessions:   make(map[*Session]struct{}),
-		online:     make(map[string]*Session),
-		residents:  make(map[string]*Resident),
+		id:          id,
+		streetName:  street,
+		plotWidth:   w,
+		plotHeight:  h,
+		tick:        cfg.Tick,
+		saveEvery:   cfg.SaveEvery,
+		save:        cfg.Save,
+		now:         cfg.Now,
+		log:         cfg.Log,
+		journal:     cfg.Journal,
+		rentAmount:  cfg.RentAmount,
+		rentEvery:   cfg.RentEvery,
+		calls:       make(chan func(), 16),
+		wallets:     make(map[string]*Wallet),
+		inventories: make(map[string]*Inventory),
+		joins:       make(chan *Session),
+		leaves:      make(chan *Session),
+		intents:     make(chan intent, 64),
+		done:        make(chan struct{}),
+		sessions:    make(map[*Session]struct{}),
+		online:      make(map[string]*Session),
+		residents:   make(map[string]*Resident),
 	}
 }
 
@@ -220,7 +270,10 @@ func (n *Neighborhood) Run(ctx context.Context) {
 		case in := <-n.intents:
 			if _, ok := n.sessions[in.session]; ok {
 				n.handle(in)
+				n.sendInventoryChanges(in.session.Player.ID)
 			}
+		case fn := <-n.calls:
+			fn()
 		case <-ticker.C:
 			now := n.now()
 			for _, p := range n.plots {
@@ -228,6 +281,7 @@ func (n *Neighborhood) Run(ctx context.Context) {
 					n.broadcastTile(p, t, now)
 				}
 			}
+			n.chargeRent(now)
 		case <-saveTick:
 			if n.saveFailed.Swap(false) {
 				n.dirty = true
@@ -254,6 +308,10 @@ func (n *Neighborhood) saver(saves <-chan *Snapshot, done chan<- struct{}) {
 		if err != nil {
 			n.log.Error("save failed", "neighborhood", n.id, "err", err)
 			n.saveFailed.Store(true)
+			continue
+		}
+		if len(s.Journal) > 0 {
+			n.savedJournalID.Store(s.Journal[len(s.Journal)-1].ID)
 		}
 	}
 }
@@ -284,6 +342,8 @@ func (n *Neighborhood) join(s *Session) {
 	}
 
 	n.resident(s.Player.ID, home)
+	n.settle(s.Player)
+	n.inventories[s.Player.ID].takeChanges() // the Welcome carries everything
 	n.sessions[s] = struct{}{}
 	n.online[s.Player.ID] = s
 	n.broadcastExcept(s, &pb.ServerMessage{Msg: &pb.ServerMessage_PlayerJoined{PlayerJoined: &pb.PlayerJoined{
@@ -305,6 +365,18 @@ func (n *Neighborhood) join(s *Session) {
 	}
 	for _, o := range n.online {
 		w.Players = append(w.Players, n.playerToProto(o))
+	}
+	w.ItemTypes = itemTypesToProto()
+	inv := n.inventories[s.Player.ID]
+	for _, c := range inv.Containers {
+		w.Containers = append(w.Containers, containerToProto(c))
+		for _, it := range inv.In(c) {
+			w.Items = append(w.Items, itemToProto(it))
+		}
+	}
+	w.Wallet = n.walletToProto(n.wallets[s.Player.ID])
+	for _, sh := range n.shops {
+		w.Shops = append(w.Shops, shopToProto(sh))
 	}
 	n.send(s, &pb.ServerMessage{Msg: &pb.ServerMessage_Welcome{Welcome: w}})
 	n.log.Info("player joined", "player", s.Player.Name, "address", n.address(home), "players", len(n.sessions))
@@ -373,29 +445,15 @@ func (n *Neighborhood) Submit(ctx context.Context, s *Session, msg *pb.ClientMes
 
 func (n *Neighborhood) handle(in intent) {
 	now := n.now()
-	var (
-		p   *Plot
-		t   *Tile
-		err error
-	)
+	player := in.session.Player
+	var err error
 	switch m := in.msg.Msg.(type) {
 	case *pb.ClientMessage_PlantSeed:
-		if p, err = n.ownPlot(in.session, m.PlantSeed.PlotId); err == nil {
-			t, err = p.Plant(int(m.PlantSeed.X), int(m.PlantSeed.Y), m.PlantSeed.CropKind, now)
-		}
-		if err == nil {
-			n.log.Info("planted", "player", in.session.Player.Name, "plot", p.ID, "x", t.X, "y", t.Y, "kind", t.Crop.Kind)
-		}
+		err = n.plant(player, m.PlantSeed, now)
 	case *pb.ClientMessage_Harvest:
-		var c Crop
-		if p, err = n.ownPlot(in.session, m.Harvest.PlotId); err == nil {
-			t, c, err = p.Harvest(int(m.Harvest.X), int(m.Harvest.Y), now)
-		}
-		if err == nil {
-			n.log.Info("harvested", "player", in.session.Player.Name, "plot", p.ID, "x", t.X, "y", t.Y, "kind", c.Kind)
-		}
+		err = n.harvest(player, m.Harvest, now)
 	case *pb.ClientMessage_Move:
-		r := n.residents[in.session.Player.ID]
+		r := n.residents[player.ID]
 		if r == nil {
 			return
 		}
@@ -405,27 +463,77 @@ func (n *Neighborhood) handle(in intent) {
 		} else {
 			n.send(in.session, movedToProto(r)) // snap the client back
 		}
-		return
+	case *pb.ClientMessage_MoveItem:
+		err = n.moveItem(player, m.MoveItem)
+	case *pb.ClientMessage_StackAll:
+		err = n.stackAll(player, m.StackAll.ContainerId)
+	case *pb.ClientMessage_BuyItem:
+		err = n.buy(player, m.BuyItem.ShopId, m.BuyItem.TypeId, m.BuyItem.Quantity)
+	case *pb.ClientMessage_SellItem:
+		err = n.sell(player, m.SellItem.ShopId, m.SellItem.ItemId, m.SellItem.Quantity)
+	case *pb.ClientMessage_GetWalletJournal:
+		n.sendJournal(in.session, m.GetWalletJournal)
 	case *pb.ClientMessage_Join:
-		return // already joined; ignore repeats
-	default:
-		return
+		// already joined; ignore repeats
 	}
 	if err != nil {
 		n.sendError(in.session, err.Error())
-		return
 	}
+}
+
+func (n *Neighborhood) plant(player Player, m *pb.PlantSeed, now time.Time) error {
+	p, err := n.ownPlot(player.ID, m.PlotId)
+	if err != nil {
+		return err
+	}
+	inv := n.inventories[player.ID]
+	backpack, seed := inv.OfKind(Backpack), seedOf(m.CropKind)
+	if _, known := p.GrowTimes[m.CropKind]; known && inv.Count(backpack, seed) < 1 {
+		t, _ := itemType(seed)
+		return fmt.Errorf("you have no %s in your backpack", strings.ToLower(t.Name)+"s")
+	}
+	t, err := p.Plant(int(m.X), int(m.Y), m.CropKind, now)
+	if err != nil {
+		return err
+	}
+	inv.Take(backpack, seed, 1)
 	n.dirty = true
+	n.log.Info("planted", "player", player.Name, "plot", p.ID, "x", t.X, "y", t.Y, "kind", t.Crop.Kind)
 	n.broadcastTile(p, t, now)
+	return nil
+}
+
+func (n *Neighborhood) harvest(player Player, m *pb.Harvest, now time.Time) error {
+	p, err := n.ownPlot(player.ID, m.PlotId)
+	if err != nil {
+		return err
+	}
+	inv := n.inventories[player.ID]
+	backpack := inv.OfKind(Backpack)
+	// Check there's room before picking, so a full backpack leaves the crop growing.
+	if t, err := p.Tile(int(m.X), int(m.Y)); err == nil && t.Crop != nil && t.Crop.StageAt(now) == StageRipe {
+		if err := inv.CanAdd(backpack, t.Crop.Kind, 1); err != nil {
+			return err
+		}
+	}
+	t, c, err := p.Harvest(int(m.X), int(m.Y), now)
+	if err != nil {
+		return err
+	}
+	inv.Add(backpack, c.Kind, 1)
+	n.dirty = true
+	n.log.Info("harvested", "player", player.Name, "plot", p.ID, "x", t.X, "y", t.Y, "kind", c.Kind)
+	n.broadcastTile(p, t, now)
+	return nil
 }
 
 // ownPlot returns the plot if the session's player lives there.
-func (n *Neighborhood) ownPlot(s *Session, id int32) (*Plot, error) {
+func (n *Neighborhood) ownPlot(playerID string, id int32) (*Plot, error) {
 	p := n.plot(id)
 	if p == nil {
 		return nil, ErrNoSuchPlot
 	}
-	if p.OwnerID != s.Player.ID {
+	if p.OwnerID != playerID {
 		return nil, ErrNotYourPlot
 	}
 	return p, nil

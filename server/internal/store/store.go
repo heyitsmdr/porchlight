@@ -97,6 +97,44 @@ var migrations = [][]string{
 			PRIMARY KEY (neighborhood_id, player_id)
 		)`,
 	},
+	3: {
+		// Coins, rent, inventories and the town treasury.
+		`ALTER TABLE neighborhoods ADD COLUMN treasury BIGINT NOT NULL DEFAULT 0`,
+		`CREATE TABLE wallets (
+			player_id    TEXT PRIMARY KEY REFERENCES players(id),
+			balance      BIGINT NOT NULL,
+			rent_owed    BIGINT NOT NULL DEFAULT 0,
+			next_rent_ms BIGINT NOT NULL
+		)`,
+		// Append-only: every coin in or out of a wallet.
+		`CREATE TABLE wallet_journal (
+			id           BIGINT PRIMARY KEY,
+			player_id    TEXT NOT NULL REFERENCES players(id),
+			at_ms        BIGINT NOT NULL,
+			kind         TEXT NOT NULL,
+			amount       BIGINT NOT NULL,
+			balance      BIGINT NOT NULL,
+			description  TEXT NOT NULL,
+			counterparty TEXT NOT NULL,
+			type_id      TEXT NOT NULL DEFAULT '',
+			quantity     BIGINT NOT NULL DEFAULT 0,
+			unit_price   BIGINT NOT NULL DEFAULT 0
+		)`,
+		`CREATE INDEX wallet_journal_player ON wallet_journal (player_id, id)`,
+		`CREATE TABLE containers (
+			id       BIGINT PRIMARY KEY,
+			owner_id TEXT NOT NULL REFERENCES players(id),
+			kind     TEXT NOT NULL
+		)`,
+		`CREATE TABLE items (
+			id           BIGINT PRIMARY KEY,
+			owner_id     TEXT NOT NULL REFERENCES players(id),
+			container_id BIGINT NOT NULL REFERENCES containers(id),
+			type_id      TEXT NOT NULL,
+			quantity     BIGINT NOT NULL CHECK (quantity > 0)
+		)`,
+		`CREATE INDEX items_container ON items (container_id)`,
+	},
 }
 
 func (s *Store) migrate(ctx context.Context) error {

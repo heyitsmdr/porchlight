@@ -19,6 +19,11 @@ message ClientMessage {
     PlantSeed plant_seed = 2;
     Harvest harvest = 3;
     Move move = 4;
+    MoveItem move_item = 5;
+    StackAll stack_all = 6;
+    BuyItem buy_item = 7;
+    SellItem sell_item = 8;
+    GetWalletJournal get_wallet_journal = 9;
   }
 }
 
@@ -31,6 +36,10 @@ message ServerMessage {
     PlayerJoined player_joined = 5;
     PlayerLeft player_left = 6;
     PlayerMoved player_moved = 7;
+    InventoryUpdate inventory_update = 8;
+    WalletUpdate wallet_update = 9;
+    WalletJournal wallet_journal = 10;
+    Notice notice = 11;
   }
 }
 
@@ -51,7 +60,9 @@ message Join {
   }
 }
 
-// Plant and harvest are only allowed on the player's own plot.
+// Plant and harvest are only allowed on the player's own plot. Planting uses
+// one seed of the crop's kind from the player's backpack, and harvesting puts
+// the crop in the backpack.
 message PlantSeed {
   int32 x = 1;
   int32 y = 2;
@@ -76,6 +87,49 @@ message Move {
   float heading = 3;
 }
 
+// Moves some or all of an item stack. The server refuses if the target
+// container hasn't room, or if either container is out of reach (house
+// storage can only be used at the player's own house).
+message MoveItem {
+  int64 item_id = 1;
+  // How many to move. Zero or the whole stack moves the stack itself; less
+  // splits it, and the moved part becomes a new stack.
+  int64 quantity = 2;
+  // Where to put it. It may be the item's own container, which splits a stack.
+  int64 to_container_id = 3;
+  // Optional: merge into this stack, which must be the same type and in the
+  // target container.
+  int64 into_item_id = 4;
+}
+
+// Merges every stack of the same type in a container.
+message StackAll {
+  int64 container_id = 1;
+}
+
+// Buys from the shop the player is standing at, into their backpack.
+message BuyItem {
+  string shop_id = 1;
+  string type_id = 2;
+  int64 quantity = 3;
+}
+
+// Sells from a stack in the player's backpack to the shop they're standing at.
+message SellItem {
+  string shop_id = 1;
+  int64 item_id = 2;
+  // Zero sells the whole stack.
+  int64 quantity = 3;
+}
+
+// Asks for a page of the player's wallet journal, newest first.
+message GetWalletJournal {
+  // Only entries older than this one. Zero starts from the newest.
+  int64 before_id = 1;
+  // At most this many; the server caps it.
+  int32 limit = 2;
+}
+
 // ---- Server state ----
 
 // Sent once after Join, with the full state the client needs to draw.
@@ -95,6 +149,135 @@ message Welcome {
   Rect bounds = 8;
   // Everyone online, including the signed-in player.
   repeated Player players = 9;
+  // Every item type in the game, so the client can name and size items.
+  repeated ItemType item_types = 10;
+  // The signed-in player's containers and every item in them.
+  repeated Container containers = 11;
+  repeated Item items = 12;
+  // The signed-in player's wallet.
+  Wallet wallet = 13;
+  // Shops in the neighborhood.
+  repeated Shop shops = 14;
+}
+
+// ---- Inventory ----
+
+message ItemType {
+  string id = 1;
+  string name = 2;
+  // Space one unit takes, in millilitres.
+  int64 volume_ml = 3;
+}
+
+enum ContainerKind {
+  CONTAINER_KIND_UNSPECIFIED = 0;
+  // Carried by the player; usable anywhere.
+  CONTAINER_KIND_BACKPACK = 1;
+  // At the player's house; usable only while standing there.
+  CONTAINER_KIND_HOUSE_STORAGE = 2;
+}
+
+message Container {
+  int64 id = 1;
+  ContainerKind kind = 2;
+  string name = 3;
+  int64 capacity_ml = 4;
+}
+
+// A stack of one item type in one container.
+message Item {
+  int64 id = 1;
+  string type_id = 2;
+  int64 quantity = 3;
+  int64 container_id = 4;
+}
+
+// Sent to one player when their items change. Items that changed or
+// appeared are listed in full; removed ones by ID.
+message InventoryUpdate {
+  repeated Item items = 1;
+  repeated int64 removed_item_ids = 2;
+}
+
+// ---- Wallet ----
+
+message Wallet {
+  int64 balance = 1;
+  // Rent that came due but couldn't be paid, collected when coins arrive.
+  int64 rent_owed = 2;
+  // When the next rent is due, server time in Unix milliseconds.
+  int64 next_rent_ms = 3;
+  int64 rent_amount = 4;
+}
+
+enum WalletEntryKind {
+  WALLET_ENTRY_KIND_UNSPECIFIED = 0;
+  WALLET_ENTRY_KIND_STARTING_FUNDS = 1;
+  WALLET_ENTRY_KIND_PURCHASE = 2;
+  WALLET_ENTRY_KIND_SALE = 3;
+  WALLET_ENTRY_KIND_RENT = 4;
+}
+
+// One movement of coins in or out of a wallet. Entries are never changed
+// once written.
+message WalletEntry {
+  // Increases over time, so newer entries have larger IDs.
+  int64 id = 1;
+  int64 time_ms = 2;
+  WalletEntryKind kind = 3;
+  // Positive for money in, negative for money out.
+  int64 amount = 4;
+  // The wallet's balance after this entry.
+  int64 balance = 5;
+  string description = 6;
+  // Who the money came from or went to.
+  string counterparty = 7;
+  // For purchases and sales: what, how many and at what unit price.
+  string type_id = 8;
+  int64 quantity = 9;
+  int64 unit_price = 10;
+}
+
+// Sent to one player when their wallet changes. entry is unset when only
+// the rent details changed.
+message WalletUpdate {
+  Wallet wallet = 1;
+  WalletEntry entry = 2;
+}
+
+// Reply to GetWalletJournal.
+message WalletJournal {
+  // Newest first.
+  repeated WalletEntry entries = 1;
+  // True if there are older entries.
+  bool more = 2;
+  // Echoes the request, so the client can tell pages apart.
+  int64 before_id = 3;
+}
+
+// ---- Shops ----
+
+message Shop {
+  string id = 1;
+  string name = 2;
+  // Where it stands. Players must be within reach to trade.
+  float x = 3;
+  float z = 4;
+  float reach = 5;
+  repeated ShopOffer offers = 6;
+}
+
+message ShopOffer {
+  string type_id = 1;
+  // Coins per unit the shop sells for; zero if it doesn't sell this.
+  int64 sell_price = 2;
+  // Coins per unit the shop pays; zero if it doesn't buy this.
+  int64 buy_price = 3;
+}
+
+// Information for one player that isn't an error, such as a rent warning.
+message Notice {
+  string message = 1;
 }
 
 // An axis-aligned rectangle on the ground, in world units (one unit is one
@@ -140,6 +323,11 @@ message Plot {
   // world x and tile y along world z.
   float garden_x = 11;
   float garden_z = 12;
+  // The spot on the front path by the door. The owner can use their house
+  // storage within storage_reach of it.
+  float door_x = 13;
+  float door_z = 14;
+  float storage_reach = 15;
 }
 
 message Tile {

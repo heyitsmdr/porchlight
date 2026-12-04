@@ -95,3 +95,74 @@ func TestNeighborhoodRoundTrip(t *testing.T) {
 		t.Fatalf("vacant plot came back changed: %+v", got.Plots[1])
 	}
 }
+
+func TestHoldingsAndJournal(t *testing.T) {
+	ctx := context.Background()
+	s, _ := openTest(t)
+	alice, _ := s.DevSignIn(ctx, "token-a", "Alice")
+	bob, _ := s.DevSignIn(ctx, "token-b", "Bob")
+	at := time.UnixMilli(1_800_000_000_000)
+
+	entry := func(id, amount, balance int64) sim.JournalEntry {
+		return sim.JournalEntry{ID: id, PlayerID: alice.ID, Time: at.Add(time.Duration(id) * time.Second),
+			Kind: sim.EntrySale, Amount: amount, Balance: balance, Description: "Sold", Counterparty: "Stand",
+			TypeID: "tomato", Quantity: 1, UnitPrice: amount}
+	}
+	snap := &sim.Snapshot{
+		ID: "dev", StreetName: "Elm Street", PlotWidth: 2, PlotHeight: 2,
+		Plots:    []sim.PlotSnapshot{{ID: 1, Number: 1, OwnerID: alice.ID}, {ID: 2, Number: 2}},
+		Treasury: 40,
+		Wallets:  []sim.Wallet{{PlayerID: alice.ID, Balance: 15, RentOwed: 3, NextRentAt: at}},
+		Containers: []sim.Container{
+			{ID: 1, OwnerID: alice.ID, Kind: sim.Backpack},
+			{ID: 2, OwnerID: alice.ID, Kind: sim.HouseStorage},
+		},
+		Items:         []sim.Item{{ID: 3, TypeID: "tomato", Quantity: 7, ContainerID: 2}},
+		Journal:       []sim.JournalEntry{entry(1, 5, 5), entry(2, 5, 10)},
+		LastObjectID:  3,
+		LastJournalID: 2,
+	}
+	if err := s.SaveNeighborhood(ctx, snap); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	// The next save resends entry 2 (not yet confirmed) and adds 3, and
+	// the item moved to the backpack.
+	snap.Journal = []sim.JournalEntry{entry(2, 5, 10), entry(3, 5, 15)}
+	snap.Items[0].ContainerID = 1
+	if err := s.SaveNeighborhood(ctx, snap); err != nil {
+		t.Fatalf("second save: %v", err)
+	}
+
+	got, err := s.LoadNeighborhood(ctx, "dev")
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	if got.Treasury != 40 || len(got.Wallets) != 1 || got.Wallets[0].Balance != 15 || got.Wallets[0].RentOwed != 3 ||
+		!got.Wallets[0].NextRentAt.Equal(at) {
+		t.Fatalf("bad wallets: treasury %d, %+v", got.Treasury, got.Wallets)
+	}
+	if len(got.Containers) != 2 || got.Containers[1].Kind != sim.HouseStorage {
+		t.Fatalf("bad containers: %+v", got.Containers)
+	}
+	if len(got.Items) != 1 || got.Items[0] != (sim.Item{ID: 3, TypeID: "tomato", Quantity: 7, ContainerID: 1}) {
+		t.Fatalf("bad items: %+v", got.Items)
+	}
+	if got.LastObjectID != 3 || got.LastJournalID != 3 {
+		t.Fatalf("last IDs %d, %d; want 3, 3", got.LastObjectID, got.LastJournalID)
+	}
+
+	page, err := s.Journal(ctx, alice.ID, 0, 2)
+	if err != nil || len(page) != 2 || page[0].ID != 3 || page[1].ID != 2 {
+		t.Fatalf("first page: %+v, %v", page, err)
+	}
+	if e := page[0]; e.Kind != sim.EntrySale || e.Balance != 15 || !e.Time.Equal(at.Add(3*time.Second)) || e.TypeID != "tomato" {
+		t.Fatalf("bad entry: %+v", e)
+	}
+	page, err = s.Journal(ctx, alice.ID, 2, 10)
+	if err != nil || len(page) != 1 || page[0].ID != 1 {
+		t.Fatalf("second page: %+v, %v", page, err)
+	}
+	if page, _ := s.Journal(ctx, bob.ID, 0, 10); len(page) != 0 {
+		t.Fatalf("Bob has no entries, got %+v", page)
+	}
+}

@@ -6,7 +6,7 @@ The game can be played actively, or passively in a small glance window on a seco
 
 ## Status
 
-Prototype. A Go server simulates one neighborhood: a street of plots with houses. Each player signs in with a development identity, gets their own plot, and plants and harvests tomatoes that grow in real time on the server. Neighbors see each other walk around, and a house's porch light is on while its owner is online. State is saved to SQLite and survives restarts. Everything uses placeholder shapes.
+Prototype. A Go server simulates one neighborhood: a street of plots with houses. Each player signs in with a development identity, gets their own plot, and plants and harvests tomatoes that grow in real time on the server. Neighbors see each other walk around, and a house's porch light is on while its owner is online. A first money loop works: players start with coins and seeds, buy seeds and sell tomatoes at a produce stand, pay rent on a timer, and manage items in a backpack and house storage. Every coin in or out is recorded in a wallet journal. State is saved to SQLite and survives restarts. Everything uses placeholder shapes.
 
 ## Technology
 
@@ -52,16 +52,16 @@ The architecture doc has the full layout.
    ```
    go run ./cmd/neighborhood -grow 30s
    ```
-   `-grow` sets how long a tomato takes to ripen (default 2 minutes). State is saved to `server/porchlight.db`; delete it to start the street over. Run with `-h` for other flags, such as `-plots` and `-street`, which apply when the neighborhood is first created.
+   `-grow` sets how long a tomato takes to ripen (default 2 minutes). `-rent` and `-rent-every` set the plot fee and how often it is charged (default 20 coins every 10 minutes). State is saved to `server/porchlight.db`; delete it to start the street over. Run with `-h` for other flags, such as `-plots` and `-street`, which apply when the neighborhood is first created.
 5. Open `client/` in Unity Hub with Unity 6.6 (6000.6.0f1), open `Assets/Porchlight/Scenes/Prototype.unity` and press Play.
 
-Controls: WASD to move, hold right mouse to turn the camera, scroll to zoom. Right-click a tile for its actions, or double-click it to plant or harvest. You can only plant on your own plot.
+Controls: WASD to move, hold right mouse to turn the camera, scroll to zoom. Right-click a tile for its actions, or double-click it to plant or harvest. You can only plant on your own plot, and planting uses a seed from your backpack. Press I for the inventory and J for the wallet. Walk to the produce stand at the east end of the street to buy seeds and sell tomatoes. House storage only works while you stand at your front door.
 
 ### Testing with more than one player
 
 Each client signs in with a development token kept in PlayerPrefs, one per profile. The Editor and a built player keep separate PlayerPrefs, so they are already different players.
 
-- **A bot neighbor:** from `server/`, run `go run ./cmd/devbot -name Robin`. It moves into the next vacant house, walks up and down the street and keeps its garden planted. Each name is its own player.
+- **A bot neighbor:** from `server/`, run `go run ./cmd/devbot -name Robin`. It moves into the next vacant house, walks up and down the street and keeps its garden planted. When it has a basket of tomatoes or runs out of seeds, it walks to the produce stand to trade. Each name is its own player.
 - **More clients:** run a build with a different profile, for example `Porchlight.exe -profile sam -name Sam`. `-server` points it at another address. In the Editor, the profile and name are fields on the `GameBootstrap` component.
 
 ### Changing the protocol

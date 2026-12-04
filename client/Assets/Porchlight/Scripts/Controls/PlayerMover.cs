@@ -18,7 +18,7 @@ namespace Porchlight.Client.Controls
         void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null) return;
+            if (keyboard == null || Hud.Typing) return;
 
             var input = Vector2.zero;
             if (keyboard.wKey.isPressed) input.y += 1f;

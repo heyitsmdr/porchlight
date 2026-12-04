@@ -28,6 +28,10 @@ namespace Porchlight.Client.Networking
         public event Action<string> PlayerLeft;
         public event Action<PlayerMoved> PlayerMoved;
         public event Action<string> ErrorReceived;
+        public event Action<InventoryUpdate> InventoryUpdated;
+        public event Action<WalletUpdate> WalletUpdated;
+        public event Action<WalletJournal> WalletJournalReceived;
+        public event Action<string> NoticeReceived;
 
         public ConnectionState State => connection?.State ?? ConnectionState.Disconnected;
         public string LastError => connection?.LastError;
@@ -91,6 +95,18 @@ namespace Porchlight.Client.Networking
                         break;
                     case ServerMessage.MsgOneofCase.PlayerMoved:
                         PlayerMoved?.Invoke(message.PlayerMoved);
+                        break;
+                    case ServerMessage.MsgOneofCase.InventoryUpdate:
+                        InventoryUpdated?.Invoke(message.InventoryUpdate);
+                        break;
+                    case ServerMessage.MsgOneofCase.WalletUpdate:
+                        WalletUpdated?.Invoke(message.WalletUpdate);
+                        break;
+                    case ServerMessage.MsgOneofCase.WalletJournal:
+                        WalletJournalReceived?.Invoke(message.WalletJournal);
+                        break;
+                    case ServerMessage.MsgOneofCase.Notice:
+                        NoticeReceived?.Invoke(message.Notice.Message);
                         break;
                     case ServerMessage.MsgOneofCase.Error:
                         Debug.LogWarning($"Server: {message.Error.Message}");

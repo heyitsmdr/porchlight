@@ -6,7 +6,7 @@ Last updated: 2026-12-04
 
 ## Current state
 
-Two slices work end to end. The first is planting tomatoes that grow on the server. The second is a street of neighbors: each player signs in with a development identity, gets their own plot and house on one street, and sees the other players walk around, with porch lights on for whoever is online. A Go server ticks one neighborhood and saves it to SQLite, so plots, crops and positions survive a restart. The Unity client connects over WebSocket, draws everything from placeholder shapes, and sends intents. Crops keep growing while the client is closed or the server is down.
+Three slices work end to end. The first is planting tomatoes that grow on the server. The second is a street of neighbors: each player signs in with a development identity, gets their own plot and house on one street, and sees the other players walk around, with porch lights on for whoever is online. The third is a money loop: coins, a wallet journal, an inventory of containers and item stacks, an NPC produce stand, and rent. A Go server ticks one neighborhood and saves it to SQLite, so plots, crops and positions survive a restart. The Unity client connects over WebSocket, draws everything from placeholder shapes, and sends intents. Crops keep growing while the client is closed or the server is down.
 
 ```
 Porchlight/
@@ -21,7 +21,7 @@ Porchlight/
 │       └── Porchlight/                Project-authored assets, one assembly (Porchlight.Client)
 │           ├── Generated/             C# generated from proto/; do not edit
 │           ├── Scenes/Prototype.unity The slice's scene; GameBootstrap builds the rest at runtime
-│           └── Scripts/               Networking/, World/, Controls/, bootstrap and HUD
+│           └── Scripts/               Networking/, World/, Controls/, Economy/, bootstrap and HUD
 ├── server/                Go module github.com/heyitsmdr/porchlight/server
 │   ├── cmd/neighborhood/  Local development server: one neighborhood, saved to SQLite
 │   ├── cmd/devbot/        A scripted neighbor for testing with one client
@@ -29,8 +29,8 @@ Porchlight/
 │       ├── auth/          Signs players in from the credential in Join
 │       ├── gateway/       WebSocket endpoint, one Protobuf message per WebSocket message
 │       ├── pb/            Go generated from proto/; do not edit
-│       ├── sim/           Plots, crops, street layout, residents and the tick loop
-│       └── store/         SQL storage: accounts, neighborhood snapshots, migrations
+│       ├── sim/           Plots, crops, street layout, residents, items, wallets, shops, rent and the tick loop
+│       └── store/         SQL storage: accounts, neighborhood snapshots, holdings, wallet journal, migrations
 ├── proto/porchlight/v1/   The client/server message schema
 ├── tools/gen-proto.ps1    Regenerates pb/ and Generated/ from proto/
 ├── videos/               Video recordings (.mp4), stored in Git LFS
@@ -50,14 +50,18 @@ How the slice works:
 - A crop's stage is worked out from its planting time and the clock, so it grows the same whether or not anyone is connected. Each tick, the server broadcasts tiles whose stage changed.
 - The client smooths crop size between stages using the server's planting and ripening times, but never shows a crop as ripe before the server says so.
 - The neighborhood's state is owned by a single goroutine. Connections talk to it through channels, and a client that falls behind is dropped and can reconnect.
-- **Persistence:** when state has changed, the neighborhood copies it into a snapshot every 10 seconds (`-save`) and hands it to a saver goroutine, so the tick loop never waits on the database. It saves once more on shutdown. Each save is one transaction that replaces the neighborhood's plots, crops and resident positions. Accounts are written straight away when created. A failed save is retried at the next interval. A crash loses at most the last interval.
+- **Inventory** (`sim/items.go`): the item catalog is fixed in Go for now. Each item type has a volume per unit, in millilitres. Every stack is an `Item` with its own ID, a type, a quantity and a container. Each resident has a backpack (20 L) and house storage (500 L), and a container's kind sets its capacity. `MoveItem` moves a whole stack, splits part of one off (also within the same container), or merges into a matching stack. `StackAll` merges every stack of a type in a container. Harvests and purchases top up the oldest matching stack in the backpack. Planting takes a seed from the backpack, and a harvest is refused while the backpack is full, so the crop keeps growing. House storage can only be used within reach of the player's own door. The server checks this using its own copy of the player's position. Items and containers share one ID sequence, so containers can later become items.
+- **Wallet** (`sim/wallet.go`): coins are whole numbers. Every change goes through one function that refuses overdrafts, appends a `JournalEntry` (time, kind, amount, balance after, description, counterparty, and item, quantity and unit price for trades), and sends the owner a `WalletUpdate`. Entries are never changed. The client pages back through the journal with `GetWalletJournal`, newest first. Entries not yet saved come from memory, and older ones are read from SQLite off the simulation goroutine. The result is handed back to the simulation goroutine through a `calls` channel before it is sent.
+- **Shops** (`sim/shop.go`): the produce stand is an NPC shop past the east end of the street, with unlimited stock and coins. The walkable area extends to include it. Buying and selling need the player within the shop's reach, and trade only with the backpack.
+- **Rent:** each resident's rent comes due every `-rent-every` and is checked on every tick, whether or not the player is online. Rent pays what it can and records the rest as owed. Owed rent is collected after the player's next sale, and the player gets a `Notice` about it. Rent goes to the neighborhood's treasury. After a long outage, only one period is charged. New residents get 50 coins and 5 seeds, recorded as a journal entry.
+- **Persistence:** when state has changed, the neighborhood copies it into a snapshot every 10 seconds (`-save`) and hands it to a saver goroutine, so the tick loop never waits on the database. It saves once more on shutdown. Each save is one transaction. It replaces the neighborhood's plots, crops, resident positions, wallets, containers and items, and appends new wallet journal entries. Balances and journal entries are always saved together, so they can't disagree. Journal inserts ignore entries already saved, so the saver can resend entries it hasn't confirmed yet. Accounts are written straight away when created. A failed save is retried at the next interval. A crash loses at most the last interval.
 
 ### Dev bot
 
 `server/cmd/devbot` is a scripted neighbor for testing with only one Unity client. Run it with `go run ./cmd/devbot -name Robin`.
 
 - It is a separate client process, not part of the server. It connects over the same WebSocket, signs in with a development token made from its name, and gets the same `Welcome` as the Unity client. Each name is its own player, and the server gives it the next vacant plot.
-- Its behavior lives entirely in the bot. Every 100 ms it sends a `Move` that walks it up and down in front of its house. Every 2 seconds it plants empty tiles in a checkerboard and harvests ripe ones.
+- Its behavior lives entirely in the bot. Every 100 ms it sends a `Move` that walks it up and down in front of its house. Every 2 seconds it plants empty tiles in a checkerboard (while it has seeds) and harvests ripe ones. With 8 tomatoes, or no seeds left, it walks to the produce stand, sells its tomatoes, buys up to 10 seeds while keeping 20 coins for rent, and walks home.
 - The server treats it exactly like a player. Its moves go through the same speed and bounds checks, and it can only plant on its own plot.
 - It is not an NPC. The design's NPCs (townsfolk, fallback utility operators) will run inside the server's simulation. The bot only stands in for a second person at a keyboard.
 
@@ -120,6 +124,7 @@ flowchart LR
 - **Glance mode:** Run In Background enabled, a lowered frame rate, and a few Windows API calls to keep the window on top.
 - **Storage later:** PostgreSQL, once there is more than one server process or hosting needs it.
 - **Sign-in later:** username and password, Steam (Steamworks session tickets), or both, as new cases of `Join.credential` in the `auth` package.
+- **Holdings ownership:** wallets and inventories belong to players, but for now the neighborhood a player lives in owns them at runtime and saves them. Once players can move between neighborhoods or mail items across the game, they need a home outside any one neighborhood, such as a player service. Item and journal IDs come from per-database counters, which also needs revisiting with more than one server process.
 - **Robot programs:** the server parses, validates and runs robot programs. The client sends a program as blocks or text and gets back the parsed rules or errors, so the scripting language is implemented once, in Go. Blocks and rules travel in the shared schema format.
 
 ## Repository layout

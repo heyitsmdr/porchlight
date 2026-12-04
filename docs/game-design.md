@@ -106,6 +106,14 @@ Rent and taxes go to the treasury, the treasury funds contracts, and contract wa
 - **Rent** covers plot fees and taxes that fund utilities.
 - Rent appears as an itemized bill: plot fee, town tax, and utilities based on actual usage. Rain barrels and solar lower the bill, which pulls casual players into engineering.
 - Rent and taxes flow to the town, which pays for the mayor's contracts. Workers who complete contracts spend their pay at shops and trading posts.
+- The currency is called **coins** for now. Amounts are whole coins.
+- Every player has a wallet with a full journal. Each coin in or out is recorded with the time, the amount, the balance after, what it was for and who the other party was. Players can page back through their whole history.
+- First money loop: new players start with 50 coins and a few seeds. Seeds cost coins, ripe tomatoes sell to an NPC produce stand, and a plot fee is charged on a timer. Rent goes to the town treasury.
+
+**Proposed**
+
+- Starting prices for the prototype: a seed costs 2 coins, a ripe tomato sells for 5, and the plot fee is 20 coins per rent period.
+- Unpaid rent is recorded as owed and collected when the player next has the coins. For now it only sends a warning; eviction comes later.
 
 **Eviction**
 
@@ -262,6 +270,28 @@ Everything players grow, gather or craft has a quality rating shaped by many fac
 - NPCs produce at a fixed middling quality, so skilled players are clearly better without NPC goods being useless.
 - Items carry a maker's mark, such as "tomatoes grown at 14 Elm St", so players build reputations.
 - Slow decay keeps steady demand for growers, crafters and certified repair work.
+
+## Inventory
+
+Everything a player owns sits somewhere specific, and managing it is a deep system in its own right, in the spirit of EVE Online. Where an item is decides what you can do with it.
+
+**Decided**
+
+- Inventory is a full system with deep management, not a simple bag.
+- Every item stack has its own identity, an item type, a quantity and a location. Items are tracked individually by the server.
+- Items live in containers. Each player has a backpack they carry and storage at their house.
+- Containers have a capacity measured by volume, and each item type has a volume per unit.
+- Location matters. The backpack can be used anywhere, but house storage can only be used while standing at your own house. Selling and buying happen from the backpack at the shop.
+- Players can move items between containers, split stacks, merge stacks and stack everything in a container.
+- Harvested crops and purchases go into the backpack. Planting uses seeds from the backpack.
+
+**Proposed**
+
+- Crates and other containers that are themselves items, can be nested and can be moved or mailed.
+- Stacks only merge when type and quality match, once quality ratings exist.
+- Sheds, workshops and vehicles each have their own storage.
+- Shared storage for families and clubs, with per-member permissions.
+- Inventory search, filters and sorting by name, type, volume and value.
 
 ## Mail, trading and markets
 

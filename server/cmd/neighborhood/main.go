@@ -30,6 +30,8 @@ func main() {
 	tick := flag.Duration("tick", time.Second, "simulation tick interval")
 	grow := flag.Duration("grow", 2*time.Minute, "how long a tomato takes to ripen")
 	saveEvery := flag.Duration("save", 10*time.Second, "how often to save changed state")
+	rent := flag.Int64("rent", 20, "coins charged per rent period")
+	rentEvery := flag.Duration("rent-every", 10*time.Minute, "how often rent is charged")
 	flag.Parse()
 
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
@@ -41,6 +43,8 @@ func main() {
 		PlotHeight: *height,
 		Tick:       *tick,
 		SaveEvery:  *saveEvery,
+		RentAmount: *rent,
+		RentEvery:  *rentEvery,
 		Log:        log,
 	}, log); err != nil {
 		log.Error("server failed", "err", err)
@@ -60,11 +64,15 @@ func run(addr, dbPath string, grow time.Duration, cfg sim.Config, log *slog.Logg
 
 	cfg.GrowTimes = map[string]time.Duration{"tomato": grow}
 	cfg.Save = db.SaveNeighborhood
+	cfg.Journal = db.Journal
 
 	var n *sim.Neighborhood
 	snap, err := db.LoadNeighborhood(ctx, cfg.ID)
 	switch {
 	case errors.Is(err, store.ErrNotFound):
+		if cfg.LastObjectID, cfg.LastJournalID, err = db.LastIDs(ctx); err != nil {
+			return err
+		}
 		n = sim.NewNeighborhood(cfg)
 		log.Info("created neighborhood", "neighborhood", cfg.ID, "street", cfg.StreetName, "plots", cfg.PlotCount)
 	case err != nil:
@@ -96,7 +104,7 @@ func run(addr, dbPath string, grow time.Duration, cfg sim.Config, log *slog.Logg
 		srv.Shutdown(shutdownCtx)
 	}()
 
-	log.Info("neighborhood server listening", "addr", "ws://"+addr+"/ws", "db", dbPath, "tick", cfg.Tick, "grow", grow)
+	log.Info("neighborhood server listening", "addr", "ws://"+addr+"/ws", "db", dbPath, "tick", cfg.Tick, "grow", grow, "rent", cfg.RentAmount, "rent_every", cfg.RentEvery)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		stop()
 		return err

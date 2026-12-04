@@ -45,6 +45,7 @@ func startServer(t *testing.T, dbPath string) *server {
 		GrowTimes: map[string]time.Duration{"tomato": 300 * time.Millisecond},
 		Tick:      20 * time.Millisecond,
 		Save:      db.SaveNeighborhood,
+		Journal:   db.Journal,
 		SaveEvery: time.Hour, // only the final save on stop
 		Log:       quiet,
 	}
@@ -95,7 +96,19 @@ func (c *client) send(m *pb.ClientMessage) {
 	}
 }
 
+// recv returns the next message, skipping wallet, inventory and notice
+// messages, which most tests don't look at.
 func (c *client) recv() *pb.ServerMessage {
+	c.t.Helper()
+	for {
+		m := c.recvAny()
+		if m.GetWalletUpdate() == nil && m.GetInventoryUpdate() == nil && m.GetNotice() == nil {
+			return m
+		}
+	}
+}
+
+func (c *client) recvAny() *pb.ServerMessage {
 	c.t.Helper()
 	_, data, err := c.conn.Read(c.ctx)
 	if err != nil {
@@ -229,6 +242,16 @@ func TestIdentityAndPersistence(t *testing.T) {
 	}
 	if home.Tiles[1*home.Width+1].Crop == nil {
 		t.Error("Alice's crop didn't survive the restart")
+	}
+	// Her coins, seeds and wallet history did too.
+	if again.Wallet.GetBalance() != 50 || len(again.Containers) != 2 || len(again.Items) != 1 || again.Items[0].Quantity != 4 {
+		t.Errorf("holdings didn't survive the restart: wallet %v, containers %v, items %v",
+			again.Wallet, again.Containers, again.Items)
+	}
+	a.send(&pb.ClientMessage{Msg: &pb.ClientMessage_GetWalletJournal{GetWalletJournal: &pb.GetWalletJournal{}}})
+	if j := a.recv().GetWalletJournal(); j == nil || len(j.Entries) != 1 ||
+		j.Entries[0].Kind != pb.WalletEntryKind_WALLET_ENTRY_KIND_STARTING_FUNDS {
+		t.Errorf("want the starting funds entry from storage, got %v", j)
 	}
 
 	// A bad credential is refused.

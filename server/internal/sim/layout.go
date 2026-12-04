@@ -96,9 +96,10 @@ func (n *Neighborhood) Street() Rect {
 	return Rect{X: -w / 2, Z: -streetWidth / 2, Width: w, Depth: streetWidth}
 }
 
-// Bounds is the area players can walk in: every lot plus a margin.
+// Bounds is the area players can walk in: every lot plus a margin, and
+// room for the produce stand past the east end of the street.
 func (n *Neighborhood) Bounds() Rect {
 	s := n.Street()
 	d := streetWidth/2 + n.lotDepth() + boundsPad
-	return Rect{X: s.X - boundsPad, Z: -d, Width: s.Width + 2*boundsPad, Depth: 2 * d}
+	return Rect{X: s.X - boundsPad, Z: -d, Width: s.Width + 2*boundsPad + standArea, Depth: 2 * d}
 }

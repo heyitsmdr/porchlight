@@ -1,4 +1,5 @@
 using Porchlight.Client.Controls;
+using Porchlight.Client.Economy;
 using Porchlight.Client.Networking;
 using Porchlight.Client.World;
 using UnityEngine;
@@ -33,6 +34,9 @@ namespace Porchlight.Client
             var neighborhood = new GameObject("Neighborhood").AddComponent<NeighborhoodView>();
             neighborhood.Bind(client);
             new GameObject("Neighbors").AddComponent<ResidentsView>().Bind(client);
+            new GameObject("Shops").AddComponent<ShopsView>().Bind(client);
+            var holdings = gameObject.AddComponent<Holdings>();
+            holdings.Bind(client);
 
             var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player";
@@ -64,8 +68,11 @@ namespace Porchlight.Client
             }
             client.WelcomeReceived += FaceHome;
 
-            gameObject.AddComponent<TileInteraction>().Bind(cam, gestures, client);
-            gameObject.AddComponent<StatusOverlay>().Bind(client, neighborhood);
+            gameObject.AddComponent<TileInteraction>().Bind(cam, gestures, client, holdings);
+            gameObject.AddComponent<StatusOverlay>().Bind(client, neighborhood, holdings);
+            gameObject.AddComponent<InventoryWindow>().Bind(holdings, player.transform);
+            gameObject.AddComponent<ShopWindow>().Bind(holdings, player.transform);
+            gameObject.AddComponent<WalletWindow>().Bind(holdings, () => client.ServerNowMs);
         }
 
         static void SetColor(GameObject go, Color color)
