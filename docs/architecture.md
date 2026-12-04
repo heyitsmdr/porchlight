@@ -15,6 +15,7 @@ Porchlight/
 ├── .mcp.json              Unity MCP server config for Claude Code
 ├── .gitignore             Ignores Unity's generated folders and IDE files
 ├── .gitattributes         Line endings, Unity YAML merge, Git LFS rules
+├── .github/workflows/nightly.yml  Nightly Windows build, uploaded to a Steam branch
 ├── client/                Unity project (Assets/, Packages/, ProjectSettings/)
 │   └── Assets/
 │       ├── Plugins/Google.Protobuf/   Protobuf runtime DLL from NuGet
@@ -61,6 +62,19 @@ How the slice works:
 - **Mail** (`sim/mail.go`): a `Letter` has a sender, a recipient, a body of up to 500 characters, up to 4 attached stacks, a sent time and a delivery time. `SendMail` addresses a house number on the street and needs the sender at their own front door. Attached items leave the backpack at once and travel as a type and quantity, not as `Item`s; `TakeLetterItems` turns them back into items in the recipient's backpack, again only at the door and only if all of them fit. Each tick delivers letters whose time has come (`-mail`, default 1 minute) and sends the recipient a `MailUpdate` with `arrived` set. `OpenLetter` marks a letter read from anywhere, and `DeleteLetter` is refused while items are still attached. A mailbox holds 50 letters, counting those on the way; town letters (welcome, rent due) skip that limit and arrive at once. Delivered letters come in `Welcome.mail`. Letters share the item ID sequence. A letter whose delivery time passed while the server was down is simply in the mailbox when it starts.
 - **Pointing at things** (client, `Controls/WorldInteraction.cs`): one component reads the pointer for the whole world. It raycasts under the cursor. A garden tile gets highlighted and its actions are sent as intents. Any object with an `Interactable` component (`World/Interactable.cs`) supplies its own double-click action and right-click menu rows, and shows its own hover effect (brighter, with a gentle swell). `Interactable` fits a box collider around the object's renderers if it has none. The player's own mailbox is the first one: `MailWindow` makes it interactable and drives its flag and door. The door is open while the window is open and `Holdings.AtDoor` says the player is in reach, the same check the server uses for sending and taking items. These are cosmetic only.
 - **Persistence:** when state has changed, the neighborhood copies it into a snapshot every 10 seconds (`-save`) and hands it to a saver goroutine, so the tick loop never waits on the database. It saves once more on shutdown. Each save is one transaction. It replaces the neighborhood's plots, crops, resident positions, wallets, containers, items and letters, and appends new wallet journal entries. Balances and journal entries are always saved together, so they can't disagree. Journal inserts ignore entries already saved, so the saver can resend entries it hasn't confirmed yet. Accounts are written straight away when created. A failed save is retried at the next interval. A crash loses at most the last interval.
+
+### Nightly builds
+
+`.github/workflows/nightly.yml` builds the Windows client every night at 09:00 UTC and uploads it to a Steam branch. It can also be run by hand from the Actions tab, with or without the upload.
+
+- **Skipping:** a scheduled run builds only if `main` has changed since the last successful nightly. A failed run is retried the next night.
+- **Build:** GameCI's `unity-builder` runs Unity in batch mode inside GameCI's Docker image for the version in `ProjectVersion.txt`, on a GitHub-hosted Linux runner. It builds the scenes enabled in Build Settings as `Porchlight.exe`, with the Mono scripting backend (IL2CPP for Windows would need a Windows runner). Only the client's LFS files are pulled, so art sources and videos don't use LFS bandwidth. Unity's `Library/` is cached between runs. The build is kept as a workflow artifact for 3 days.
+- **Upload:** Valve's `steamcmd`, downloaded from Valve on each run, signs in as a build account and runs an app build script written by the workflow. It uploads the whole build to one Windows depot and sets it live on the `nightly` branch, never the default branch. Steam credentials only pass through Valve's tool, not a third-party action. The saved sign-in is deleted at the end of the job.
+- **Settings**, under the repository's Settings > Secrets and variables > Actions:
+  - Secrets: `UNITY_EMAIL`, `UNITY_PASSWORD`, and either `UNITY_LICENSE` (the contents of a Personal license file, `C:\ProgramData\Unity\Unity_lic.ulf`; Unity Hub only writes it after Preferences > Licenses > Add > Get a free personal license, even if a license is already listed, because newer installs otherwise keep only `%LOCALAPPDATA%\Unity\licenses\UnityEntitlementLicense.xml`, which GameCI can't use) or `UNITY_SERIAL` (Pro). `STEAM_USERNAME` and `STEAM_CONFIG_VDF`.
+  - Variables: `STEAM_APP_ID`, `STEAM_DEPOT_ID`, and optionally `STEAM_BRANCH` (default `nightly`). Until `STEAM_APP_ID` is set, the workflow builds but doesn't upload.
+- **Steam sign-in:** the build account is a separate Steam account with only *Edit App Metadata* and *Publish App Changes To Steam* for this app, and Steam Guard by email. Sign in once with `steamcmd +login <name>` on a PC, enter the Steam Guard code, then store `config/config.vdf` from the steamcmd folder, base64-encoded, as `STEAM_CONFIG_VDF`. If a nightly fails asking for a Steam Guard code, the saved sign-in has expired: sign in again and replace the secret.
+- **Server address:** builds still connect to `ws://127.0.0.1:7777/ws`, so a Steam build needs a local server until one is hosted.
 
 ### Dev bot
 
@@ -124,6 +138,7 @@ flowchart LR
 - **Storage, for now:** SQLite, through Go's `database/sql` and the pure-Go `modernc.org/sqlite` driver, so no C compiler is needed. All storage code is in `server/internal/store`. Its SQL sticks to what SQLite and PostgreSQL share (`ON CONFLICT` upserts, portable column types), so moving to Postgres means a new driver and switching `?` placeholders to `$1`. Schema changes are numbered migrations in `store.go`, recorded in a `schema_migrations` table. Migrations that have shipped are never edited.
 - **Sign-in, for now:** development tokens only, as described in *Current state*. They are for local development and must not be offered on a public server.
 - **Art pipeline:** models are made in Blender, driven by Python scripts in `art/blender/` that run headless through `tools/build-art.ps1`. Scripts, `.blend` files and previews all live in the repo (binaries in Git LFS), so models can be rebuilt when the art direction changes. Each model is owned either by its script, which rebuilds its `.blend`, or by its hand-made `.blend`. Models are exported as FBX into `client/Assets/Porchlight/Art/Resources/`. The pipeline was first built with Blender 5.3. Details are in `art/README.md`.
+- **Builds and distribution:** a nightly GitHub Actions workflow builds the Windows client with GameCI's `unity-builder` and uploads it to a private Steam branch with Valve's `steamcmd`. Actions are pinned to commit SHAs. See *Nightly builds*.
 - **Brand images (Proposed):** the icon, logo and banner are hand-written SVGs in `art/brand/`. `python art/brand/render.py` draws each one at its target size in headless Edge or Chrome and writes PNGs and a multi-size `favicon.ico` to `art/brand/export/`, with no other dependencies. The exported PNGs are committed so the README and store pages can use them. The game's window icon is not set yet; it goes in the Unity Player Settings.
 
 **Proposed**
@@ -175,5 +190,7 @@ Porchlight/
 - [ ] Authentication and accounts: development tokens for now. Username/password, Steam, or both, and whether accounts live in a shared service.
 - [ ] The scripting language and sandbox for garden robot programs.
 - [ ] Hosting and deployment for neighborhood servers.
+- [x] How client builds reach testers: a nightly GitHub Actions build, uploaded to a Steam branch.
+- [ ] Steamworks SDK integration in the client (Steam sign-in, overlay), and whether to build with IL2CPP before release.
 - [ ] How models are loaded long term: `Resources` for now, Addressables later.
 - [ ] Exporting hand-made `.blend` models (`OWNER = "hand"`) through the same build.

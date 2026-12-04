@@ -417,6 +417,7 @@ Unity builds the game client for PC, and the world simulation runs on servers th
 - The server is written in Go. The simulation ticks slowly and has no twitchy combat, so it needs no game engine, and owning the backend keeps the game independent of Unity's own hosting services.
 - The world is saved to a database, so plots, crops and where players stand survive server restarts. SQLite for now.
 - Players sign in with a development identity for now, which is enough to tell players apart while prototyping.
+- The game is distributed on Steam, Windows first. Every night the latest Windows client is built and uploaded to a private Steam branch for testing.
 
 **Proposed**
 

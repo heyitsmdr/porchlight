@@ -16,6 +16,7 @@ Prototype. A Go server simulates one neighborhood: a street of plots with houses
 - **Server:** Go. The server owns the persistent world simulation and is the source of truth. The client renders state and sends player actions.
 - **Storage:** SQLite for now, written so a move to PostgreSQL is small.
 - **Protocol:** Protocol Buffers over WebSocket. The schema lives in `proto/`, and both sides' code is generated from it.
+- **Builds:** a nightly GitHub Actions workflow builds the Windows client and uploads it to a private Steam branch.
 - **Art:** Blender, driven by Python scripts kept in `art/`, exporting FBX models into the Unity project.
 
 See [docs/architecture.md](docs/architecture.md) for details and open technical decisions.
@@ -39,6 +40,7 @@ Porchlight/
 ├── proto/           Protobuf schema shared by client and server
 ├── art/             Blender model scripts, .blend sources, previews, and the logo in art/brand/
 ├── tools/           Code generation and art build scripts
+├── .github/         Nightly build workflow (Windows client to Steam)
 ├── videos/          Video recordings, stored in Git LFS
 └── docs/
     ├── game-design.md
@@ -73,6 +75,10 @@ Each client signs in with a development token kept in PlayerPrefs, one per profi
 Install [Blender](https://www.blender.org/) (5.3 or later), then run `tools/build-art.ps1` to rebuild every model, or `tools/build-art.ps1 mailbox` for one. See [art/README.md](art/README.md).
 
 The logo, icon and banner are SVGs in `art/brand/`. After changing one, run `python art/brand/render.py` to re-export the PNGs and `favicon.ico`. It needs Edge or Chrome.
+
+### Nightly builds
+
+`.github/workflows/nightly.yml` builds the Windows client every night when `main` has changed and uploads it to the `nightly` branch on Steam. Run it by hand from the Actions tab. The secrets and variables it needs are listed under *Nightly builds* in [docs/architecture.md](docs/architecture.md).
 
 ### Changing the protocol
 
