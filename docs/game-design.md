@@ -330,18 +330,17 @@ After that, clubs, workshops and politics are there whenever the player gets cur
 
 ## Technology
 
-Unity builds the game client for PC, and the world simulation runs on servers the project owns. Unity draws the world and sends player actions, and the server is the source of truth.
+Unity builds the game client for PC, and the world simulation runs on servers the project owns. Unity draws the world and sends player actions, and the server is the source of truth. Technical detail lives in [architecture.md](architecture.md).
 
 **Decided**
 
 - Unity for the client, on PC.
 - Power, water, the economy, mail, rent and votes run as one persistent simulation on the server, not inside Unity.
+- The server is written in Go. The simulation ticks slowly and has no twitchy combat, so it needs no game engine, and owning the backend keeps the game independent of Unity's own hosting services.
 
 **Proposed**
 
-- One server process per neighborhood, written in Go. The simulation ticks slowly and has no twitchy combat, so the server needs no game engine.
-- The alternative is Unity dedicated server builds. They keep everything in C#, but each server is heavier and the backend is tied to the engine.
-- Owning the backend keeps the game independent of Unity's own hosting services.
+- One server process hosts many neighborhoods, each running independently, rather than one process per neighborhood.
 - Glance mode turns on Unity's Run In Background setting, lowers the frame rate to save GPU, and uses a few Windows API calls to stay on top.
 
 ## Open questions and next steps
@@ -352,7 +351,6 @@ The biggest open question is how deep the house itself goes. The rest are choice
 - [ ] Rules and timing for moving between neighborhoods.
 - [ ] What the shed holds, and how much a garden robot's rules can express.
 - [ ] Which **Proposed** items to adopt, section by section.
-- [ ] Backend for the neighborhood servers: a Go service, or Unity dedicated server builds in C#?
 - [ ] Check trademarks and Steam listings for the name Porchlight before investing in branding.
 - [ ] Pick the first production chain to prototype end to end.
 - [ ] The list of skills, and which of them have certificates.
