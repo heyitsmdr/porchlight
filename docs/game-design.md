@@ -306,6 +306,9 @@ Every house has a mailbox that sends and receives items with anyone in the game.
 - Mail takes real time to arrive. Within the prototype street it is a flat delay.
 - The town sends letters too. A rent warning arrives as a letter from the town hall instead of a passing notice.
 - Players are told when mail arrives.
+- Later, an NPC post office worker carries the mail. When mail is waiting, the worker walks to the sender's mailbox and picks it up. Mail for the same neighborhood goes straight to the recipient's mailbox. Mail for another zone or region goes to the neighborhood post office, which sends it on to the post office in the destination neighborhood, and from there it is delivered to the recipient's mailbox.
+- Once the post office worker exists, delivery time comes from the worker's rounds and walking distance instead of a flat delay.
+- Players can take the post office job, or gigs delivering mail, with the NPC worker as the floor when nobody does.
 
 **Proposed**
 
