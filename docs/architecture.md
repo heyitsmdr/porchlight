@@ -51,6 +51,15 @@ How the slice works:
 - The neighborhood's state is owned by a single goroutine. Connections talk to it through channels, and a client that falls behind is dropped and can reconnect.
 - **Persistence:** when state has changed, the neighborhood copies it into a snapshot every 10 seconds (`-save`) and hands it to a saver goroutine, so the tick loop never waits on the database. It saves once more on shutdown. Each save is one transaction that replaces the neighborhood's plots, crops and resident positions. Accounts are written straight away when created. A failed save is retried at the next interval. A crash loses at most the last interval.
 
+### Dev bot
+
+`server/cmd/devbot` is a scripted neighbor for testing with only one Unity client. Run it with `go run ./cmd/devbot -name Robin`.
+
+- It is a separate client process, not part of the server. It connects over the same WebSocket, signs in with a development token made from its name, and gets the same `Welcome` as the Unity client. Each name is its own player, and the server gives it the next vacant plot.
+- Its behavior lives entirely in the bot. Every 100 ms it sends a `Move` that walks it up and down in front of its house. Every 2 seconds it plants empty tiles in a checkerboard and harvests ripe ones.
+- The server treats it exactly like a player. Its moves go through the same speed and bounds checks, and it can only plant on its own plot.
+- It is not an NPC. The design's NPCs (townsfolk, fallback utility operators) will run inside the server's simulation. The bot only stands in for a second person at a keyboard.
+
 ## System overview
 
 Porchlight is a client/server game. Unity draws the world and sends player actions. A Go server runs the persistent world simulation for each neighborhood and is the source of truth.
