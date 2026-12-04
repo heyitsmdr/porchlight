@@ -1,0 +1,99 @@
+// The contract between the Unity client and the Go server.
+//
+// Each WebSocket message carries exactly one ClientMessage (client to server)
+// or one ServerMessage (server to client), encoded as binary Protobuf.
+// Run tools/gen-proto.ps1 after changing this file.
+
+syntax = "proto3";
+
+package porchlight.v1;
+
+option go_package = "github.com/heyitsmdr/porchlight/server/internal/pb";
+option csharp_namespace = "Porchlight.Protocol";
+
+// ---- Envelopes ----
+
+message ClientMessage {
+  oneof msg {
+    Join join = 1;
+    PlantSeed plant_seed = 2;
+    Harvest harvest = 3;
+  }
+}
+
+message ServerMessage {
+  oneof msg {
+    Welcome welcome = 1;
+    TileUpdate tile_update = 2;
+    Error error = 3;
+  }
+}
+
+// ---- Client intents ----
+
+// First message on a connection.
+message Join {
+  string player_name = 1;
+}
+
+message PlantSeed {
+  int32 x = 1;
+  int32 y = 2;
+  string crop_kind = 3;
+}
+
+message Harvest {
+  int32 x = 1;
+  int32 y = 2;
+}
+
+// ---- Server state ----
+
+// Sent once after Join, with the full state the client needs to draw.
+message Welcome {
+  // Server clock at send time, so the client can work out its clock offset.
+  int64 server_time_ms = 1;
+  Plot plot = 2;
+}
+
+message Plot {
+  int32 width = 1;
+  int32 height = 2;
+  // Row-major: index = y * width + x.
+  repeated Tile tiles = 3;
+}
+
+message Tile {
+  int32 x = 1;
+  int32 y = 2;
+  // Unset when nothing is planted.
+  Crop crop = 3;
+}
+
+enum CropStage {
+  CROP_STAGE_UNSPECIFIED = 0;
+  CROP_STAGE_SEED = 1;
+  CROP_STAGE_SPROUT = 2;
+  CROP_STAGE_GROWING = 3;
+  CROP_STAGE_RIPE = 4;
+}
+
+message Crop {
+  string kind = 1;
+  CropStage stage = 2;
+  // Server times in Unix milliseconds. The client may interpolate between
+  // them for smooth visuals, but the stage is decided by the server.
+  int64 planted_at_ms = 3;
+  int64 ripe_at_ms = 4;
+}
+
+// Sent whenever a tile changes: planted, changed stage, or harvested.
+message TileUpdate {
+  int64 server_time_ms = 1;
+  Tile tile = 2;
+}
+
+// The server rejected an intent.
+message Error {
+  string message = 1;
+}

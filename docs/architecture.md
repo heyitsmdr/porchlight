@@ -6,19 +6,43 @@ Last updated: 2026-12-04
 
 ## Current state
 
-The repository holds the design docs and an empty Unity project created from the Universal 3D template. There is no game code or server code yet.
+The first end-to-end slice works: one player, one plot, planting tomatoes that grow on the server. A Go server ticks one neighborhood in memory, with no persistence yet. The Unity client connects over WebSocket, draws the plot from placeholder shapes, and sends plant and harvest intents. Crops keep growing while the client is closed.
 
 ```
 Porchlight/
 ├── CLAUDE.md              Instructions for working on the repo with Claude
 ├── README.md              Project overview
+├── .mcp.json              Unity MCP server config for Claude Code
 ├── .gitignore             Ignores Unity's generated folders and IDE files
 ├── .gitattributes         Line endings, Unity YAML merge, Git LFS rules
 ├── client/                Unity project (Assets/, Packages/, ProjectSettings/)
+│   └── Assets/
+│       ├── Plugins/Google.Protobuf/   Protobuf runtime DLL from NuGet
+│       └── Porchlight/                Project-authored assets, one assembly (Porchlight.Client)
+│           ├── Generated/             C# generated from proto/; do not edit
+│           ├── Scenes/Prototype.unity The slice's scene; GameBootstrap builds the rest at runtime
+│           └── Scripts/               Networking/, World/, Controls/, bootstrap and HUD
+├── server/                Go module github.com/heyitsmdr/porchlight/server
+│   ├── cmd/neighborhood/  Local development server: one neighborhood, in memory
+│   └── internal/
+│       ├── gateway/       WebSocket endpoint, one Protobuf message per WebSocket message
+│       ├── pb/            Go generated from proto/; do not edit
+│       └── sim/           Plot, crops and the neighborhood tick loop
+├── proto/porchlight/v1/   The client/server message schema
+├── tools/gen-proto.ps1    Regenerates pb/ and Generated/ from proto/
 └── docs/
     ├── game-design.md     Game design, source of truth for gameplay
     └── architecture.md    This file
 ```
+
+How the slice works:
+
+- The client connects to `ws://127.0.0.1:7777/ws` and sends `Join`. The server replies with `Welcome`, the whole plot plus the server clock.
+- Player actions are intents (`PlantSeed`, `Harvest`). The server applies its rules and broadcasts a `TileUpdate`, or replies with an `Error`. The client changes nothing until the server answers.
+- A crop's stage is worked out from its planting time and the clock, so it grows the same whether or not anyone is connected. Each tick, the server broadcasts tiles whose stage changed.
+- The client smooths crop size between stages using the server's planting and ripening times, but never shows a crop as ripe before the server says so.
+- Player movement is local and cosmetic for now. The server doesn't track positions yet.
+- The neighborhood's state is owned by a single goroutine. Connections talk to it through channels, and a client that falls behind is dropped and can reconnect.
 
 ## System overview
 
@@ -68,17 +92,18 @@ flowchart LR
 - **Editor tooling:** Unity's AI Assistant package (`com.unity.ai.assistant`) supplies Unity's MCP server, so Claude can work in the Editor directly. That server needs the project connected to Unity Cloud and a Unity subscription or a Unity AI trial. It is an Editor-only tool and is not part of the shipped game.
 - **Backend:** written in Go and owned by the project, independent of Unity's hosting services. The simulation ticks slowly with no twitchy combat, so it needs no game engine. Go was chosen over a plain .NET server because the project lead knows Go well and the server is the part that runs 24/7 and holds persistent state. Go was chosen over Unity dedicated server builds because those are heavy per process and built for real-time match sessions rather than a persistent world.
 - **Client/server contract:** the client and server share no code. They agree through a schema shared by both languages, from which the C# and Go types are generated.
+- **Schema format:** Protocol Buffers (proto3). `protoc` generates C# for Unity and Go for the server. The Go side uses `google.golang.org/protobuf`; Unity uses the `Google.Protobuf` DLL from NuGet, kept in `client/Assets/Plugins/`.
+- **Transport:** WebSocket, with one binary Protobuf message per WebSocket message. It is easy to debug, works in both Go and Unity without extra engines, and is fast enough for a slow-ticking simulation. The Go server uses `github.com/coder/websocket`; the client uses .NET's built-in `ClientWebSocket`. UDP or raw TCP can be revisited if it ever falls short.
 
 **Proposed**
 
 - **Input:** Unity Input System package (installed by the template), using its Tap and Hold interactions to separate right-click menus from camera drags.
 - **Glance mode:** Run In Background enabled, a lowered frame rate, and a few Windows API calls to keep the window on top.
-- **Schema format:** Protocol Buffers, generating C# for Unity and Go for the server.
 - **Robot programs:** the server parses, validates and runs robot programs. The client sends a program as blocks or text and gets back the parsed rules or errors, so the scripting language is implemented once, in Go. Blocks and rules travel in the shared schema format.
 
 ## Repository layout
 
-**Proposed**
+**Proposed.** Most of this is now in place; see *Current state* for what exists.
 
 ```
 Porchlight/
@@ -96,13 +121,14 @@ Porchlight/
 - Keeping the Unity project in `client/` rather than the repo root leaves room for the server and tools beside it.
 - Generated code is written into each side (`client/Assets/Porchlight/Generated/` and a package under `server/internal/`) by one script, so the two sides can't drift apart.
 - Unity scripts are split into assembly definitions per area (for example Core, Networking, UI, Gameplay) to keep compile times short and dependencies one-directional.
-- `Assets/Porchlight/` is created along with the first project-authored asset or script. The template's sample content (`Scenes/`, `Settings/`, `TutorialInfo/`) stays where Unity put it for now.
+- The template's sample content (`Scenes/`, `Settings/`, `TutorialInfo/`) stays where Unity put it for now.
+- The slice uses a single assembly, `Porchlight.Client`. Split it per area once there is enough code for compile times to matter.
 
 ## Open technical decisions
 
 - [x] Unity version and render pipeline: Unity 6.6, moving to 6.7 LTS when it ships, with URP.
 - [ ] Upgrade the client to Unity 6.7 LTS once it is released.
-- [ ] Client/server transport (WebSocket, TCP or UDP) and confirming Protobuf as the schema format.
+- [x] Client/server transport and schema format: WebSocket carrying Protobuf messages.
 - [ ] How clients find the server hosting their neighborhood, and how neighborhoods move between machines.
 - [ ] Persistent storage for world state (for example PostgreSQL) and how often neighborhoods snapshot.
 - [ ] Authentication and accounts, and whether to integrate with Steam.

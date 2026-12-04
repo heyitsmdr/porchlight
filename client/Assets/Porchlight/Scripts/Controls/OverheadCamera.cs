@@ -1,0 +1,59 @@
+using UnityEngine;
+
+namespace Porchlight.Client.Controls
+{
+    /// <summary>
+    /// Overhead camera that follows a target. Dragging with the right mouse
+    /// button turns it around the target; the scroll wheel zooms.
+    /// </summary>
+    public sealed class OverheadCamera : MonoBehaviour
+    {
+        [SerializeField] Transform target;
+        [SerializeField] PointerGestures gestures;
+        [SerializeField] float distance = 12f;
+        [SerializeField] float minDistance = 4f;
+        [SerializeField] float maxDistance = 30f;
+        [SerializeField] float pitch = 55f;
+        [SerializeField] float minPitch = 25f;
+        [SerializeField] float maxPitch = 85f;
+        [SerializeField] float yaw;
+        [SerializeField] float degreesPerPixel = 0.25f;
+        [SerializeField] float zoomPerScroll = 0.1f;
+        [SerializeField] float followSharpness = 10f;
+
+        Vector3 focus;
+
+        /// <summary>The camera's heading, for moving relative to the view.</summary>
+        public float Yaw => yaw;
+
+        public void Bind(Transform followTarget, PointerGestures pointerGestures)
+        {
+            target = followTarget;
+            gestures = pointerGestures;
+            if (target != null) focus = target.position;
+        }
+
+        void LateUpdate()
+        {
+            if (gestures != null)
+            {
+                if (gestures.CameraDragging)
+                {
+                    yaw += gestures.Delta.x * degreesPerPixel;
+                    pitch = Mathf.Clamp(pitch - gestures.Delta.y * degreesPerPixel, minPitch, maxPitch);
+                }
+                if (gestures.Scroll != 0f)
+                {
+                    distance *= 1f - Mathf.Sign(gestures.Scroll) * zoomPerScroll;
+                    distance = Mathf.Clamp(distance, minDistance, maxDistance);
+                }
+            }
+
+            if (target != null)
+                focus = Vector3.Lerp(focus, target.position, 1f - Mathf.Exp(-followSharpness * Time.deltaTime));
+
+            var rotation = Quaternion.Euler(pitch, yaw, 0f);
+            transform.SetPositionAndRotation(focus - rotation * Vector3.forward * distance, rotation);
+        }
+    }
+}
