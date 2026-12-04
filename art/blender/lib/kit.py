@@ -11,6 +11,8 @@ Conventions (see art/README.md):
 - Parts that move in the game (a mailbox flag, a door) are separate objects
   with their origin on the pivot. Everything else is joined into one mesh,
   so each model is as few draw calls as possible.
+- The house style is soft and chunky: rounded edges (the `round` argument
+  of the shapes) and smooth shading, with colour from palette swatches.
 """
 
 import math
@@ -28,6 +30,7 @@ PREVIEW_DIR = os.path.join(REPO, "art", "previews")
 UNITY_ART_DIR = os.path.join(REPO, "client", "Assets", "Porchlight", "Art", "Resources")
 UNITY_MODEL_DIR = os.path.join(UNITY_ART_DIR, "Models")
 PALETTE_PNG = os.path.join(UNITY_ART_DIR, "Palette.png")
+EMISSION_PNG = os.path.join(UNITY_ART_DIR, "PaletteEmission.png")
 
 
 # ---------------------------------------------------------------- scene
@@ -44,25 +47,25 @@ def reset_scene():
 # ---------------------------------------------------------------- palette
 
 def write_palette():
-    """Bake palette.py into Palette.png, which Unity and the previews share."""
-    size, px = palette.pixels()
-    img = bpy.data.images.get("Palette") or bpy.data.images.new("Palette", size, size, alpha=False)
-    if tuple(img.size) != (size, size):
-        img.scale(size, size)
-    img.pixels.foreach_set(px)
-    os.makedirs(os.path.dirname(PALETTE_PNG), exist_ok=True)
-    img.filepath_raw = PALETTE_PNG
-    img.file_format = "PNG"
-    img.save()
-    return img
+    """Bake palette.py into Palette.png and PaletteEmission.png, which Unity and the previews share."""
+    for name, path, emission in (("Palette", PALETTE_PNG, False), ("PaletteEmission", EMISSION_PNG, True)):
+        size, px = palette.pixels(emission)
+        img = bpy.data.images.get(name) or bpy.data.images.new(name, size, size, alpha=False)
+        if tuple(img.size) != (size, size):
+            img.scale(size, size)
+        img.pixels.foreach_set(px)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        img.filepath_raw = path
+        img.file_format = "PNG"
+        img.save()
 
 
 def palette_material():
-    """One material for every model: the palette texture, sampled without blending."""
+    """One material for every model: the palette texture, sampled without
+    blending, and its emission texture for parts that glow."""
     mat = bpy.data.materials.get("Palette")
     if mat:
         return mat
-    img = bpy.data.images.load(PALETTE_PNG, check_existing=True)
     mat = bpy.data.materials.new("Palette")
     try:
         mat.use_nodes = True       # deprecated and always on from Blender 5.0
@@ -71,8 +74,14 @@ def palette_material():
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
     bsdf.inputs["Roughness"].default_value = 0.85
-    tex = nodes.new("ShaderNodeTexImage")
-    tex.image = img
+    glow = nodes.new("ShaderNodeTexImage")
+    glow.image = bpy.data.images.load(EMISSION_PNG, check_existing=True)
+    glow.interpolation = "Closest"
+    glow.location = (-300, -50)
+    links.new(glow.outputs["Color"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 2.0
+    tex = nodes.new("ShaderNodeTexImage")   # added last so it is the active one Workbench shows
+    tex.image = bpy.data.images.load(PALETTE_PNG, check_existing=True)
     tex.interpolation = "Closest"
     tex.location = (-300, 300)
     links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
@@ -94,22 +103,61 @@ def _paint(bm, swatch):
     return bm
 
 
-def box(size, swatch, bevel=0.0):
-    """A box of size (x, y, z) with its base centred on the origin."""
+def _round(bm, edges, radius, segments):
+    """Round the given edges, and the corners where they meet."""
+    if radius > 0 and edges:
+        bmesh.ops.bevel(bm, geom=list(edges), offset=radius, offset_type="OFFSET",
+                        segments=segments, affect="EDGES", profile=0.5, clamp_overlap=True)
+
+
+def box(size, swatch, round=0.0, segments=2, bevel=None):
+    """A box of size (x, y, z) with its base centred on the origin. `round`
+    rounds every edge and corner with that radius: the soft, toy-like look."""
+    if bevel is not None:     # older scripts: a one-step chamfer
+        round, segments = bevel, 1
     bm = bmesh.new()
     sx, sy, sz = size
     m = Matrix.Translation((0, 0, sz / 2)) @ Matrix.Diagonal((sx, sy, sz, 1.0))
     bmesh.ops.create_cube(bm, size=1.0, matrix=m)
-    if bevel > 0:
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=1, affect="EDGES", profile=0.5)
+    _round(bm, bm.edges, min(round, sx / 2.01, sy / 2.01, sz / 2.01), segments)
     return _paint(bm, swatch)
 
 
-def prism(profile, depth, swatch, front_swatch=None):
+def cylinder(radius, height, swatch, sides=12, round=0.0, segments=2):
+    """An upright cylinder with its base centred on the origin. `round`
+    rounds the rims of both ends."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=sides,
+                          radius1=radius, radius2=radius, depth=height,
+                          matrix=Matrix.Translation((0, 0, height / 2)))
+    rims = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-6]
+    _round(bm, rims, min(round, radius * 0.9, height / 2.01), segments)
+    return _paint(bm, swatch)
+
+
+def cone(radius_bottom, radius_top, height, swatch, sides=12, round=0.0, segments=2):
+    """A tapered cylinder (a lamp shade, a roof cap) with its base centred on the origin."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=sides,
+                          radius1=radius_bottom, radius2=max(radius_top, 1e-4), depth=height,
+                          matrix=Matrix.Translation((0, 0, height / 2)))
+    rims = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-6]
+    _round(bm, rims, min(round, min(radius_bottom, radius_top or radius_bottom) * 0.9, height / 2.01), segments)
+    return _paint(bm, swatch)
+
+
+def sphere(radius, swatch, rings=6, sides=10):
+    """A low-poly ball centred on the origin."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=sides, v_segments=rings, radius=radius)
+    return _paint(bm, swatch)
+
+
+def prism(profile, depth, swatch, front_swatch=None, round=0.0, segments=2):
     """Extrude a closed 2D profile, given as (x, z) points counter-clockwise
     seen from the front, along +Y from y=0 to y=depth. `front_swatch`
     paints the front (-Y) cap differently, for example a dark inside that
-    shows when a door opens."""
+    shows when a door opens. `round` rounds the rims of both ends."""
     bm = bmesh.new()
     front = [bm.verts.new((x, 0.0, z)) for x, z in profile]
     back = [bm.verts.new((x, depth, z)) for x, z in profile]
@@ -123,6 +171,10 @@ def prism(profile, depth, swatch, front_swatch=None):
     _paint(bm, swatch)
     if front_swatch:
         _paint_faces(bm, [front_face], front_swatch)
+    if round > 0:
+        # Beveling keeps the front cap's UVs on its (now smaller) face.
+        rims = [e for e in bm.edges if abs(e.verts[0].co.y - e.verts[1].co.y) < 1e-6]
+        _round(bm, rims, min(round, depth / 2.01), segments)
     return bm
 
 
@@ -163,20 +215,32 @@ class Builder:
         bpy.data.meshes.remove(tmp)
         return self
 
-    def build(self, origin=(0, 0, 0)):
+    def build(self, origin=(0, 0, 0), smooth=True, sharp_angle=50):
         """Make the object. Its origin is placed at `origin`, given in the
-        same coordinates the shapes were added in."""
+        same coordinates the shapes were added in.
+
+        Smooth shading is the house style: rounded edges shade softly,
+        while edges sharper than `sharp_angle` degrees stay crisp. A
+        Weighted Normal modifier keeps large flat faces flat next to their
+        rounded edges; it is applied on export."""
         if origin != (0, 0, 0):
             bmesh.ops.translate(self.bm, verts=self.bm.verts, vec=-Vector(origin))
         mesh = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(mesh)
         self.bm.free()
         for poly in mesh.polygons:
-            poly.use_smooth = False          # flat shaded: the low-poly look
+            poly.use_smooth = smooth
+        if smooth:
+            mesh.set_sharp_from_angle(angle=math.radians(sharp_angle))
         mesh.materials.append(palette_material())
         obj = bpy.data.objects.new(self.name, mesh)
         obj.location = origin
         bpy.context.scene.collection.objects.link(obj)
+        if smooth:
+            mod = obj.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
+            mod.mode = "FACE_AREA"
+            mod.weight = 50
+            mod.keep_sharp = True
         return obj
 
 
@@ -207,7 +271,7 @@ def export_fbx(name):
         axis_forward="-Z",
         axis_up="Y",
         bake_space_transform=True,
-        mesh_smooth_type="FACE",
+        mesh_smooth_type="OFF",      # write the normals as shaded (smooth, sharp edges, weighted)
         use_mesh_modifiers=True,
         add_leaf_bones=False,
         bake_anim=False,

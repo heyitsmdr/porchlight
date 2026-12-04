@@ -65,11 +65,39 @@ namespace Porchlight.Client.World
                 0.02f, 0.01f, LineColor);
             var sign = Label.Create(scenery.transform, new Vector3(s.X + 1.5f, 1.5f, s.Z + s.Depth * 0.5f), 0.09f);
             sign.text = welcome.StreetName;
+            PlaceStreetLamps(welcome);
 
             foreach (var plot in welcome.Plots)
                 plots[plot.Id] = PlotView.Create(transform, plot, welcome.StreetName, client);
             foreach (var player in welcome.Players)
                 OnPlayerJoined(player);
+        }
+
+        /// <summary>
+        /// Street lamps between neighbouring houses, alternating sides of the
+        /// street, lit from dusk to dawn. Placed by the client for now; once
+        /// the power grid exists they belong to the town and draw power.
+        /// </summary>
+        void PlaceStreetLamps(Welcome welcome)
+        {
+            var s = welcome.Street;
+            var houses = new List<float>();
+            foreach (var p in welcome.Plots)
+            {
+                var x = p.House.X + p.House.Width * 0.5f;
+                if (!houses.Exists(h => Mathf.Abs(h - x) < 0.5f)) houses.Add(x);
+            }
+            houses.Sort();
+            for (var i = 0; i + 1 < houses.Count; i++)
+            {
+                var x = (houses[i] + houses[i + 1]) * 0.5f;
+                var north = i % 2 == 0;
+                var z = north ? s.Z + s.Depth + 0.6f : s.Z - 0.6f;
+                var lamp = Art.Spawn("StreetLamp", scenery.transform, new Vector3(x, 0f, z), Quaternion.identity);
+                if (lamp == null) return;
+                // Light centre matches art/blender/models/street_lamp.py (LIGHT_HEIGHT).
+                LampLight.Add(lamp, new Vector3(0f, 2.9f, 0f), 11f, 3.5f).LightsUpFrom = 0.3f;
+            }
         }
 
         void OnPlotUpdated(PlotUpdate update)

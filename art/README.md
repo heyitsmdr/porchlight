@@ -14,7 +14,9 @@ art/
 └── previews/          Rendered previews for review (Git LFS)
 ```
 
-Exports go to `client/Assets/Porchlight/Art/Resources/`: `Models/<Name>.fbx` and the shared `Palette.png`. The client loads them with `Art.Spawn` (`Scripts/World/Art.cs`).
+Exports go to `client/Assets/Porchlight/Art/Resources/`: `Models/<Name>.fbx` and the shared `Palette.png` and `PaletteEmission.png`. The client loads them with `Art.Spawn` (`Scripts/World/Art.cs`).
+
+Models so far: `Mailbox`, `PorchLantern`, `StreetLamp`.
 
 ## Building
 
@@ -36,6 +38,8 @@ Each model script sets `OWNER`:
 
 - 1 Blender unit = 1 metre = 1 Unity unit. +Z is up.
 - A model's front faces -Y in Blender (the Front view). It arrives in Unity facing +Z, so `Quaternion.LookRotation(direction)` points the front that way.
-- A model's origin is on the ground at the centre of its footprint.
-- Low-poly and flat-shaded. Colour comes only from palette swatches: every face's UVs sit on one swatch of `Palette.png`, so all models share one material and one texture. Changing a colour in `palette.py` and rebuilding recolours every model that uses it. Add new colours at the end of the list.
+- A model's origin is on the ground at the centre of its footprint. Wall-mounted models (the porch lantern) have their origin where they meet the wall.
+- The style is soft, chunky low-poly (see *Art direction* in the design doc). Shapes take a `round` radius that rounds their edges and corners, and objects are smooth-shaded: edges sharper than 50° stay crisp, and a Weighted Normal modifier keeps big flat faces flat. Props are a little oversized so they read from the overhead camera.
+- Colour comes only from palette swatches: every face's UVs sit on one swatch of `Palette.png`, so all models share one material and one texture. Changing a colour in `palette.py` and rebuilding recolours every model that uses it. Add new colours at the end of the list.
+- Swatches listed in `palette.EMISSIVE` glow. Their glow colour goes into `PaletteEmission.png`, and the client sets each model's brightness with `Art.SetGlow`, for example turning lamp glass up at night and off when the lamp is off.
 - Parts that move in the game (a mailbox flag, a door) are separate objects with their origin on the pivot. Everything else is joined into one mesh.

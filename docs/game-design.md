@@ -388,13 +388,22 @@ The game moves from placeholder shapes to real models over time. Models are buil
 
 - Models are made in Blender. The scripts that build them and the `.blend` files both live in the repo, so changes to a model or to the art direction are tracked with the rest of the game.
 - The mailbox is the first real model.
+- Low-poly models with a warm palette and good lighting.
+- The look is soft, rounded and toy-like, close in spirit to HomeGrown (ThinMatrix), which is the main reference. It is a reference for the feel, not a look to copy.
+- Darker and moodier than HomeGrown, which is very bright. The game leans on light sources rather than bright, flat ambient light.
+- The game has a day and night cycle. At night the light comes from porch lights, windows, street lamps and other light sources, and night is where they matter most.
 
 **Proposed**
 
-- Low-poly, flat-shaded models coloured from one shared palette, like the first mailbox. Changing a palette colour recolours every model that uses it.
+- Rounded, bevelled shapes with smooth shading instead of hard facets. Chunky proportions, with props and characters a little oversized so they read from the overhead camera. The first mailbox is faceted and slim, so it gets reworked once the style is set.
+- Colour stays mostly flat, from one shared palette, so a palette change recolours every model that uses it. Lighting adds the depth: soft shadows, an ambient gradient from the sky, and gentle colour grading.
+- Light sources glow: windows, lamps and porch lights are emissive and bloom slightly, so even far away a lit street reads at a glance.
+- Dusk is the signature moment. The sky warms, ambient light drops, and lights come on one by one, which also ties into the grid's evening peak.
+- Characters are simple and rounded, with big heads and small bodies.
 - Models read clearly from the overhead camera: strong silhouettes and clear colours over fine detail.
 - Moving parts show state, like the mailbox flag swinging up for unread mail.
 - Still to settle: the palette, scale and grid for modular pieces such as house parts, and polygon and texture budgets with 50 households in view.
+- The prototype has a style test of all this: a reworked, chunkier mailbox, a porch lantern and street lamps, front windows that glow while someone lives there, and day, dusk and night looks (press T). Street lamps come on at dusk. It is a test to react to, not a final look.
 
 ## Technology
 
@@ -427,4 +436,4 @@ The biggest open question is how deep the house itself goes. The rest are choice
 - [ ] Pick the first production chain to prototype end to end.
 - [ ] The list of skills, and which of them have certificates.
 - [ ] Rethink pricing across the economy once more systems use money. The prototype prices are placeholders until then.
-- [ ] Settle the art direction: style, palette, scale and polygon budgets.
+- [ ] Finish the art direction: palette, proportions, scale and polygon budgets. The overall style is settled (see *Art direction*).

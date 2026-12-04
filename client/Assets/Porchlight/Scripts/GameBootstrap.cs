@@ -57,6 +57,8 @@ namespace Porchlight.Client
                 cam = new GameObject("Main Camera").AddComponent<Camera>();
                 cam.tag = "MainCamera";
             }
+            gameObject.AddComponent<TimeOfDay>().Bind(cam);
+
             var overhead = cam.gameObject.AddComponent<OverheadCamera>();
             overhead.Bind(player.transform, gestures);
 

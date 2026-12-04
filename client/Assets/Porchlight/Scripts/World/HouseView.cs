@@ -5,8 +5,9 @@ using Rect = Porchlight.Protocol.Rect;
 namespace Porchlight.Client.World
 {
     /// <summary>
-    /// A placeholder house: walls, a roof, a door facing the street, a
-    /// porch light that is on while the owner is online, and a mailbox.
+    /// A placeholder house: walls, a roof, a door facing the street, front
+    /// windows that glow after dark while someone lives here, a porch
+    /// lantern that is lit while the owner is online, and a mailbox.
     /// </summary>
     public sealed class HouseView : MonoBehaviour
     {
@@ -19,9 +20,17 @@ namespace Porchlight.Client.World
         static readonly Color LampOn = new Color(1f, 0.85f, 0.45f);
         static readonly Color MailboxColor = new Color(0.3f, 0.38f, 0.55f);
         static readonly Color FlagColor = new Color(0.85f, 0.2f, 0.15f);
+        static readonly Color WindowFrame = new Color(0.96f, 0.9f, 0.78f);
+        static readonly Color WindowGlass = new Color(0.22f, 0.25f, 0.3f);
+        static readonly Color WindowLight = new Color(1f, 0.6f, 0.28f);
+        const float WindowNightGlow = 1.4f;
 
         Renderer walls;
-        Renderer lamp;
+        Renderer[] windows;
+        bool occupied;
+        float windowGlow = -1f;
+        LampLight lantern;           // the lantern model, when it is built
+        Renderer lamp;               // placeholder lamp otherwise, with porchLight
         Light porchLight;
         // Angles match art/blender/models/mailbox.py.
         const float FlagUpDegrees = -90f;
@@ -58,9 +67,39 @@ namespace Porchlight.Client.World
                 new Vector3(rect.Width + 0.4f, 0.5f, rect.Depth + 0.4f), Roof);
             Shapes.Box(go.transform, "Door", view.Front + toStreet * 0.03f, new Vector3(0.8f, 1.6f, 0.06f), Door);
 
-            var lampPos = view.Front + toStreet * 0.15f + Vector3.right * 0.8f + Vector3.up * 1.8f;
-            var lampGo = Shapes.Box(go.transform, "Porch lamp", lampPos, new Vector3(0.2f, 0.25f, 0.2f), LampOff);
-            view.lamp = lampGo.GetComponent<Renderer>();
+            // Front windows either side of the door. They glow warm after dark while someone lives here.
+            var windowOffset = Mathf.Min(1.65f, rect.Width * 0.5f - 0.6f);
+            if (windowOffset > 1.35f)
+            {
+                view.windows = new Renderer[2];
+                for (var i = 0; i < 2; i++)
+                {
+                    var at = view.Front + Vector3.right * (i == 0 ? -windowOffset : windowOffset) + Vector3.up * 0.95f;
+                    Shapes.Box(go.transform, "Window frame", at, new Vector3(1.0f, 1.0f, 0.1f), WindowFrame);
+                    var glass = Shapes.Box(go.transform, "Window", at + Vector3.up * 0.1f, new Vector3(0.8f, 0.8f, 0.12f), Color.white)
+                        .GetComponent<Renderer>();
+                    glass.sharedMaterial = Art.WindowGlass();
+                    Shapes.SetColor(glass, WindowGlass);
+                    Shapes.Box(go.transform, "Mullion", at + Vector3.up * 0.1f, new Vector3(0.06f, 0.8f, 0.14f), WindowFrame);
+                    Shapes.Box(go.transform, "Transom", at + Vector3.up * 0.47f, new Vector3(0.8f, 0.06f, 0.14f), WindowFrame);
+                    view.windows[i] = glass;
+                }
+            }
+
+            // The porch lantern on the wall beside the door, lit while the owner is online.
+            var lampPos = view.Front + Vector3.right * 0.62f + Vector3.up * 1.75f;
+            var lantern = Art.Spawn("PorchLantern", go.transform, lampPos, Quaternion.LookRotation(toStreet));
+            if (lantern != null)
+            {
+                // The light sits out in front of the lantern so it pools on the path, not as a hot spot on the wall.
+                view.lantern = LampLight.Add(lantern, new Vector3(0f, -0.2f, 0.8f), 6.5f, 1.5f);
+                view.lantern.On = false;
+            }
+            else
+            {
+                view.lamp = Shapes.Box(go.transform, "Porch lamp", lampPos + toStreet * 0.15f, new Vector3(0.2f, 0.25f, 0.2f), LampOff)
+                    .GetComponent<Renderer>();
+            }
 
             // A mailbox on a post beside the front path. Its flag goes up
             // while there is unread mail, and its door opens while the owner
@@ -87,15 +126,18 @@ namespace Porchlight.Client.World
             view.Mailbox = mailbox;
             view.PoseMailbox();
 
-            var lightGo = new GameObject("Porch light");
-            lightGo.transform.SetParent(go.transform, false);
-            lightGo.transform.localPosition = lampPos + toStreet * 0.4f;
-            view.porchLight = lightGo.AddComponent<Light>();
-            view.porchLight.type = LightType.Point;
-            view.porchLight.color = LampOn;
-            view.porchLight.range = 6f;
-            view.porchLight.intensity = 3f;
-            view.porchLight.enabled = false;
+            if (view.lantern == null)
+            {
+                var lightGo = new GameObject("Porch light");
+                lightGo.transform.SetParent(go.transform, false);
+                lightGo.transform.localPosition = lampPos + toStreet * 0.55f;
+                view.porchLight = lightGo.AddComponent<Light>();
+                view.porchLight.type = LightType.Point;
+                view.porchLight.color = LampOn;
+                view.porchLight.range = 6f;
+                view.porchLight.intensity = 3f;
+                view.porchLight.enabled = false;
+            }
             return view;
         }
 
@@ -107,6 +149,7 @@ namespace Porchlight.Client.World
 
         void Update()
         {
+            UpdateWindows();
             var flagTarget = flagUp ? 1f : 0f;
             var doorTarget = doorOpen ? 1f : 0f;
             if (flagT == flagTarget && doorT == doorTarget) return;
@@ -127,11 +170,29 @@ namespace Porchlight.Client.World
             if (mailDoor != null) mailDoor.localRotation = Quaternion.Euler(DoorOpenDegrees * Mathf.SmoothStep(0f, 1f, doorT), 0f, 0f);
         }
 
-        public void SetOccupied(bool occupied) => Shapes.SetColor(walls, occupied ? LivedInWalls : VacantWalls);
+        void UpdateWindows()
+        {
+            if (windows == null) return;
+            var glow = occupied ? WindowNightGlow * TimeOfDay.Darkness : 0f;
+            if (Mathf.Approximately(glow, windowGlow)) return;
+            windowGlow = glow;
+            foreach (var w in windows) Art.SetGlow(w, glow, WindowLight);
+        }
+
+        public void SetOccupied(bool occupied)
+        {
+            this.occupied = occupied;
+            Shapes.SetColor(walls, occupied ? LivedInWalls : VacantWalls);
+        }
 
         /// <summary>The porch light is on while someone is home.</summary>
         public void SetPorchLight(bool on)
         {
+            if (lantern != null)
+            {
+                lantern.On = on;
+                return;
+            }
             porchLight.enabled = on;
             Shapes.SetColor(lamp, on ? LampOn : LampOff);
         }
