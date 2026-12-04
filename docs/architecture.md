@@ -33,6 +33,7 @@ Porchlight/
 │       └── store/         SQL storage: accounts, neighborhood snapshots, migrations
 ├── proto/porchlight/v1/   The client/server message schema
 ├── tools/gen-proto.ps1    Regenerates pb/ and Generated/ from proto/
+├── videos/               Video recordings (.mp4), stored in Git LFS
 └── docs/
     ├── game-design.md     Game design, source of truth for gameplay
     └── architecture.md    This file

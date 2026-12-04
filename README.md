@@ -35,6 +35,7 @@ Porchlight/
 ├── server/          Go module: neighborhood server, simulation, storage, dev bot
 ├── proto/           Protobuf schema shared by client and server
 ├── tools/           Code generation script
+├── videos/          Video recordings, stored in Git LFS
 └── docs/
     ├── game-design.md
     └── architecture.md
