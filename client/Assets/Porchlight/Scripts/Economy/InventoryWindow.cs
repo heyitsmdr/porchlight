@@ -1,184 +1,520 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using Porchlight.Client.UI;
 using Porchlight.Protocol;
 using UnityEngine;
-using Rect = UnityEngine.Rect;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+using Label = UnityEngine.UIElements.Label;
 
 namespace Porchlight.Client.Economy
 {
     /// <summary>
-    /// The inventory window (I): every container side by side. Drag a stack
-    /// onto another container to move it, or onto a stack of the same type
-    /// to merge them. With a number in the quantity box, moves and merges
-    /// take that many and split the stack. Placeholder IMGUI until there is
-    /// real UI.
+    /// The inventory window (I), on the shared UI Toolkit window shell.
+    /// Containers are listed on the left by where they are: carried (the
+    /// backpack), nearby (in reach right now, such as house storage at the
+    /// front door), and elsewhere (owned but out of reach, shown read-only).
+    /// The right side lists the chosen container's stacks.
+    ///
+    /// Drag a stack onto a container on the left to move it there, or onto a
+    /// stack of the same type to merge them. With a number in the amount box,
+    /// moves, merges, splits and sales take that many. Every change is an
+    /// intent to the server, which checks reach and capacity itself.
     /// </summary>
     public sealed class InventoryWindow : MonoBehaviour
     {
-        const int WindowId = 0x1A7E;
-        const float ColumnWidth = 300f;
+        const float DragThreshold = 4f;
+
+        enum Sort { Name, Quantity, Volume }
 
         Holdings holdings;
         Transform player;
-        bool open;
-        Rect windowRect = new Rect(20, 200, 2 * ColumnWidth + 30, 420);
-        string quantityText = "";
-        readonly Dictionary<long, Vector2> scroll = new Dictionary<long, Vector2>();
+        Window window;
 
-        long dragging; // item ID being dragged, or 0
-        GUIStyle bold;
+        // Built once; refreshed in place so the search and amount fields keep focus.
+        ScrollView containerList, rowList;
+        TextField search, amount;
+        Button stackAll, split, sell;
+        Label status, capacity, reachHint;
+        VisualElement capacityFill;
+        Button nameHead, qtyHead, volHead;
+
+        long selectedContainer; // 0 picks the backpack
+        long selectedItem;
+        Sort sort = Sort.Name;
+        bool descending;
+        string reachKey = "";   // which containers and shop are in reach, to notice changes
+
+        // Dragging a stack.
+        long pressItem;
+        int pressPointer;
+        Vector2 pressPos;
+        bool dragging;
+        Label ghost;
+        VisualElement dropHighlight;
 
         public void Bind(Holdings playerHoldings, Transform playerCharacter)
         {
             holdings = playerHoldings;
             player = playerCharacter;
+            holdings.Changed += Refresh;
+
+            window = WindowManager.Register(new WindowSpec
+            {
+                Id = "inventory",
+                Title = "Inventory",
+                Hotkey = Key.I,
+                Position = new Vector2(60, 140),
+                Size = new Vector2(660, 430),
+            });
+            Build();
+            Refresh();
+        }
+
+        void OnDestroy()
+        {
+            if (holdings != null) holdings.Changed -= Refresh;
         }
 
         void Update()
         {
-            var kb = Keyboard.current;
-            if (kb != null && kb.iKey.wasPressedThisFrame && !Hud.Typing) open = !open;
+            if (window == null || !window.IsOpen) return;
+            var key = ReachKey();
+            if (key == reachKey) return;
+            reachKey = key;
+            Refresh();
         }
 
-        void OnGUI()
+        string ReachKey()
         {
-            Hud.BeginGUI();
-            if (!open || holdings == null || holdings.Containers.Count == 0) return;
-            windowRect = Hud.KeepOnScreen(GUI.Window(WindowId, windowRect, Draw, "Inventory (I)"));
+            var pos = player.position;
+            var reach = string.Join(",", holdings.Containers.Where(c => holdings.CanReach(c, pos)).Select(c => c.Id));
+            return reach + "|" + holdings.ShopAt(pos)?.Id;
         }
 
-        void Draw(int id)
+        // ---- Layout ----
+
+        void Build()
         {
-            bold ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
-            var e = Event.current;
+            var body = new VisualElement();
+            body.AddToClassList("pl-inv");
 
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Quantity to move:", GUILayout.Width(110));
-            quantityText = GUILayout.TextField(quantityText, 7, GUILayout.Width(60));
-            GUILayout.Label(Quantity() > 0 ? $"moves and merges take {Quantity()}" : "blank moves whole stacks");
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Close", GUILayout.Width(60))) open = false;
-            GUILayout.EndHorizontal();
+            containerList = new ScrollView();
+            containerList.AddToClassList("pl-inv__containers");
+            body.Add(containerList);
 
-            var shop = holdings.ShopAt(player.position);
-            GUILayout.BeginHorizontal();
-            foreach (var c in holdings.Containers) DrawContainer(c, shop);
-            GUILayout.EndHorizontal();
+            var pane = new VisualElement();
+            pane.AddToClassList("pl-inv__pane");
+            body.Add(pane);
 
-            GUILayout.Label("Drag a stack onto a container to move it, or onto a matching stack to merge.");
+            var toolbar = new VisualElement();
+            toolbar.AddToClassList("pl-toolbar");
+            search = new TextField();
+            search.AddToClassList("pl-field");
+            search.AddToClassList("pl-grow");
+            search.textEdition.placeholder = "Search items";
+            search.RegisterValueChangedCallback(_ => RefreshRows());
+            toolbar.Add(search);
+            toolbar.Add(Text("AMOUNT", "pl-toolbar__label"));
+            amount = new TextField { maxLength = 7 };
+            amount.AddToClassList("pl-field");
+            amount.AddToClassList("pl-inv__amount");
+            amount.textEdition.placeholder = "all";
+            amount.RegisterValueChangedCallback(_ => RefreshFooter());
+            toolbar.Add(amount);
+            stackAll = Btn("Stack all", () => holdings.StackAll(Current().Id));
+            split = Btn("Split", SplitSelected);
+            toolbar.Add(stackAll);
+            toolbar.Add(split);
+            pane.Add(toolbar);
 
-            if (dragging != 0)
+            var head = new VisualElement();
+            head.AddToClassList("pl-inv__head");
+            head.AddToClassList("pl-inv__cols");
+            nameHead = Head("ITEM", Sort.Name, "pl-inv__col-name");
+            qtyHead = Head("QTY", Sort.Quantity, "pl-inv__col-num");
+            volHead = Head("VOLUME", Sort.Volume, "pl-inv__col-vol");
+            head.Add(nameHead);
+            head.Add(qtyHead);
+            head.Add(volHead);
+            pane.Add(head);
+
+            rowList = new ScrollView();
+            rowList.AddToClassList("pl-grow");
+            pane.Add(rowList);
+
+            var footer = new VisualElement();
+            footer.AddToClassList("pl-inv__footer");
+            var line = HStack();
+            status = Text("", "pl-inv__status");
+            sell = Btn("Sell", SellSelected, primary: true);
+            sell.AddToClassList("pl-btn--small");
+            capacity = Text("", "pl-dim");
+            capacity.AddToClassList("pl-inv__capacity");
+            line.Add(status);
+            line.Add(sell);
+            line.Add(capacity);
+            footer.Add(line);
+            var bar = new VisualElement();
+            bar.AddToClassList("pl-bar");
+            capacityFill = new VisualElement();
+            capacityFill.AddToClassList("pl-bar__fill");
+            bar.Add(capacityFill);
+            footer.Add(bar);
+            reachHint = Text("", "pl-inv__hint");
+            footer.Add(reachHint);
+            pane.Add(footer);
+
+            window.Content.Add(body);
+        }
+
+        Button Head(string text, Sort key, string cls)
+        {
+            var b = new Button(() =>
             {
-                var it = holdings.Item(dragging);
-                if (it == null || e.rawType == EventType.MouseUp)
-                {
-                    dragging = 0; // dropped somewhere that isn't a target
-                }
-                else
-                {
-                    GUI.Label(new Rect(e.mousePosition.x + 12, e.mousePosition.y, 200, 22),
-                        $"{holdings.Type(it.TypeId).Name} × {(MoveAmount(it) > 0 ? MoveAmount(it) : it.Quantity)}", bold);
-                    if (e.type == EventType.MouseDrag) e.Use();
-                }
-            }
-            GUI.DragWindow(new Rect(0, 0, 10000, 20));
+                descending = sort == key && !descending;
+                sort = key;
+                RefreshRows();
+            }) { text = text };
+            b.AddToClassList("pl-th");
+            b.AddToClassList(cls);
+            return b;
         }
 
-        void DrawContainer(Container c, Shop shop)
+        // ---- Refresh ----
+
+        void Refresh()
         {
-            var e = Event.current;
+            if (window == null) return;
+            if (holdings.Containers.Count > 0 && holdings.Containers.All(c => c.Id != selectedContainer))
+                selectedContainer = (holdings.OfKind(ContainerKind.Backpack) ?? holdings.Containers[0]).Id;
+            var sel = holdings.Item(selectedItem);
+            if (sel == null || sel.ContainerId != selectedContainer) selectedItem = 0;
+            RefreshContainers();
+            RefreshRows();
+        }
+
+        void RefreshContainers()
+        {
+            containerList.Clear();
+            if (holdings.Containers.Count == 0)
+            {
+                containerList.Add(Text("Nothing yet.", "pl-empty"));
+                return;
+            }
+            var pos = player.position;
+            var carried = holdings.Containers.Where(c => c.Kind == ContainerKind.Backpack).ToList();
+            var nearby = holdings.Containers.Where(c => c.Kind != ContainerKind.Backpack && holdings.CanReach(c, pos)).ToList();
+            var away = holdings.Containers.Where(c => c.Kind != ContainerKind.Backpack && !holdings.CanReach(c, pos)).ToList();
+            Group("CARRIED", carried, null);
+            Group("NEARBY", nearby, "Nothing in reach. Storage shows here when you stand by it.");
+            if (away.Count > 0) Group("ELSEWHERE", away, null);
+        }
+
+        void Group(string title, List<Container> containers, string emptyText)
+        {
+            if (containers.Count == 0 && emptyText == null) return;
+            containerList.Add(Text(title, "pl-inv__group"));
+            if (containers.Count == 0) containerList.Add(Text(emptyText, "pl-inv__group-empty"));
+            foreach (var c in containers) containerList.Add(ContainerRow(c));
+        }
+
+        VisualElement ContainerRow(Container c)
+        {
             var reachable = holdings.CanReach(c, player.position);
+            var row = new VisualElement { userData = c };
+            row.AddToClassList("pl-row");
+            row.AddToClassList("pl-inv__container");
+            row.EnableInClassList("pl-row--selected", c.Id == selectedContainer);
+            row.EnableInClassList("pl-row--away", !reachable);
+
+            var top = HStack();
+            top.Add(Text(c.Name, "pl-inv__container-name"));
             var used = holdings.Used(c);
+            var pct = c.CapacityMl > 0 ? Mathf.RoundToInt(100f * used / c.CapacityMl) : 0;
+            top.Add(Text($"{pct}%", "pl-dim"));
+            row.Add(top);
+            row.Add(Text(Where(c, reachable), "pl-inv__container-sub"));
 
-            GUILayout.BeginVertical(GUI.skin.box, GUILayout.Width(ColumnWidth));
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(c.Name, bold);
-            GUILayout.FlexibleSpace();
-            GUI.enabled = reachable;
-            if (GUILayout.Button("Stack all", GUILayout.Width(70))) holdings.StackAll(c.Id);
-            GUI.enabled = true;
-            GUILayout.EndHorizontal();
-
-            // Capacity bar.
-            var bar = GUILayoutUtility.GetRect(ColumnWidth - 12, 16);
-            GUI.Box(bar, GUIContent.none);
-            var fill = c.CapacityMl > 0 ? Mathf.Clamp01(used / (float)c.CapacityMl) : 0f;
-            var old = GUI.color;
-            GUI.color = fill > 0.9f ? new Color(1f, 0.5f, 0.4f) : new Color(0.5f, 0.85f, 0.5f);
-            GUI.Box(new Rect(bar.x, bar.y, bar.width * fill, bar.height), GUIContent.none);
-            GUI.color = old;
-            GUI.Label(bar, $" {Holdings.Litres(used)} / {Holdings.Litres(c.CapacityMl)}");
-
-            if (!reachable) GUILayout.Label("Walk to your front door to use your storage.");
-
-            scroll.TryGetValue(c.Id, out var pos);
-            pos = GUILayout.BeginScrollView(pos, GUILayout.Height(250));
-            var stacks = holdings.In(c).ToList();
-            if (stacks.Count == 0) GUILayout.Label("Empty");
-            foreach (var it in stacks) DrawItem(c, it, reachable, shop);
-            GUILayout.EndScrollView();
-            scroll[c.Id] = pos;
-            GUILayout.EndVertical();
-
-            // Dropping anywhere else on the column moves the stack here.
-            var column = GUILayoutUtility.GetLastRect();
-            if (dragging != 0 && e.type == EventType.MouseUp && column.Contains(e.mousePosition))
+            row.RegisterCallback<ClickEvent>(_ =>
             {
-                var it = holdings.Item(dragging);
-                if (it != null && reachable && it.ContainerId != c.Id) holdings.Move(it.Id, MoveAmount(it), c.Id);
-                dragging = 0;
-                e.Use();
-            }
+                selectedContainer = c.Id;
+                selectedItem = 0;
+                RefreshContainers();
+                RefreshRows();
+            });
+            return row;
         }
 
-        void DrawItem(Container c, Item it, bool reachable, Shop shop)
+        static string Where(Container c, bool reachable) => c.Kind switch
         {
-            var e = Event.current;
-            var type = holdings.Type(it.TypeId);
-            var highlight = dragging == it.Id;
+            ContainerKind.Backpack => "Carried, usable anywhere",
+            ContainerKind.HouseStorage => reachable ? "At your front door" : "At home: walk to your front door",
+            _ => reachable ? "In reach" : "Out of reach",
+        };
 
-            var old = GUI.color;
-            if (highlight) GUI.color = new Color(0.7f, 0.85f, 1f);
-            GUILayout.BeginHorizontal(GUI.skin.box);
-            GUI.color = old;
-            GUILayout.Label(type.Name, GUILayout.Width(100));
-            GUILayout.Label($"× {it.Quantity}", GUILayout.Width(55));
-            GUILayout.Label(Holdings.Litres(type.VolumeMl * it.Quantity), GUILayout.Width(50));
-            GUI.enabled = reachable;
-            if (GUILayout.Button(new GUIContent("½", "Split the stack in half"), GUILayout.Width(24)) && it.Quantity > 1)
-                holdings.Move(it.Id, it.Quantity / 2, c.Id);
-            GUI.enabled = true;
-            var offer = shop?.Offers.FirstOrDefault(o => o.TypeId == it.TypeId);
-            if (c.Kind == ContainerKind.Backpack && offer != null && offer.BuyPrice > 0 &&
-                GUILayout.Button(new GUIContent($"Sell {offer.BuyPrice}c", $"Sell to the {shop.Name}"), GUILayout.Width(60)))
-                holdings.Sell(shop.Id, it.Id, MoveAmount(it));
-            GUILayout.EndHorizontal();
+        void RefreshRows()
+        {
+            rowList.Clear();
+            var c = Current();
+            if (c == null)
+            {
+                RefreshFooter();
+                return;
+            }
+            var reachable = holdings.CanReach(c, player.position);
+            var filter = (search.value ?? "").Trim();
+            var stacks = holdings.In(c)
+                .Where(it => filter.Length == 0 || holdings.Type(it.TypeId).Name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0);
+            stacks = sort switch
+            {
+                Sort.Quantity => stacks.OrderBy(it => it.Quantity),
+                Sort.Volume => stacks.OrderBy(it => holdings.Type(it.TypeId).VolumeMl * it.Quantity),
+                _ => stacks.OrderBy(it => holdings.Type(it.TypeId).Name),
+            };
+            var list = stacks.ToList();
+            if (descending) list.Reverse();
 
-            var row = GUILayoutUtility.GetLastRect();
-            if (!reachable) return;
-            if (e.type == EventType.MouseDown && e.button == 0 && row.Contains(e.mousePosition) && e.mousePosition.x < row.x + 210)
-            {
-                dragging = it.Id;
-                e.Use();
-            }
-            else if (dragging != 0 && dragging != it.Id && e.type == EventType.MouseUp && row.Contains(e.mousePosition))
-            {
-                var from = holdings.Item(dragging);
-                if (from != null && from.TypeId == it.TypeId) holdings.Move(from.Id, MoveAmount(from), c.Id, it.Id);
-                else if (from != null && from.ContainerId != c.Id) holdings.Move(from.Id, MoveAmount(from), c.Id);
-                dragging = 0;
-                e.Use();
-            }
+            if (list.Count == 0)
+                rowList.Add(Text(filter.Length > 0 ? "Nothing matches." : "Empty.", "pl-empty"));
+            foreach (var it in list) rowList.Add(ItemRow(it, reachable));
+
+            nameHead.text = "ITEM" + Arrow(Sort.Name);
+            qtyHead.text = "QTY" + Arrow(Sort.Quantity);
+            volHead.text = "VOLUME" + Arrow(Sort.Volume);
+            RefreshFooter();
         }
 
-        long Quantity() => long.TryParse(quantityText, out var q) && q > 0 ? q : 0;
+        string Arrow(Sort key) => sort != key ? "" : descending ? "  ▼" : "  ▲";
 
-        /// <summary>How many of a stack a move takes: the quantity box, or the whole stack.</summary>
+        VisualElement ItemRow(Item it, bool reachable)
+        {
+            var type = holdings.Type(it.TypeId);
+            var row = new VisualElement { userData = it };
+            row.AddToClassList("pl-row");
+            row.AddToClassList("pl-inv__cols");
+            row.AddToClassList("pl-inv__item");
+            row.EnableInClassList("pl-row--selected", it.Id == selectedItem);
+            row.EnableInClassList("pl-row--away", !reachable);
+
+            var name = HStack();
+            name.AddToClassList("pl-inv__col-name");
+            var swatch = new VisualElement { pickingMode = PickingMode.Ignore };
+            swatch.AddToClassList("pl-swatch");
+            swatch.style.backgroundColor = Swatch(it.TypeId);
+            name.Add(swatch);
+            name.Add(Text(type.Name, "pl-inv__item-name"));
+            row.Add(name);
+            row.Add(Text(it.Quantity.ToString("N0"), "pl-inv__col-num"));
+            row.Add(Text(Holdings.Litres(type.VolumeMl * it.Quantity), "pl-inv__col-vol"));
+            foreach (var child in row.Children()) child.pickingMode = PickingMode.Ignore;
+
+            row.RegisterCallback<PointerDownEvent>(e => OnRowDown(e, row, it, reachable));
+            row.RegisterCallback<PointerMoveEvent>(e => OnRowMove(e, row));
+            row.RegisterCallback<PointerUpEvent>(e => OnRowUp(e, row));
+            row.RegisterCallback<PointerCaptureOutEvent>(_ => EndDrag());
+            return row;
+        }
+
+        void RefreshFooter()
+        {
+            var c = Current();
+            if (c == null) return;
+            var pos = player.position;
+            var reachable = holdings.CanReach(c, pos);
+            var used = holdings.Used(c);
+            var fill = c.CapacityMl > 0 ? Mathf.Clamp01(used / (float)c.CapacityMl) : 0f;
+
+            window.Context = $"{c.Name}  ·  {Holdings.Litres(used)} / {Holdings.Litres(c.CapacityMl)}";
+            capacity.text = $"{Holdings.Litres(used)} / {Holdings.Litres(c.CapacityMl)}";
+            capacityFill.style.width = Length.Percent(fill * 100f);
+            capacityFill.EnableInClassList("pl-bar__fill--full", fill > 0.9f);
+
+            var it = holdings.Item(selectedItem);
+            var type = it != null ? holdings.Type(it.TypeId) : null;
+            status.text = it == null
+                ? "Drag a stack onto a container to move it, or onto a matching stack to merge."
+                : $"{type.Name} × {it.Quantity:N0}  ·  {Holdings.Litres(type.VolumeMl * it.Quantity)}";
+
+            stackAll.SetEnabled(reachable && holdings.In(c).Any());
+            split.SetEnabled(reachable && it != null && it.Quantity > 1);
+
+            // Selling happens from the backpack, at a shop that buys this item.
+            var shop = holdings.ShopAt(pos);
+            var offer = it != null ? shop?.Offers.FirstOrDefault(o => o.TypeId == it.TypeId && o.BuyPrice > 0) : null;
+            var canSell = offer != null && c.Kind == ContainerKind.Backpack;
+            sell.style.display = canSell ? DisplayStyle.Flex : DisplayStyle.None;
+            if (canSell)
+            {
+                var n = MoveAmount(it) > 0 ? MoveAmount(it) : it.Quantity;
+                sell.text = $"Sell {n:N0} for {n * offer.BuyPrice:N0} coins";
+            }
+
+            reachHint.text = reachable ? "" : $"Out of reach. {Where(c, false)} to use it.";
+            reachHint.style.display = reachable ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+
+        // ---- Actions ----
+
+        Container Current() => holdings.Containers.FirstOrDefault(c => c.Id == selectedContainer);
+
+        void SplitSelected()
+        {
+            var it = holdings.Item(selectedItem);
+            if (it == null || it.Quantity < 2) return;
+            var n = MoveAmount(it);
+            if (n <= 0 || n >= it.Quantity) n = it.Quantity / 2;
+            holdings.Move(it.Id, n, it.ContainerId);
+        }
+
+        void SellSelected()
+        {
+            var it = holdings.Item(selectedItem);
+            var shop = holdings.ShopAt(player.position);
+            if (it == null || shop == null) return;
+            holdings.Sell(shop.Id, it.Id, MoveAmount(it));
+        }
+
+        long Amount() => long.TryParse(amount.value, out var q) && q > 0 ? q : 0;
+
+        /// <summary>How many of a stack an action takes: the amount box, or 0 for the whole stack.</summary>
         long MoveAmount(Item it)
         {
-            var q = Quantity();
-            return q > 0 ? System.Math.Min(q, it.Quantity) : 0;
+            var q = Amount();
+            return q > 0 ? Math.Min(q, it.Quantity) : 0;
+        }
+
+        // ---- Drag and drop ----
+
+        void OnRowDown(PointerDownEvent e, VisualElement row, Item it, bool reachable)
+        {
+            if (e.button != 0) return;
+            selectedItem = it.Id;
+            foreach (var r in rowList.Children()) r.EnableInClassList("pl-row--selected", r == row);
+            RefreshFooter();
+            if (!reachable) return;
+            pressItem = it.Id;
+            pressPointer = e.pointerId;
+            pressPos = e.position;
+            row.CapturePointer(e.pointerId);
+        }
+
+        void OnRowMove(PointerMoveEvent e, VisualElement row)
+        {
+            if (pressItem == 0 || !row.HasPointerCapture(pressPointer)) return;
+            if (!dragging && ((Vector2)e.position - pressPos).magnitude < DragThreshold) return;
+
+            var it = holdings.Item(pressItem);
+            if (it == null) return;
+            if (!dragging)
+            {
+                dragging = true;
+                var n = MoveAmount(it) > 0 ? MoveAmount(it) : it.Quantity;
+                ghost = Text($"{holdings.Type(it.TypeId).Name} × {n:N0}", "pl-drag-ghost");
+                ghost.pickingMode = PickingMode.Ignore;
+                UiRoot.OverlayLayer.Add(ghost);
+            }
+            ghost.style.left = e.position.x + 14;
+            ghost.style.top = e.position.y + 6;
+            SetDropHighlight(DropTargetAt(e.position, it));
+        }
+
+        void OnRowUp(PointerUpEvent e, VisualElement row)
+        {
+            if (pressItem == 0) return;
+            var from = holdings.Item(pressItem);
+            if (dragging && from != null)
+            {
+                var target = DropTargetAt(e.position, from);
+                var amountToMove = MoveAmount(from);
+                switch (target?.userData)
+                {
+                    case Item into when into.TypeId == from.TypeId:
+                        holdings.Move(from.Id, amountToMove, into.ContainerId, into.Id);
+                        break;
+                    case Item other when other.ContainerId != from.ContainerId:
+                        holdings.Move(from.Id, amountToMove, other.ContainerId);
+                        break;
+                    case Container c when c.Id != from.ContainerId:
+                        holdings.Move(from.Id, amountToMove, c.Id);
+                        break;
+                }
+            }
+            if (row.HasPointerCapture(pressPointer)) row.ReleasePointer(pressPointer);
+            EndDrag();
+        }
+
+        void EndDrag()
+        {
+            pressItem = 0;
+            dragging = false;
+            ghost?.RemoveFromHierarchy();
+            ghost = null;
+            SetDropHighlight(null);
+        }
+
+        /// <summary>The container row or stack row under a panel position that would accept <paramref name="from"/>, or null.</summary>
+        VisualElement DropTargetAt(Vector2 position, Item from)
+        {
+            var picked = window.panel?.Pick(position);
+            for (var e = picked; e != null; e = e.parent)
+            {
+                switch (e.userData)
+                {
+                    case Container c:
+                        return c.Id != from.ContainerId && holdings.CanReach(c, player.position) ? e : null;
+                    case Item it:
+                        var c2 = holdings.Containers.FirstOrDefault(x => x.Id == it.ContainerId);
+                        var ok = it.Id != from.Id && c2 != null && holdings.CanReach(c2, player.position) &&
+                                 (it.TypeId == from.TypeId || it.ContainerId != from.ContainerId);
+                        return ok ? e : null;
+                }
+            }
+            return null;
+        }
+
+        void SetDropHighlight(VisualElement target)
+        {
+            if (dropHighlight == target) return;
+            dropHighlight?.RemoveFromClassList("pl-drop-target");
+            dropHighlight = target;
+            dropHighlight?.AddToClassList("pl-drop-target");
+        }
+
+        // ---- Small builders ----
+
+        /// <summary>A muted colour per item type, so stacks are easy to tell apart until items have icons.</summary>
+        static Color Swatch(string typeId)
+        {
+            unchecked
+            {
+                var h = 17;
+                foreach (var ch in typeId) h = h * 31 + ch;
+                return Color.HSVToRGB((h & 0xFFFF) / 65535f, 0.38f, 0.62f);
+            }
+        }
+
+        static Label Text(string text, string cls)
+        {
+            var label = new Label(text);
+            if (!string.IsNullOrEmpty(cls)) label.AddToClassList(cls);
+            return label;
+        }
+
+        static VisualElement HStack()
+        {
+            var e = new VisualElement();
+            e.AddToClassList("pl-hstack");
+            return e;
+        }
+
+        static Button Btn(string text, Action click, bool primary = false)
+        {
+            var b = new Button(click) { text = text };
+            b.AddToClassList("pl-btn");
+            if (primary) b.AddToClassList("pl-btn--primary");
+            return b;
         }
     }
 }

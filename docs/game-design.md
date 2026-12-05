@@ -1,6 +1,6 @@
 # Porchlight — Design Document
 
-Last updated: 2026-12-04 · Mike DuRussel
+Last updated: 2026-12-05 · Mike DuRussel
 
 > This file is the source of truth for Porchlight's design. An earlier online draft exists but is no longer maintained.
 
@@ -293,7 +293,8 @@ Everything a player owns sits somewhere specific, and managing it is a deep syst
 - Stacks only merge when type and quality match, once quality ratings exist.
 - Sheds, workshops and vehicles each have their own storage.
 - Shared storage for families and clubs, with per-member permissions.
-- Inventory search, filters and sorting by name, type, volume and value.
+- Inventory search, filters and sorting by name, type, volume and value. Search and sorting by name, quantity and volume are in the first window.
+- The inventory window lists what you carry, the storage near you (house now, later sheds and other storage), and your other storage greyed out as elsewhere. Drag stacks between containers to move them, or onto a matching stack to merge.
 
 ## Mail, trading and markets
 
@@ -405,6 +406,27 @@ The game moves from placeholder shapes to real models over time. Models are buil
 - Still to settle: the palette, scale and grid for modular pieces such as house parts, and polygon and texture budgets with 50 households in view.
 - The prototype has a style test of all this: a reworked, chunkier mailbox, a porch lantern and street lamps, front windows that glow while someone lives there, and day, dusk and night looks (press T). Street lamps come on at dusk. It is a test to react to, not a final look.
 - A placeholder logo: a lit porch lantern on a night sky, used as the app icon, with a wordmark and a banner of a street at dusk. The wordmark uses Georgia Bold until the game has its own font, ideally a rounded one that matches the models. The files are in `art/brand/`.
+
+## User interface
+
+The UI is a set of windows over the world, built from shared parts so each new system adds content rather than its own chrome. A first concept mockup has an active play screen, a component kit and a glance window: [Porchlight UI concept](https://claude.ai/artifact/GU2qj2YjAUxQp821L9DAnL).
+
+**Decided**
+
+- The UI takes its cues from EVE Online: snappy, modular, stylish and feature-rich, but kept minimal.
+
+**Proposed**
+
+- Dark panels with thin borders and small corners, frosted: each window shows a very slight blur of the world behind it, darkened. Plain transparency looks washed out over a bright daytime street.
+- Mail and inventory are the first windows built on the shared window shell in the game.
+- One warm amber accent, the colour of a porch light. Other colours carry meaning only: green for gains, blue for water, red-orange for strain.
+- Condensed capitals for labels and window titles, a plain sans for body text, and figures in tabular numerals so columns line up.
+- Every window uses one shell: a header with icon, title, context, collapse and close; optional tabs; a content area; an optional footer. Windows can be dragged, collapsed, resized and snapped, and the focused window gets an amber top line. Layouts are saved.
+- A rail down the left edge opens and closes windows, with a hover label and hotkey for each, badges for unread items and a mark on open windows.
+- Fixed HUD pieces: address and breadcrumb top left; time, weather, solar, water, grid load and coins top right; a Nearby list and event feed on the right; the selected object bottom centre, with its actions as hotkeyed buttons; toasts bottom right.
+- Selected objects in the world get corner brackets and a label, like EVE's targeting brackets.
+- Context menus use the same look, with the object's name as a header and the double-click action marked.
+- Glance mode reuses the same parts at a smaller size: a header bar, a small view of the street, and the feed.
 
 ## Technology
 

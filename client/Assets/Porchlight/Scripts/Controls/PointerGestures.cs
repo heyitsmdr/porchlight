@@ -19,12 +19,16 @@ namespace Porchlight.Client.Controls
 
         float rightDownTime;
         Vector2 rightDownPos;
+        bool rightOnUi;   // the right button went down over UI, so this press is not a gesture
         float lastLeftClickTime = -1f;
         Vector2 lastLeftClickPos;
 
         public Vector2 Position { get; private set; }
         public Vector2 Delta { get; private set; }
         public float Scroll { get; private set; }
+
+        /// <summary>The pointer is over a UI Toolkit window, so the world should ignore it.</summary>
+        public bool OverUi { get; private set; }
 
         /// <summary>Right button is held as a camera drag (not a potential tap).</summary>
         public bool CameraDragging { get; private set; }
@@ -46,27 +50,35 @@ namespace Porchlight.Client.Controls
 
             Position = mouse.position.ReadValue();
             Delta = mouse.delta.ReadValue();
-            Scroll = mouse.scroll.ReadValue().y;
+            // Clicks and scrolling over UI Toolkit windows belong to the UI,
+            // not the world. A camera drag that started in the world carries on.
+            OverUi = UI.UiRoot.IsPointerOver(Position);
+            Scroll = OverUi ? 0f : mouse.scroll.ReadValue().y;
             var now = Time.unscaledTime;
 
             if (mouse.rightButton.wasPressedThisFrame)
             {
+                rightOnUi = OverUi;
                 rightDownTime = now;
                 rightDownPos = Position;
                 CameraDragging = false;
             }
-            if (mouse.rightButton.isPressed && !CameraDragging &&
+            if (rightOnUi)
+            {
+                if (mouse.rightButton.wasReleasedThisFrame) rightOnUi = false;
+            }
+            else if (mouse.rightButton.isPressed && !CameraDragging &&
                 (now - rightDownTime > tapMaxSeconds || (Position - rightDownPos).magnitude > tapMaxPixels))
             {
                 CameraDragging = true;
             }
-            if (mouse.rightButton.wasReleasedThisFrame)
+            else if (mouse.rightButton.wasReleasedThisFrame)
             {
                 ContextTap = !CameraDragging;
                 CameraDragging = false;
             }
 
-            if (mouse.leftButton.wasPressedThisFrame)
+            if (mouse.leftButton.wasPressedThisFrame && !OverUi)
             {
                 LeftClick = true;
                 if (now - lastLeftClickTime <= doubleClickSeconds &&

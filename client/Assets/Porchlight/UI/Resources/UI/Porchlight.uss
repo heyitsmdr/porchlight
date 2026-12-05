@@ -1,0 +1,649 @@
+/*
+ * Porchlight UI: theme tokens and the shared components every window uses.
+ * Change a token here and every window follows. See docs/game-design.md,
+ * "User interface", and the concept mockup linked there.
+ *
+ * Rules are scoped under .pl-root so they win over Unity's default theme,
+ * which styles its own controls with single-class selectors.
+ */
+
+.pl-root {
+    --pl-accent: #F2A541;
+    --pl-accent-soft: rgba(242, 165, 65, 0.14);
+    --pl-accent-line: rgba(242, 165, 65, 0.5);
+    /* Opaque: the project renders in linear colour space, where UI Toolkit
+       blends alpha in linear light, so even a 95% dark panel lets a bright
+       daytime world wash through. Windows show the blurred world instead,
+       darkened by --pl-backdrop-tint; this colour is the fallback. */
+    --pl-panel: rgb(13, 16, 21);
+    --pl-backdrop-tint: rgb(44, 48, 55);
+    --pl-sunken: rgba(0, 0, 0, 0.28);
+    --pl-line: rgba(255, 255, 255, 0.07);
+    --pl-line-strong: rgba(255, 255, 255, 0.14);
+    --pl-hover: rgba(255, 255, 255, 0.05);
+    --pl-selected: rgba(255, 255, 255, 0.07);
+    --pl-text: #E8E4DA;
+    --pl-text-muted: #AAB1B9;
+    --pl-text-dim: #8C949E;
+    --pl-gain: #9BC57A;
+    --pl-strain: #F08A74;
+    --pl-water: #6FB7D9;
+
+    font-size: 13px;
+    color: var(--pl-text);
+}
+
+.pl-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* ---- Text ---- */
+
+.pl-root .unity-label {
+    color: var(--pl-text);
+    padding: 0;
+    margin: 0;
+}
+
+.pl-root .pl-title {
+    font-size: 17px;
+    -unity-font-style: bold;
+}
+
+.pl-root .pl-caps {
+    font-size: 10px;
+    -unity-font-style: bold;
+    letter-spacing: 1.5px;
+    color: var(--pl-text-dim);
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+.pl-root .pl-dim {
+    color: var(--pl-text-dim);
+    font-size: 11px;
+}
+
+.pl-root .pl-muted {
+    color: var(--pl-text-muted);
+}
+
+.pl-root .pl-empty {
+    color: var(--pl-text-dim);
+    -unity-text-align: middle-center;
+    flex-grow: 1;
+    padding: 24px;
+    white-space: normal;
+}
+
+.pl-grow {
+    flex-grow: 1;
+}
+
+.pl-hstack {
+    flex-direction: row;
+    align-items: center;
+}
+
+/* ---- Window shell ---- */
+
+.pl-window {
+    position: absolute;
+    background-color: var(--pl-panel);
+    border-width: 1px;
+    border-top-width: 2px;
+    border-color: var(--pl-line-strong);
+    border-top-color: rgba(255, 255, 255, 0.06);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.pl-window--focused {
+    border-top-color: var(--pl-accent);
+}
+
+/* The blurred world behind a window (BackdropBlur.cs), darkened by
+   multiplying it with the tint. Multiplying darkens evenly in linear colour,
+   where alpha blending would wash out over a bright street. */
+.pl-window__backdrop {
+    position: absolute;
+    background-size: 100% 100%;
+    -unity-background-image-tint-color: var(--pl-backdrop-tint);
+}
+
+.pl-window__header {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 32px;
+    padding-left: 10px;
+    padding-right: 5px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--pl-line);
+}
+
+.pl-window--collapsed .pl-window__header {
+    border-bottom-width: 0;
+}
+
+.pl-window__mark {
+    width: 7px;
+    height: 7px;
+    margin-right: 10px;
+    background-color: var(--pl-accent);
+    rotate: 45deg;
+}
+
+.pl-root .pl-window__title {
+    font-size: 11px;
+    -unity-font-style: bold;
+    letter-spacing: 1.5px;
+}
+
+.pl-root .pl-window__context {
+    color: var(--pl-text-dim);
+    font-size: 12px;
+    margin-left: 8px;
+}
+
+.pl-window__actions {
+    flex-direction: row;
+    align-items: center;
+    margin-right: 4px;
+}
+
+.pl-window__content {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.pl-window--collapsed .pl-window__content {
+    display: none;
+}
+
+/* ---- Buttons ---- */
+
+.pl-root .pl-btn {
+    height: 26px;
+    margin: 0 0 0 6px;
+    padding: 0 10px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.13);
+    border-radius: 2px;
+    color: var(--pl-text);
+    font-size: 12px;
+    -unity-text-align: middle-center;
+}
+
+.pl-root .pl-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.pl-root .pl-btn:active {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.pl-root .pl-btn:disabled {
+    opacity: 0.4;
+}
+
+.pl-root .pl-btn--primary {
+    background-color: var(--pl-accent-soft);
+    border-color: var(--pl-accent-line);
+}
+
+.pl-root .pl-btn--primary:hover {
+    background-color: rgba(242, 165, 65, 0.24);
+    border-color: var(--pl-accent);
+}
+
+.pl-root .pl-btn--small {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11px;
+}
+
+.pl-root .pl-icon-btn {
+    width: 22px;
+    height: 22px;
+    margin: 0 0 0 2px;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 2px;
+    color: var(--pl-text-dim);
+    font-size: 15px;
+    -unity-text-align: middle-center;
+}
+
+.pl-root .pl-icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #FFFFFF;
+}
+
+/* Toggle chips, such as picking who a letter goes to. */
+.pl-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.pl-root .pl-chip {
+    height: 24px;
+    margin: 0 6px 6px 0;
+    padding: 0 9px;
+    background-color: rgba(255, 255, 255, 0.03);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+    color: var(--pl-text-muted);
+    font-size: 12px;
+    -unity-text-align: middle-center;
+}
+
+.pl-root .pl-chip:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    color: var(--pl-text);
+}
+
+.pl-root .pl-chip--on {
+    background-color: var(--pl-accent-soft);
+    border-color: var(--pl-accent);
+    color: var(--pl-text);
+}
+
+/* A non-interactive tag, such as an enclosed item. */
+.pl-root .pl-tag {
+    margin: 0 6px 6px 0;
+    padding: 3px 8px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+    font-size: 12px;
+}
+
+/* ---- Text fields ---- */
+
+.pl-root .pl-field {
+    margin: 0;
+}
+
+.pl-root .pl-field .unity-base-text-field__input {
+    background-color: var(--pl-sunken);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    color: var(--pl-text);
+    padding: 4px 6px;
+    font-size: 13px;
+}
+
+.pl-root .pl-field:hover .unity-base-text-field__input {
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.pl-root .pl-field:focus .unity-base-text-field__input {
+    border-color: var(--pl-accent-line);
+}
+
+/* ---- Lists ---- */
+
+.pl-root .pl-row {
+    padding: 8px 12px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.04);
+    border-left-width: 2px;
+    border-left-color: rgba(0, 0, 0, 0);
+}
+
+.pl-root .pl-row:hover {
+    background-color: var(--pl-hover);
+}
+
+.pl-root .pl-row--selected {
+    background-color: var(--pl-selected);
+    border-left-color: var(--pl-accent);
+}
+
+.pl-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    margin-right: 6px;
+    background-color: var(--pl-accent);
+    flex-shrink: 0;
+}
+
+/* Footer row of actions at the bottom of a pane. */
+.pl-actions {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-top: 10px;
+    margin-left: -6px; /* buttons space themselves with a left margin */
+}
+
+/* ---- Scroll views ---- */
+
+.pl-root .unity-scroller--vertical {
+    width: 8px;
+}
+
+.pl-root .unity-scroller--vertical .unity-repeat-button {
+    display: none;
+}
+
+.pl-root .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.pl-root .unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-width: 0;
+    border-radius: 2px;
+}
+
+.pl-root .unity-scroller--vertical .unity-base-slider__dragger:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Rows for things out of reach: readable, not usable. */
+.pl-root .pl-row--away {
+    opacity: 0.55;
+}
+
+/* Where a dragged item would land. */
+.pl-root .pl-drop-target {
+    background-color: var(--pl-accent-soft);
+    border-left-color: var(--pl-accent);
+}
+
+/* The label that follows the pointer while dragging. */
+.pl-root .pl-drag-ghost {
+    position: absolute;
+    padding: 4px 9px;
+    background-color: rgb(6, 8, 11);
+    border-width: 1px;
+    border-color: var(--pl-accent-line);
+    border-radius: 2px;
+    font-size: 12px;
+}
+
+/* A row of controls along the top of a pane. */
+.pl-toolbar {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 8px 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+.pl-root .pl-toolbar__label {
+    font-size: 10px;
+    -unity-font-style: bold;
+    letter-spacing: 1.5px;
+    color: var(--pl-text-dim);
+    margin: 0 6px 0 10px;
+}
+
+/* Sortable column headers. */
+.pl-root .pl-th {
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: var(--pl-text-dim);
+    font-size: 10px;
+    -unity-font-style: bold;
+    letter-spacing: 1.5px;
+}
+
+.pl-root .pl-th:hover {
+    color: var(--pl-text);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* A small colour block standing in for an item icon. */
+.pl-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 2px;
+    margin-right: 9px;
+    flex-shrink: 0;
+}
+
+/* Capacity and progress bars. */
+.pl-bar {
+    height: 4px;
+    margin-top: 6px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 1px;
+}
+
+.pl-bar__fill {
+    height: 100%;
+    background-color: var(--pl-accent);
+    border-radius: 1px;
+}
+
+.pl-bar__fill--full {
+    background-color: var(--pl-strain);
+}
+
+/* ---- Inventory ---- */
+
+.pl-inv {
+    flex-direction: row;
+    flex-grow: 1;
+}
+
+.pl-inv__containers {
+    width: 200px;
+    flex-shrink: 0;
+    border-right-width: 1px;
+    border-right-color: var(--pl-line);
+    padding-top: 4px;
+}
+
+.pl-root .pl-inv__group {
+    font-size: 10px;
+    -unity-font-style: bold;
+    letter-spacing: 1.5px;
+    color: var(--pl-text-dim);
+    margin: 10px 12px 4px 12px;
+}
+
+.pl-root .pl-inv__group-empty {
+    font-size: 11px;
+    color: var(--pl-text-dim);
+    white-space: normal;
+    margin: 0 12px 4px 12px;
+}
+
+.pl-root .pl-inv__container-name {
+    flex-grow: 1;
+}
+
+.pl-root .pl-inv__container-sub {
+    font-size: 11px;
+    color: var(--pl-text-dim);
+    margin-top: 2px;
+    white-space: normal;
+}
+
+.pl-inv__pane {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.pl-root .pl-inv__amount {
+    width: 56px;
+}
+
+.pl-inv__cols {
+    flex-direction: row;
+    align-items: center;
+}
+
+.pl-inv__head {
+    flex-shrink: 0;
+    padding: 0 12px 0 14px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+.pl-root .pl-inv__col-name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    -unity-text-align: middle-left;
+}
+
+.pl-root .pl-inv__col-num {
+    width: 64px;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+}
+
+.pl-root .pl-inv__col-vol {
+    width: 80px;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+    color: var(--pl-text-muted);
+}
+
+.pl-root .pl-inv__item {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.pl-root .pl-inv__item-name {
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pl-inv__footer {
+    flex-shrink: 0;
+    padding: 8px 12px 10px 12px;
+    border-top-width: 1px;
+    border-top-color: var(--pl-line);
+}
+
+.pl-root .pl-inv__status {
+    flex-grow: 1;
+    flex-shrink: 1;
+    color: var(--pl-text-muted);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pl-root .pl-inv__capacity {
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+
+.pl-root .pl-inv__hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: #D08A5A;
+}
+
+/* ---- Mail ---- */
+
+.pl-mail {
+    flex-direction: row;
+    flex-grow: 1;
+}
+
+.pl-mail__list {
+    width: 230px;
+    flex-shrink: 0;
+    border-right-width: 1px;
+    border-right-color: var(--pl-line);
+}
+
+.pl-root .pl-mail__from {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pl-root .pl-mail__row--unread .pl-mail__from {
+    -unity-font-style: bold;
+}
+
+.pl-root .pl-mail__preview {
+    color: var(--pl-text-dim);
+    font-size: 12px;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 3px;
+}
+
+.pl-root .pl-mail__row--unread .pl-mail__preview {
+    color: var(--pl-text-muted);
+}
+
+.pl-mail__pane {
+    flex-grow: 1;
+    padding: 14px 16px;
+    min-width: 0;
+}
+
+.pl-mail__body {
+    flex-grow: 1;
+    margin-top: 12px;
+}
+
+.pl-root .pl-mail__text {
+    white-space: normal;
+    color: #C9CDD2;
+    font-size: 13px;
+}
+
+.pl-mail__message {
+    height: 96px;
+}
+
+.pl-mail__message .unity-base-text-field__input {
+    -unity-text-align: upper-left;
+    white-space: normal;
+}
+
+.pl-mail__attach {
+    flex-grow: 1;
+    min-height: 60px;
+}
+
+.pl-mail__attach-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 3px 0;
+}
+
+.pl-root .pl-mail__qty {
+    width: 56px;
+    margin-left: 8px;
+}
+
+.pl-root .pl-mail__hint {
+    flex-grow: 1;
+    color: var(--pl-text-dim);
+    font-size: 12px;
+}

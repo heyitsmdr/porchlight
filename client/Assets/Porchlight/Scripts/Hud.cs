@@ -19,8 +19,8 @@ namespace Porchlight.Client
 
         static float? setting;
 
-        /// <summary>True while a text field has keyboard focus or the console is open, so typing doesn't move the player or toggle windows.</summary>
-        public static bool Typing => GUIUtility.keyboardControl != 0 || DevTools.DevConsole.IsOpen;
+        /// <summary>True while an IMGUI or UI Toolkit text field has keyboard focus or the console is open, so typing doesn't move the player or toggle windows.</summary>
+        public static bool Typing => GUIUtility.keyboardControl != 0 || DevTools.DevConsole.IsOpen || UI.UiRoot.TextFocused;
 
         /// <summary>The chosen UI scale, or 0 for automatic. Saved between sessions.</summary>
         public static float ScaleSetting

@@ -61,7 +61,7 @@ namespace Porchlight.Client.Controls
             var overMenu = MenuOpen && menuRect.Contains(pointer);
             TileView tile = null;
             Interactable thing = null;
-            if (!overMenu && !gestures.CameraDragging) Pick(out tile, out thing);
+            if (!overMenu && !gestures.CameraDragging && !gestures.OverUi) Pick(out tile, out thing);
             SetHoveredTile(tile);
             SetHoveredThing(thing);
 

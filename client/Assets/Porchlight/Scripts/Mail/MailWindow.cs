@@ -2,27 +2,28 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Porchlight.Client.Economy;
+using Porchlight.Client.UI;
 using Porchlight.Client.World;
 using Porchlight.Protocol;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Rect = UnityEngine.Rect;
+using UnityEngine.UIElements;
+using Label = UnityEngine.UIElements.Label;
 
 namespace Porchlight.Client.Mail
 {
     /// <summary>
-    /// The mail window (M, or double-click the mailbox): letters in the
-    /// mailbox on the left, the open letter or a new one on the right.
-    /// Letters can be read anywhere; sending and taking attached items need
-    /// the player at their mailbox, which the server checks. Also drives the
-    /// player's own mailbox: it tells the server while this window is open,
-    /// and makes that mailbox the one that can be clicked. The server
-    /// decides the flag and door everyone sees. Placeholder IMGUI until
-    /// there is real UI.
+    /// The mail window (M, or double-click the mailbox), on the shared UI
+    /// Toolkit window shell: letters in the mailbox on the left, the open
+    /// letter or a new one on the right. Letters can be read anywhere;
+    /// sending and taking attached items need the player at their mailbox,
+    /// which the server checks. Also drives the player's own mailbox: it
+    /// tells the server while this window is open, and makes that mailbox
+    /// the one that can be clicked. The server decides the flag and door
+    /// everyone sees.
     /// </summary>
     public sealed class MailWindow : MonoBehaviour
     {
-        const int WindowId = 0x3A1B;
         const int MaxBody = 500;
         const int MaxAttachments = 4;
 
@@ -33,10 +34,10 @@ namespace Porchlight.Client.Mail
         HouseView homeHouse;       // the player's house, whose mailbox can be clicked
         Interactable homeTarget;   // makes that mailbox clickable
 
-        bool open;
-        Rect windowRect = new Rect(340, 120, 700, 440);
-        Vector2 listScroll, bodyScroll, attachScroll;
-        GUIStyle bold, wrap;
+        Window window;
+        ScrollView list;
+        VisualElement pane;
+        bool atMailbox;
 
         long selected;     // letter being read, or 0
         bool writing;      // the right side shows a new letter
@@ -44,47 +45,81 @@ namespace Porchlight.Client.Mail
         string body = "";
         readonly Dictionary<long, string> attach = new Dictionary<long, string>(); // backpack item ID to quantity text
 
+        // Controls that change with the player's reach, updated without a rebuild.
+        Button takeButton, sendButton;
+        Label hint, counter;
+        VisualElement attachRows;
+        readonly List<Button> recipientChips = new List<Button>();
+
         public void Bind(Mailbox playerMailbox, Holdings playerHoldings, NeighborhoodView neighborhoodView, Transform playerCharacter)
         {
             mailbox = playerMailbox;
             holdings = playerHoldings;
             neighborhood = neighborhoodView;
             player = playerCharacter;
-            mailbox.Changed += OnChanged;
+            mailbox.Changed += OnMailChanged;
+            holdings.Changed += OnHoldingsChanged;
+
+            window = WindowManager.Register(new WindowSpec
+            {
+                Id = "mail",
+                Title = "Mail",
+                Hotkey = Key.M,
+                Position = new Vector2(340, 120),
+                Size = new Vector2(720, 460),
+            });
+            window.AddHeaderButton("New letter", ShowCompose);
+
+            var split = new VisualElement();
+            split.AddToClassList("pl-mail");
+            list = new ScrollView();
+            list.AddToClassList("pl-mail__list");
+            pane = new VisualElement();
+            pane.AddToClassList("pl-mail__pane");
+            split.Add(list);
+            split.Add(pane);
+            window.Content.Add(split);
+
+            atMailbox = holdings.AtDoor(player.position);
+            RefreshList();
+            RefreshPane();
         }
 
         void OnDestroy()
         {
-            if (mailbox != null) mailbox.Changed -= OnChanged;
-        }
-
-        void OnChanged()
-        {
-            if (selected != 0 && mailbox.Letter(selected) == null) selected = 0;
+            if (mailbox != null) mailbox.Changed -= OnMailChanged;
+            if (holdings != null) holdings.Changed -= OnHoldingsChanged;
         }
 
         /// <summary>Opens the window on the list of letters.</summary>
         public void ShowLetters()
         {
-            open = true;
             writing = false;
+            WindowManager.Open(window);
+            RefreshList();
+            RefreshPane();
         }
 
         /// <summary>Opens the window on a new letter.</summary>
         public void ShowCompose()
         {
-            open = true;
             StartWriting();
+            WindowManager.Open(window);
+            RefreshList();
+            RefreshPane();
         }
 
         void Update()
         {
-            var kb = Keyboard.current;
-            if (kb != null && kb.mKey.wasPressedThisFrame && !Hud.Typing) open = !open;
-
+            if (window == null) return;
             BindHomeMailbox();
             // The server decides how the mailbox looks to everyone (see PlotView).
-            mailbox?.SetInUse(open);
+            mailbox.SetInUse(window.IsOpen);
+
+            var reach = holdings.AtDoor(player.position);
+            if (reach == atMailbox) return;
+            atMailbox = reach;
+            UpdateReach();
         }
 
         /// <summary>
@@ -112,149 +147,269 @@ namespace Porchlight.Client.Mail
             };
         }
 
-        void OnGUI()
+        void OnMailChanged()
         {
-            Hud.BeginGUI();
-            if (!open || mailbox == null) return;
-            windowRect = Hud.KeepOnScreen(GUI.Window(WindowId, windowRect, Draw, "Mail (M)"));
+            if (selected != 0 && mailbox.Letter(selected) == null) selected = 0;
+            RefreshList();
+            if (!writing) RefreshPane(); // don't throw away a letter being written
+            else UpdateReach();
         }
 
-        void Draw(int id)
+        void OnHoldingsChanged()
         {
-            bold ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
-            wrap ??= new GUIStyle(GUI.skin.label) { wordWrap = true };
-            var atMailbox = holdings.AtDoor(player.position);
-
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(atMailbox ? "You're at your mailbox." : "Walk to your mailbox to send letters or take items out.");
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Write a letter", GUILayout.Width(110))) StartWriting();
-            if (GUILayout.Button("Close", GUILayout.Width(60))) open = false;
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-            DrawList();
-            GUILayout.BeginVertical(GUI.skin.box, GUILayout.ExpandHeight(true));
-            if (writing) DrawCompose(atMailbox);
-            else if (mailbox.Letter(selected) is { } letter) DrawLetter(letter, atMailbox);
-            else GUILayout.Label("Pick a letter to read it.");
-            GUILayout.EndVertical();
-            GUILayout.EndHorizontal();
-            GUI.DragWindow(new Rect(0, 0, 10000, 20));
+            if (writing && attachRows != null) BuildAttachRows();
+            UpdateSendState();
         }
 
-        void DrawList()
+        // ---- Letter list ----
+
+        void RefreshList()
         {
-            GUILayout.BeginVertical(GUI.skin.box, GUILayout.Width(230), GUILayout.ExpandHeight(true));
-            GUILayout.Label(mailbox.UnreadCount > 0 ? $"Mailbox ({mailbox.UnreadCount} unread)" : "Mailbox", bold);
-            listScroll = GUILayout.BeginScrollView(listScroll);
+            list.Clear();
             var any = false;
             foreach (var l in mailbox.Letters)
             {
                 any = true;
-                var label = $"{(l.Read ? "" : "[new] ")}{l.FromName}{(l.Items.Count > 0 ? " (items)" : "")}\n{When(l.DeliveredAtMs)}";
-                var old = GUI.color;
-                if (l.Id == selected && !writing) GUI.color = new Color(0.7f, 0.85f, 1f);
-                if (GUILayout.Button(label, GUILayout.Height(38)))
-                {
-                    selected = l.Id;
-                    writing = false;
-                    bodyScroll = Vector2.zero;
-                    mailbox.Open(l.Id);
-                }
-                GUI.color = old;
+                list.Add(LetterRow(l));
             }
-            if (!any) GUILayout.Label("No mail.");
-            GUILayout.EndScrollView();
-            GUILayout.EndVertical();
+            if (!any) list.Add(Text("No mail yet.", "pl-empty"));
         }
 
-        void DrawLetter(Letter l, bool atMailbox)
+        VisualElement LetterRow(Letter l)
         {
-            GUILayout.Label(string.IsNullOrEmpty(l.FromAddress) ? $"From {l.FromName}" : $"From {l.FromName}, {l.FromAddress}", bold);
-            GUILayout.Label($"Arrived {When(l.DeliveredAtMs)}");
-            bodyScroll = GUILayout.BeginScrollView(bodyScroll, GUILayout.ExpandHeight(true));
-            GUILayout.Label(string.IsNullOrEmpty(l.Body) ? "(no message)" : l.Body, wrap);
-            GUILayout.EndScrollView();
+            var row = new VisualElement();
+            row.AddToClassList("pl-row");
+            row.EnableInClassList("pl-row--selected", !writing && l.Id == selected);
+            row.EnableInClassList("pl-mail__row--unread", !l.Read);
+
+            var top = HStack();
+            top.Add(Text(l.FromName, "pl-mail__from"));
+            top.Add(Text(When(l.DeliveredAtMs), "pl-dim"));
+            row.Add(top);
+
+            var bottom = HStack();
+            if (!l.Read) bottom.Add(Dot());
+            bottom.Add(Text(Preview(l), "pl-mail__preview"));
+            row.Add(bottom);
+
+            row.RegisterCallback<ClickEvent>(_ => Select(l.Id));
+            return row;
+        }
+
+        void Select(long id)
+        {
+            selected = id;
+            writing = false;
+            mailbox.Open(id);
+            RefreshList();
+            RefreshPane();
+        }
+
+        string Preview(Letter l)
+        {
+            var text = (l.Body ?? "").Trim().Replace('\n', ' ');
+            if (text.Length > 60) text = text.Substring(0, 60).TrimEnd() + "…";
+            if (text.Length == 0 && l.Items.Count > 0) return ItemsText(l);
+            return text.Length == 0 ? "(no message)" : text;
+        }
+
+        string ItemsText(Letter l) =>
+            string.Join(", ", l.Items.Select(it => $"{holdings.Type(it.TypeId).Name} × {it.Quantity}"));
+
+        // ---- Right-hand pane ----
+
+        void RefreshPane()
+        {
+            pane.Clear();
+            takeButton = sendButton = null;
+            hint = counter = null;
+            attachRows = null;
+            recipientChips.Clear();
+
+            if (writing) BuildCompose();
+            else if (mailbox.Letter(selected) is { } letter) BuildLetter(letter);
+            else pane.Add(Text("Pick a letter to read it.", "pl-empty"));
+            UpdateReach();
+        }
+
+        void BuildLetter(Letter l)
+        {
+            pane.Add(Text(l.FromName, "pl-title"));
+            var from = string.IsNullOrEmpty(l.FromAddress) ? "" : l.FromAddress + "  ·  ";
+            pane.Add(Text($"{from}Arrived {When(l.DeliveredAtMs)}", "pl-dim"));
+
+            var scroll = new ScrollView();
+            scroll.AddToClassList("pl-mail__body");
+            scroll.Add(Text(string.IsNullOrEmpty(l.Body) ? "(no message)" : l.Body, "pl-mail__text"));
+            pane.Add(scroll);
 
             if (l.Items.Count > 0)
             {
-                GUILayout.Label("Enclosed: " + string.Join(", ", l.Items.Select(it => $"{holdings.Type(it.TypeId).Name} × {it.Quantity}")));
-                GUI.enabled = atMailbox;
-                if (GUILayout.Button(atMailbox ? "Take items into your backpack" : "Take items (at your mailbox)")) mailbox.TakeItems(l.Id);
-                GUI.enabled = true;
+                pane.Add(Text("ENCLOSED", "pl-caps"));
+                var tags = new VisualElement();
+                tags.AddToClassList("pl-chips");
+                foreach (var it in l.Items) tags.Add(Text($"{holdings.Type(it.TypeId).Name} × {it.Quantity}", "pl-tag"));
+                pane.Add(tags);
             }
 
-            GUILayout.BeginHorizontal();
-            if (!string.IsNullOrEmpty(l.FromAddress) && GUILayout.Button("Reply", GUILayout.Width(80)))
+            var actions = Actions();
+            if (!string.IsNullOrEmpty(l.FromAddress))
             {
-                StartWriting();
-                toHouse = HouseNumber(l.FromAddress);
+                actions.Add(Btn("Reply", () =>
+                {
+                    StartWriting();
+                    toHouse = HouseNumber(l.FromAddress);
+                    RefreshList();
+                    RefreshPane();
+                }, primary: true));
             }
-            GUILayout.FlexibleSpace();
-            GUI.enabled = l.Items.Count == 0;
-            if (GUILayout.Button(new GUIContent("Throw away", l.Items.Count > 0 ? "Take the items out first" : ""), GUILayout.Width(90)))
-                mailbox.Delete(l.Id);
-            GUI.enabled = true;
-            GUILayout.EndHorizontal();
+            if (l.Items.Count > 0) actions.Add(takeButton = Btn("Take items", () => mailbox.TakeItems(l.Id)));
+            hint = Text("", "pl-mail__hint");
+            hint.style.marginLeft = 10;
+            actions.Add(hint);
+            var toss = Btn("Throw away", () => mailbox.Delete(l.Id));
+            toss.SetEnabled(l.Items.Count == 0);
+            toss.tooltip = l.Items.Count > 0 ? "Take the items out first" : "";
+            actions.Add(toss);
+            pane.Add(actions);
         }
 
-        void DrawCompose(bool atMailbox)
+        void BuildCompose()
         {
-            GUILayout.Label("To:", bold);
+            pane.Add(Text("New letter", "pl-title"));
+
+            pane.Add(Text("TO", "pl-caps"));
             var neighbors = neighborhood.Plots
                 .Where(p => !string.IsNullOrEmpty(p.OwnerId) && !p.IsHome)
                 .OrderBy(p => p.HouseNumber).ToList();
-            if (neighbors.Count == 0) GUILayout.Label("Nobody else lives on your street yet.");
-            GUILayout.BeginHorizontal();
-            var column = 0;
+            if (neighbors.Count == 0) pane.Add(Text("Nobody else lives on your street yet.", "pl-dim"));
+            var chips = new VisualElement();
+            chips.AddToClassList("pl-chips");
             foreach (var p in neighbors)
             {
-                if (column++ == 3)
+                var number = p.HouseNumber;
+                var chip = new Button { text = $"{number}  {p.OwnerName}", userData = number };
+                chip.AddToClassList("pl-chip");
+                chip.clicked += () =>
                 {
-                    GUILayout.EndHorizontal();
-                    GUILayout.BeginHorizontal();
-                    column = 1;
-                }
-                var chosen = GUILayout.Toggle(toHouse == p.HouseNumber, $"{p.HouseNumber}: {p.OwnerName}", GUI.skin.button, GUILayout.Width(140));
-                if (chosen) toHouse = p.HouseNumber;
+                    toHouse = number;
+                    UpdateChips();
+                    UpdateSendState();
+                };
+                recipientChips.Add(chip);
+                chips.Add(chip);
             }
-            GUILayout.EndHorizontal();
+            pane.Add(chips);
+            UpdateChips();
 
-            GUILayout.Label($"Message ({body.Length}/{MaxBody}):", bold);
-            body = GUILayout.TextArea(body, MaxBody, GUILayout.Height(90));
+            var messageHead = HStack();
+            messageHead.Add(Text("MESSAGE", "pl-caps"));
+            messageHead.Add(new VisualElement { pickingMode = PickingMode.Ignore, style = { flexGrow = 1 } });
+            counter = Text("", "pl-dim");
+            messageHead.Add(counter);
+            pane.Add(messageHead);
+            var message = new TextField { multiline = true, maxLength = MaxBody, value = body };
+            message.AddToClassList("pl-field");
+            message.AddToClassList("pl-mail__message");
+            message.RegisterValueChangedCallback(e =>
+            {
+                body = e.newValue ?? "";
+                UpdateSendState();
+            });
+            pane.Add(message);
 
-            GUILayout.Label("Enclose from your backpack (how many of each):", bold);
-            var backpack = holdings.OfKind(ContainerKind.Backpack);
-            attachScroll = GUILayout.BeginScrollView(attachScroll, GUILayout.Height(80));
-            var stacks = backpack == null ? new List<Item>() : holdings.In(backpack).ToList();
-            if (stacks.Count == 0) GUILayout.Label("Your backpack is empty.");
+            pane.Add(Text("ENCLOSE FROM YOUR BACKPACK", "pl-caps"));
+            var attachScroll = new ScrollView();
+            attachScroll.AddToClassList("pl-mail__attach");
+            attachRows = attachScroll.contentContainer;
+            pane.Add(attachScroll);
+            BuildAttachRows();
+
+            var actions = Actions();
+            hint = Text("", "pl-mail__hint");
+            actions.Add(hint);
+            actions.Add(Btn("Cancel", () =>
+            {
+                writing = false;
+                RefreshList();
+                RefreshPane();
+            }));
+            actions.Add(sendButton = Btn("Send", SendLetter, primary: true));
+            pane.Add(actions);
+
+            message.schedule.Execute(() => message.Focus());
+        }
+
+        void BuildAttachRows()
+        {
+            attachRows.Clear();
+            var stacks = BackpackStacks();
+            if (stacks.Count == 0) attachRows.Add(Text("Your backpack is empty.", "pl-dim"));
             foreach (var it in stacks)
             {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label($"{holdings.Type(it.TypeId).Name} (have {it.Quantity})", GUILayout.Width(200));
-                attach.TryGetValue(it.Id, out var text);
-                attach[it.Id] = GUILayout.TextField(text ?? "", 7, GUILayout.Width(50));
-                if (GUILayout.Button("All", GUILayout.Width(40))) attach[it.Id] = it.Quantity.ToString();
-                GUILayout.EndHorizontal();
-            }
-            GUILayout.EndScrollView();
+                var row = new VisualElement();
+                row.AddToClassList("pl-mail__attach-row");
+                var name = Text(holdings.Type(it.TypeId).Name, "pl-grow");
+                row.Add(name);
+                row.Add(Text($"have {it.Quantity}", "pl-dim"));
 
-            var items = Attachments(stacks);
-            GUILayout.BeginHorizontal();
-            if (items.Count > MaxAttachments) GUILayout.Label($"At most {MaxAttachments} kinds of item per letter.");
-            else if (!atMailbox) GUILayout.Label("Walk to your mailbox to send.");
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Cancel", GUILayout.Width(70))) writing = false;
-            GUI.enabled = atMailbox && toHouse != 0 && items.Count <= MaxAttachments &&
-                          (body.Trim().Length > 0 || items.Count > 0);
-            if (GUILayout.Button("Send", GUILayout.Width(70)))
-            {
-                mailbox.Send(toHouse, body, items);
-                writing = false;
+                attach.TryGetValue(it.Id, out var text);
+                var qty = new TextField { maxLength = 7, value = text ?? "" };
+                qty.AddToClassList("pl-field");
+                qty.AddToClassList("pl-mail__qty");
+                var id = it.Id;
+                qty.RegisterValueChangedCallback(e =>
+                {
+                    attach[id] = e.newValue;
+                    UpdateSendState();
+                });
+                row.Add(qty);
+                var quantity = it.Quantity;
+                var all = Btn("All", () => qty.value = quantity.ToString());
+                all.AddToClassList("pl-btn--small");
+                row.Add(all);
+                attachRows.Add(row);
             }
-            GUI.enabled = true;
-            GUILayout.EndHorizontal();
+        }
+
+        void UpdateChips()
+        {
+            foreach (var chip in recipientChips) chip.EnableInClassList("pl-chip--on", (int)chip.userData == toHouse);
+        }
+
+        void SendLetter()
+        {
+            var items = Attachments(BackpackStacks());
+            mailbox.Send(toHouse, body, items);
+            writing = false;
+            RefreshList();
+            RefreshPane();
+        }
+
+        /// <summary>Updates everything that depends on whether the player is at their mailbox.</summary>
+        void UpdateReach()
+        {
+            var unread = mailbox.UnreadCount;
+            var where = atMailbox ? "at your mailbox" : "away from your mailbox";
+            window.Context = unread > 0 ? $"{unread} unread  ·  {where}" : where;
+
+            if (takeButton != null) takeButton.SetEnabled(atMailbox);
+            if (!writing && hint != null)
+                hint.text = takeButton != null && !atMailbox ? "Walk to your mailbox to take the items." : "";
+            UpdateSendState();
+        }
+
+        void UpdateSendState()
+        {
+            if (counter != null) counter.text = $"{body.Length} / {MaxBody}";
+            if (sendButton == null) return;
+            var items = Attachments(BackpackStacks());
+            sendButton.SetEnabled(atMailbox && toHouse != 0 && items.Count <= MaxAttachments &&
+                                  (body.Trim().Length > 0 || items.Count > 0));
+            hint.text = items.Count > MaxAttachments ? $"At most {MaxAttachments} kinds of item per letter."
+                : !atMailbox ? "Walk to your mailbox to send."
+                : toHouse == 0 ? "Pick who it goes to."
+                : "";
         }
 
         void StartWriting()
@@ -265,15 +420,59 @@ namespace Porchlight.Client.Mail
             attach.Clear();
         }
 
+        List<Item> BackpackStacks()
+        {
+            var backpack = holdings.OfKind(ContainerKind.Backpack);
+            return backpack == null ? new List<Item>() : holdings.In(backpack).ToList();
+        }
+
         List<MailAttachment> Attachments(List<Item> stacks)
         {
-            var list = new List<MailAttachment>();
+            var result = new List<MailAttachment>();
             foreach (var it in stacks)
             {
                 if (!attach.TryGetValue(it.Id, out var text) || !long.TryParse(text, out var q) || q <= 0) continue;
-                list.Add(new MailAttachment { ItemId = it.Id, Quantity = Math.Min(q, it.Quantity) });
+                result.Add(new MailAttachment { ItemId = it.Id, Quantity = Math.Min(q, it.Quantity) });
             }
-            return list;
+            return result;
+        }
+
+        // ---- Small builders ----
+
+        static Label Text(string text, string cls)
+        {
+            var label = new Label(text);
+            if (!string.IsNullOrEmpty(cls)) label.AddToClassList(cls);
+            return label;
+        }
+
+        static VisualElement HStack()
+        {
+            var e = new VisualElement();
+            e.AddToClassList("pl-hstack");
+            return e;
+        }
+
+        static VisualElement Actions()
+        {
+            var e = new VisualElement();
+            e.AddToClassList("pl-actions");
+            return e;
+        }
+
+        static VisualElement Dot()
+        {
+            var e = new VisualElement { pickingMode = PickingMode.Ignore };
+            e.AddToClassList("pl-dot");
+            return e;
+        }
+
+        static Button Btn(string text, Action click, bool primary = false)
+        {
+            var b = new Button(click) { text = text };
+            b.AddToClassList("pl-btn");
+            if (primary) b.AddToClassList("pl-btn--primary");
+            return b;
         }
 
         /// <summary>The house number at the start of an address such as "3 Elm Street".</summary>

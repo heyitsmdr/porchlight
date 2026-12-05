@@ -3,6 +3,7 @@ using Porchlight.Client.DevTools;
 using Porchlight.Client.Economy;
 using Porchlight.Client.Mail;
 using Porchlight.Client.Networking;
+using Porchlight.Client.UI;
 using Porchlight.Client.World;
 using UnityEngine;
 
@@ -31,6 +32,7 @@ namespace Porchlight.Client
             var client = gameObject.AddComponent<NeighborhoodClient>();
             client.Configure(url, name, DevIdentity.Token(who));
 
+            UiRoot.Create(transform); // before anything registers a window
             var gestures = gameObject.AddComponent<PointerGestures>();
 
             var neighborhood = new GameObject("Neighborhood").AddComponent<NeighborhoodView>();
@@ -58,6 +60,7 @@ namespace Porchlight.Client
                 cam = new GameObject("Main Camera").AddComponent<Camera>();
                 cam.tag = "MainCamera";
             }
+            gameObject.AddComponent<BackdropBlur>().Bind(cam);
             var timeOfDay = gameObject.AddComponent<TimeOfDay>();
             timeOfDay.Bind(cam);
             gameObject.AddComponent<DevConsole>();
