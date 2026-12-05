@@ -16,6 +16,8 @@ namespace Porchlight.Client.Mail
     {
         NeighborhoodClient client;
         readonly Dictionary<long, Letter> letters = new Dictionary<long, Letter>();
+        bool inUse;      // the mail window is open
+        bool? reported;  // what the server was last told; null since (re)connecting
 
         /// <summary>Raised whenever the mailbox changes.</summary>
         public event Action Changed;
@@ -47,6 +49,8 @@ namespace Porchlight.Client.Mail
             letters.Clear();
             foreach (var l in welcome.Mail) letters[l.Id] = l;
             Changed?.Invoke();
+            reported = null; // a new session starts with the mail closed
+            if (inUse) ReportInUse();
         }
 
         void OnMail(MailUpdate update)
@@ -81,5 +85,22 @@ namespace Porchlight.Client.Mail
 
         public void Delete(long letterId) =>
             client.Send(new ClientMessage { DeleteLetter = new DeleteLetter { LetterId = letterId } });
+
+        /// <summary>
+        /// Says whether the mail window is open. The server opens the
+        /// mailbox's door for everyone while it is and the player is at the
+        /// mailbox. Safe to call every frame; only changes are sent.
+        /// </summary>
+        public void SetInUse(bool open)
+        {
+            inUse = open;
+            if (reported != open && (reported != null || open)) ReportInUse();
+        }
+
+        void ReportInUse()
+        {
+            reported = inUse;
+            client.Send(new ClientMessage { UseMailbox = new UseMailbox { Open = inUse } });
+        }
     }
 }

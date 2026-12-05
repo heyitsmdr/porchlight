@@ -69,6 +69,7 @@ type Neighborhood struct {
 	sessions  map[*Session]struct{}
 	online    map[string]*Session  // player ID to their current session
 	residents map[string]*Resident // player ID to where they are, online or not
+	usingMail map[string]bool      // player IDs with their mail window open
 
 	// Holdings of everyone who lives here, by player ID.
 	wallets     map[string]*Wallet
@@ -202,6 +203,9 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 		return nil, err
 	}
 	n.restoreMail(s, now)
+	for _, p := range n.plots {
+		n.refreshMailbox(p) // nobody is connected yet, so this only sets it
+	}
 	return n, nil
 }
 
@@ -231,6 +235,7 @@ func newNeighborhood(cfg Config, id, street string, w, h int) *Neighborhood {
 		sessions:    make(map[*Session]struct{}),
 		online:      make(map[string]*Session),
 		residents:   make(map[string]*Resident),
+		usingMail:   make(map[string]bool),
 	}
 }
 
@@ -495,12 +500,17 @@ func (n *Neighborhood) handle(in intent) {
 		err = n.takeLetterItems(player, m.TakeLetterItems.LetterId)
 	case *pb.ClientMessage_DeleteLetter:
 		err = n.deleteLetter(player, m.DeleteLetter.LetterId)
+	case *pb.ClientMessage_UseMailbox:
+		n.useMailbox(player, m.UseMailbox.Open)
 	case *pb.ClientMessage_Join:
 		// already joined; ignore repeats
 	}
 	if err != nil {
 		n.sendError(in.session, err.Error())
 	}
+	// Reading mail, walking off and opening or closing the mail window can
+	// all change how the player's mailbox looks.
+	n.refreshMailbox(n.homeOf(player.ID))
 }
 
 func (n *Neighborhood) plant(player Player, m *pb.PlantSeed, now time.Time) error {
@@ -615,6 +625,8 @@ func (n *Neighborhood) drop(s *Session) {
 		return
 	}
 	delete(n.online, s.Player.ID)
+	delete(n.usingMail, s.Player.ID)
+	n.refreshMailbox(n.homeOf(s.Player.ID))
 	n.log.Info("player left", "player", s.Player.Name, "players", len(n.sessions))
 	n.broadcast(&pb.ServerMessage{Msg: &pb.ServerMessage_PlayerLeft{PlayerLeft: &pb.PlayerLeft{PlayerId: s.Player.ID}}})
 }

@@ -204,6 +204,10 @@ func TestIdentityAndPersistence(t *testing.T) {
 	if u := a.recv().GetPlotUpdate(); u == nil || u.Plot.Id != wb.HomePlotId || u.Plot.OwnerName != "Bob" {
 		t.Fatalf("want Bob's plot update, got %v", u)
 	}
+	// His welcome letter arrives at once, so his mailbox flag goes up.
+	if u := a.recv().GetPlotUpdate(); u == nil || u.Plot.Id != wb.HomePlotId || !u.Plot.MailFlagUp {
+		t.Fatalf("want Bob's mailbox flag up, got %v", u)
+	}
 	if j := a.recv().GetPlayerJoined(); j == nil || j.Player.Name != "Bob" {
 		t.Fatalf("want Bob to come online, got %v", j)
 	}
@@ -299,6 +303,7 @@ func TestStreetPresenceAndMovement(t *testing.T) {
 		t.Fatalf("Bob isn't in his own player list: %v", wb.Players)
 	}
 	a.recv() // Bob's plot update
+	a.recv() // Bob's mailbox flag goes up for his welcome letter
 	a.recv() // Bob joined
 
 	// A small step is passed on to Alice.

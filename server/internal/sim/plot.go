@@ -106,6 +106,10 @@ type Plot struct {
 
 	// GrowTimes maps crop kinds to how long they take to ripen.
 	GrowTimes map[string]time.Duration
+
+	// How the mailbox looks to everyone, as last reported. Worked out from
+	// the owner's mail and whereabouts, so it isn't saved.
+	mailFlagUp, mailboxOpen bool
 }
 
 // NewPlot makes an empty plot.

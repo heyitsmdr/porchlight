@@ -236,3 +236,104 @@ func TestMailSurvivesSnapshot(t *testing.T) {
 		t.Fatal("restored letter should still be delivered on time")
 	}
 }
+
+func useMailboxMsg(open bool) *pb.ClientMessage {
+	return &pb.ClientMessage{Msg: &pb.ClientMessage_UseMailbox{UseMailbox: &pb.UseMailbox{Open: open}}}
+}
+
+// mailboxSeen returns the last mailbox state reported to s for a plot, and
+// whether any was reported.
+func (e *econ) mailboxSeen(s *Session, plotID int) (flagUp, open, reported bool) {
+	for _, m := range e.drain(s) {
+		if u := m.GetPlotUpdate(); u != nil && int(u.Plot.Id) == plotID {
+			flagUp, open, reported = u.Plot.MailFlagUp, u.Plot.MailboxOpen, true
+		}
+	}
+	return flagUp, open, reported
+}
+
+func TestMailboxFlagIsSeenByNeighbors(t *testing.T) {
+	e := newEcon(t)
+	alice := e.join("Alice")
+	aliceHome := e.n.homeOf(alice.Player.ID)
+	if !aliceHome.mailFlagUp {
+		t.Fatal("Alice's flag should be up for her unread welcome letter")
+	}
+
+	bob := e.join("Bob")
+	if p := e.n.plotToProto(aliceHome, e.now); !p.MailFlagUp || p.MailboxOpen {
+		t.Fatalf("a newcomer should see Alice's flag up and door shut: %v", p)
+	}
+	e.drain(bob)
+
+	// Reading her only letter lowers the flag for everyone.
+	letter := e.n.mailboxOf(alice.Player.ID)[0]
+	e.do(alice, &pb.ClientMessage{Msg: &pb.ClientMessage_OpenLetter{OpenLetter: &pb.OpenLetter{LetterId: letter.ID}}})
+	if flag, _, ok := e.mailboxSeen(bob, aliceHome.ID); !ok || flag {
+		t.Fatalf("Bob should see Alice's flag go down (reported %v, flag %v)", ok, flag)
+	}
+
+	// An intent that changes nothing about the mailbox sends no plot update.
+	e.do(alice, useMailboxMsg(false))
+	if _, _, ok := e.mailboxSeen(bob, aliceHome.ID); ok {
+		t.Fatal("no change should send no plot update")
+	}
+
+	// The flag isn't saved; a restored neighborhood works it out from the mail.
+	e.n.townLetter(bob.Player.ID, LetterRentDue, "Rent is due.")
+	restored, err := Restore(Config{Now: func() time.Time { return e.now }, Log: e.n.log}, e.n.snapshot())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if restored.homeOf(alice.Player.ID).mailFlagUp {
+		t.Fatal("Alice read all her mail; her flag should stay down after a restore")
+	}
+	if !restored.homeOf(bob.Player.ID).mailFlagUp {
+		t.Fatal("Bob has unread mail; his flag should be up after a restore")
+	}
+}
+
+func TestMailboxDoorOpensOnlyAtTheMailbox(t *testing.T) {
+	e := newEcon(t)
+	alice, bob := e.join("Alice"), e.join("Bob")
+	aliceHome := e.n.homeOf(alice.Player.ID)
+	e.drain(bob)
+
+	// Mail open away from the mailbox: the door stays shut.
+	e.standAt(alice, 100, 100)
+	e.do(alice, useMailboxMsg(true))
+	if _, _, ok := e.mailboxSeen(bob, aliceHome.ID); ok || aliceHome.mailboxOpen {
+		t.Fatal("the door shouldn't open away from the mailbox")
+	}
+
+	// At the mailbox it opens, and Bob sees it.
+	e.atDoor(alice)
+	e.do(alice, useMailboxMsg(true))
+	if _, open, ok := e.mailboxSeen(bob, aliceHome.ID); !ok || !open {
+		t.Fatal("Bob should see Alice's mailbox open")
+	}
+
+	// Walking away closes it.
+	e.standAt(alice, 100, 100)
+	e.do(alice, useMailboxMsg(true))
+	if _, open, ok := e.mailboxSeen(bob, aliceHome.ID); !ok || open {
+		t.Fatal("the door should close when Alice walks away")
+	}
+
+	// Closing the mail window closes it.
+	e.atDoor(alice)
+	e.do(alice, useMailboxMsg(true))
+	e.drain(bob)
+	e.do(alice, useMailboxMsg(false))
+	if _, open, ok := e.mailboxSeen(bob, aliceHome.ID); !ok || open {
+		t.Fatal("the door should close with the mail window")
+	}
+
+	// So does going offline.
+	e.do(alice, useMailboxMsg(true))
+	e.drain(bob)
+	e.n.drop(alice)
+	if _, open, ok := e.mailboxSeen(bob, aliceHome.ID); !ok || open {
+		t.Fatal("the door should close when Alice goes offline")
+	}
+}

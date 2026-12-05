@@ -28,6 +28,7 @@ message ClientMessage {
     OpenLetter open_letter = 11;
     TakeLetterItems take_letter_items = 12;
     DeleteLetter delete_letter = 13;
+    UseMailbox use_mailbox = 14;
   }
 }
 
@@ -165,6 +166,13 @@ message TakeLetterItems {
 // Throws a letter away. Refused while it still holds items.
 message DeleteLetter {
   int64 letter_id = 1;
+}
+
+// Says whether the player has their mail open. While it is open and the
+// player is at their own mailbox, the server shows the mailbox's door open
+// to everyone. Send it again whenever the mail window opens or closes.
+message UseMailbox {
+  bool open = 1;
 }
 
 // ---- Server state ----
@@ -399,6 +407,11 @@ message Plot {
   float door_x = 13;
   float door_z = 14;
   float storage_reach = 15;
+  // The mailbox, as everyone on the street sees it: the flag is up while
+  // the owner has unread mail, and the door is open while they are at the
+  // mailbox with their mail open. Decided by the server.
+  bool mail_flag_up = 16;
+  bool mailbox_open = 17;
 }
 
 message Tile {
@@ -433,7 +446,7 @@ message TileUpdate {
 }
 
 // Sent when something about a plot other than its tiles changes, such as a
-// new owner moving in.
+// new owner moving in or their mailbox flag going up.
 message PlotUpdate {
   int64 server_time_ms = 1;
   Plot plot = 2;

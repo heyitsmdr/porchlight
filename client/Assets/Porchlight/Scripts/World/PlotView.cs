@@ -72,6 +72,8 @@ namespace Porchlight.Client.World
             OwnerId = plot.OwnerId;
             OwnerName = plot.OwnerName;
             house.SetOccupied(!string.IsNullOrEmpty(OwnerId));
+            house.SetMailFlag(plot.MailFlagUp);
+            house.SetMailboxOpen(plot.MailboxOpen);
             foreach (var tile in plot.Tiles) ApplyTile(tile);
             RefreshLabel();
         }
@@ -84,7 +86,6 @@ namespace Porchlight.Client.World
         /// <summary>Whether the owner is online: their porch light is on.</summary>
         public void SetOwnerHome(bool home) => house.SetPorchLight(home);
 
-        /// <summary>Raises the mailbox flag while the player has unread mail.</summary>
         public HouseView House => house;
 
         void RefreshLabel()

@@ -15,10 +15,10 @@ namespace Porchlight.Client.Mail
     /// mailbox on the left, the open letter or a new one on the right.
     /// Letters can be read anywhere; sending and taking attached items need
     /// the player at their mailbox, which the server checks. Also drives the
-    /// player's own mailbox: its flag is up while there is unread mail, its
-    /// door is open while this window is open and the player is within
-    /// reach, and it is the one mailbox that can be clicked. Placeholder
-    /// IMGUI until there is real UI.
+    /// player's own mailbox: it tells the server while this window is open,
+    /// and makes that mailbox the one that can be clicked. The server
+    /// decides the flag and door everyone sees. Placeholder IMGUI until
+    /// there is real UI.
     /// </summary>
     public sealed class MailWindow : MonoBehaviour
     {
@@ -30,7 +30,7 @@ namespace Porchlight.Client.Mail
         Holdings holdings;
         NeighborhoodView neighborhood;
         Transform player;
-        HouseView homeHouse;       // the player's house, whose mailbox this window drives
+        HouseView homeHouse;       // the player's house, whose mailbox can be clicked
         Interactable homeTarget;   // makes that mailbox clickable
 
         bool open;
@@ -83,10 +83,8 @@ namespace Porchlight.Client.Mail
             if (kb != null && kb.mKey.wasPressedThisFrame && !Hud.Typing) open = !open;
 
             BindHomeMailbox();
-            if (homeHouse == null) return;
-            homeHouse.SetMailFlag(mailbox != null && mailbox.UnreadCount > 0);
-            // The door is open while the player is using their mail within reach of the mailbox.
-            homeHouse.SetMailboxOpen(open && holdings.AtDoor(player.position));
+            // The server decides how the mailbox looks to everyone (see PlotView).
+            mailbox?.SetInUse(open);
         }
 
         /// <summary>
@@ -98,7 +96,6 @@ namespace Porchlight.Client.Mail
         {
             var house = neighborhood != null && neighborhood.Home != null ? neighborhood.Home.House : null;
             if (house == homeHouse) return;
-            if (homeHouse != null) homeHouse.SetMailboxOpen(false);
             if (homeTarget != null) Destroy(homeTarget);
             homeHouse = house;
             homeTarget = null;

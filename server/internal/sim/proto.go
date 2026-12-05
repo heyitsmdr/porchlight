@@ -27,6 +27,8 @@ func plotToProto(p *Plot, now time.Time) *pb.Plot {
 		HouseNumber: int32(p.Number),
 		OwnerId:     p.OwnerID,
 		OwnerName:   p.OwnerName,
+		MailFlagUp:  p.mailFlagUp,
+		MailboxOpen: p.mailboxOpen,
 	}
 	out.Tiles = make([]*pb.Tile, len(p.Tiles))
 	for i := range p.Tiles {

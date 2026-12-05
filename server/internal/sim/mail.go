@@ -263,6 +263,46 @@ func (n *Neighborhood) deliver(l *Letter) {
 	l.delivered = true
 	n.log.Info("mail delivered", "letter", l.ID, "from", l.FromName)
 	n.sendMailUpdate(l.ToID, &pb.MailUpdate{Letters: []*pb.Letter{letterToProto(l)}, Arrived: true})
+	n.refreshMailbox(n.homeOf(l.ToID))
+}
+
+// useMailbox records whether the player has their mail window open.
+func (n *Neighborhood) useMailbox(p Player, open bool) {
+	if open {
+		n.usingMail[p.ID] = true
+	} else {
+		delete(n.usingMail, p.ID)
+	}
+}
+
+// mailboxLook works out how a plot's mailbox looks to everyone: the flag
+// is up while the owner has unread mail, and the door is open while they
+// are online, have their mail open and stand at the mailbox.
+func (n *Neighborhood) mailboxLook(p *Plot) (flagUp, open bool) {
+	if p.OwnerID == "" {
+		return false, false
+	}
+	for _, l := range n.letters {
+		if l.ToID == p.OwnerID && l.delivered && !l.Read {
+			flagUp = true
+			break
+		}
+	}
+	open = n.usingMail[p.OwnerID] && n.online[p.OwnerID] != nil && n.atMailbox(p.OwnerID) == nil
+	return flagUp, open
+}
+
+// refreshMailbox tells everyone when a plot's mailbox changes how it looks.
+func (n *Neighborhood) refreshMailbox(p *Plot) {
+	if p == nil {
+		return
+	}
+	flagUp, open := n.mailboxLook(p)
+	if flagUp == p.mailFlagUp && open == p.mailboxOpen {
+		return
+	}
+	p.mailFlagUp, p.mailboxOpen = flagUp, open
+	n.broadcastPlot(p)
 }
 
 func (n *Neighborhood) openLetter(p Player, id int64) error {

@@ -313,6 +313,7 @@ Every house has a mailbox that sends and receives items with anyone in the game.
 - Players can take the post office job, or gigs delivering mail, with the NPC worker as the floor when nobody does.
 - Double-clicking your mailbox opens your mail. Right-clicking it offers Check Mail and Send Mail.
 - The mailbox door opens while you are reading or writing mail within reach of your mailbox. It closes when you close the mail window or walk away. Walking away leaves the window open, but sending and taking items wait until you are back in reach.
+- Neighbors see your mailbox as you do. The flag goes up on your house while you have unread mail, and the door is open while you are using your mail at the mailbox. The server decides both, so everyone on the street sees the same thing.
 - Later, players can customize their mailbox, such as its colour and style. This is shelved as a future quality-of-life feature.
 
 **Proposed**
@@ -321,7 +322,6 @@ Every house has a mailbox that sends and receives items with anyone in the game.
 - Mail takes real time to arrive, scaled by distance: quick within a neighborhood, about an hour across a zone, longer across a region.
 - Letters can be read from anywhere, including the glance window. Only sending and taking items need you at the mailbox. The prototype works this way.
 - New residents get a welcome letter. The prototype sends one.
-- The mailbox flag goes up on your house while you have unread mail. The prototype does this.
 - A mailbox holds a limited number of letters. Sending to a full mailbox is refused, except for letters from the town.
 - Attached items stay with the letter until the recipient takes them, and a letter can't be thrown away while it still holds items.
 - Coins can be sent by mail, so neighbors can pay each other for trades.
