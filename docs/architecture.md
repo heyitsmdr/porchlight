@@ -66,7 +66,7 @@ How the slice works:
 
 ### Nightly builds
 
-`.github/workflows/nightly.yml` builds the Windows client every night at 09:00 UTC and uploads it to a Steam branch. It can also be run by hand from the Actions tab, with or without the upload.
+`.github/workflows/nightly.yml` builds the Windows client every night at 09:17 UTC (off the hour, since GitHub drops scheduled runs on the hour under load) and uploads it to a Steam branch. It can also be run by hand from the Actions tab, with or without the upload.
 
 - **Skipping:** a scheduled run builds only if `main` has changed since the last successful nightly. A failed run is retried the next night.
 - **Build:** GameCI's `unity-builder` runs Unity in batch mode inside GameCI's Docker image for the version in `ProjectVersion.txt`, on a GitHub-hosted Linux runner. It builds the scenes enabled in Build Settings as `Porchlight.exe`, with the Mono scripting backend (IL2CPP for Windows would need a Windows runner). Only the client's LFS files are pulled, so art sources and videos don't use LFS bandwidth. Unity's `Library/` is cached between runs. The build is kept as a workflow artifact for 3 days.

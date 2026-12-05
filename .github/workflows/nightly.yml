@@ -17,7 +17,7 @@ name: Nightly
 
 on:
   schedule:
-    - cron: "0 9 * * *" # 09:00 UTC, early morning in the US
+    - cron: "17 9 * * *" # 09:17 UTC, early morning in the US; off the hour, when GitHub drops scheduled runs under load
   workflow_dispatch:
     inputs:
       upload:
