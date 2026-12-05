@@ -1794,8 +1794,8 @@ type ItemType struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// Space one unit takes, in millilitres.
-	VolumeMl      int64 `protobuf:"varint,3,opt,name=volume_ml,json=volumeMl,proto3" json:"volume_ml,omitempty"`
+	// What one unit weighs, in grams. Clients show pounds and ounces.
+	WeightG       int64 `protobuf:"varint,4,opt,name=weight_g,json=weightG,proto3" json:"weight_g,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1844,19 +1844,20 @@ func (x *ItemType) GetName() string {
 	return ""
 }
 
-func (x *ItemType) GetVolumeMl() int64 {
+func (x *ItemType) GetWeightG() int64 {
 	if x != nil {
-		return x.VolumeMl
+		return x.WeightG
 	}
 	return 0
 }
 
 type Container struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Kind          ContainerKind          `protobuf:"varint,2,opt,name=kind,proto3,enum=porchlight.v1.ContainerKind" json:"kind,omitempty"`
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	CapacityMl    int64                  `protobuf:"varint,4,opt,name=capacity_ml,json=capacityMl,proto3" json:"capacity_ml,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Kind  ContainerKind          `protobuf:"varint,2,opt,name=kind,proto3,enum=porchlight.v1.ContainerKind" json:"kind,omitempty"`
+	Name  string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	// The most weight the container holds, in grams.
+	CapacityG     int64 `protobuf:"varint,5,opt,name=capacity_g,json=capacityG,proto3" json:"capacity_g,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1912,9 +1913,9 @@ func (x *Container) GetName() string {
 	return ""
 }
 
-func (x *Container) GetCapacityMl() int64 {
+func (x *Container) GetCapacityG() int64 {
 	if x != nil {
-		return x.CapacityMl
+		return x.CapacityG
 	}
 	return 0
 }
@@ -3670,17 +3671,17 @@ const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\x05items\x18\f \x03(\v2\x13.porchlight.v1.ItemR\x05items\x12-\n" +
 	"\x06wallet\x18\r \x01(\v2\x15.porchlight.v1.WalletR\x06wallet\x12)\n" +
 	"\x05shops\x18\x0e \x03(\v2\x13.porchlight.v1.ShopR\x05shops\x12)\n" +
-	"\x04mail\x18\x0f \x03(\v2\x15.porchlight.v1.LetterR\x04mailJ\x04\b\x02\x10\x03\"K\n" +
+	"\x04mail\x18\x0f \x03(\v2\x15.porchlight.v1.LetterR\x04mailJ\x04\b\x02\x10\x03\"Z\n" +
 	"\bItemType\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
-	"\tvolume_ml\x18\x03 \x01(\x03R\bvolumeMl\"\x82\x01\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
+	"\bweight_g\x18\x04 \x01(\x03R\aweightGJ\x04\b\x03\x10\x04R\tvolume_ml\"\x93\x01\n" +
 	"\tContainer\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x120\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1c.porchlight.v1.ContainerKindR\x04kind\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1f\n" +
-	"\vcapacity_ml\x18\x04 \x01(\x03R\n" +
-	"capacityMl\"n\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"capacity_g\x18\x05 \x01(\x03R\tcapacityGJ\x04\b\x04\x10\x05R\vcapacity_ml\"n\n" +
 	"\x04Item\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x17\n" +
 	"\atype_id\x18\x02 \x01(\tR\x06typeId\x12\x1a\n" +

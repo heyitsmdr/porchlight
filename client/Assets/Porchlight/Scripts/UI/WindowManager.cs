@@ -25,6 +25,9 @@ namespace Porchlight.Client.UI
 
         public static IReadOnlyList<Window> Windows => windows;
 
+        /// <summary>Space kept clear on the left of the screen, for the <see cref="Rail"/>.</summary>
+        public static float LeftInset { get; set; }
+
         /// <summary>Whether any window is open, so the backdrop blur is worth rendering.</summary>
         public static bool AnyOpen => windows.Any(w => w.IsOpen);
 
@@ -33,6 +36,7 @@ namespace Porchlight.Client.UI
         {
             backdrop = texture;
             foreach (var w in windows) w.SetBackdrop(texture);
+            Frosted.SetBackdrop(texture);
         }
 
         /// <summary>Raised when a window opens, closes or takes focus.</summary>
@@ -42,7 +46,9 @@ namespace Porchlight.Client.UI
         {
             layer = windowLayer;
             windows.Clear();
+            Frosted.Reset();
             focused = null;
+            LeftInset = 0f;
             Changed = null;
             layer.RegisterCallback<GeometryChangedEvent>(_ =>
             {

@@ -297,7 +297,7 @@ func TestFullBackpackLeavesCropGrowing(t *testing.T) {
 	plot := int32(e.n.homeOf(s.Player.ID).ID)
 	e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_PlantSeed{PlantSeed: &pb.PlantSeed{PlotId: plot, CropKind: "tomato"}}})
 	bp := inv.OfKind(Backpack)
-	free := (bp.Kind.CapacityML() - inv.Used(bp)) / 500
+	free := (bp.Kind.CapacityG() - inv.Used(bp)) / ounces(6)
 	inv.Add(bp, "tomato", free)
 	e.now = e.now.Add(time.Minute)
 	e.drain(s)

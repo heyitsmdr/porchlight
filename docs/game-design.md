@@ -282,7 +282,8 @@ Everything a player owns sits somewhere specific, and managing it is a deep syst
 - Inventory is a full system with deep management, not a simple bag.
 - Every item stack has its own identity, an item type, a quantity and a location. Items are tracked individually by the server.
 - Items live in containers. Each player has a backpack they carry and storage at their house.
-- Containers have a capacity measured by volume, and each item type has a volume per unit.
+- Containers have a capacity measured by weight, and each item type has a weight per unit. Every item needs a weight. Weight was chosen over volume because measuring solid goods like tomatoes in gallons or litres feels wrong.
+- The first capacities: a backpack holds 30 lb, house storage 500 lb, and a tomato weighs 6 oz.
 - Location matters. The backpack can be used anywhere, but house storage can only be used while standing at your own house. Selling and buying happen from the backpack at the shop.
 - Players can move items between containers, split stacks, merge stacks and stack everything in a container.
 - Harvested crops and purchases go into the backpack. Planting uses seeds from the backpack.
@@ -293,7 +294,8 @@ Everything a player owns sits somewhere specific, and managing it is a deep syst
 - Stacks only merge when type and quality match, once quality ratings exist.
 - Sheds, workshops and vehicles each have their own storage.
 - Shared storage for families and clubs, with per-member permissions.
-- Inventory search, filters and sorting by name, type, volume and value. Search and sorting by name, quantity and volume are in the first window.
+- Inventory search, filters and sorting by name, type, weight and value. Search and sorting by name, quantity and weight are in the first window.
+- Bulky but light items (a mattress, a canoe) may need a second limit, such as volume or a size class, on top of weight.
 - The inventory window lists what you carry, the storage near you (house now, later sheds and other storage), and your other storage greyed out as elsewhere. Drag stacks between containers to move them, or onto a matching stack to merge.
 
 ## Mail, trading and markets
@@ -414,19 +416,34 @@ The UI is a set of windows over the world, built from shared parts so each new s
 **Decided**
 
 - The UI takes its cues from EVE Online: snappy, modular, stylish and feature-rich, but kept minimal.
+- Dark panels with faint borders and soft rounded corners, frosted: windows, the rail and the top bar show a very slight blur of the world behind them, darkened. Plain transparency looks washed out over a bright daytime street. Buttons and fields are rounded too; sharp corners feel out of place in a cozy game.
 
 **Proposed**
 
-- Dark panels with thin borders and small corners, frosted: each window shows a very slight blur of the world behind it, darkened. Plain transparency looks washed out over a bright daytime street.
 - Mail and inventory are the first windows built on the shared window shell in the game.
 - One warm amber accent, the colour of a porch light. Other colours carry meaning only: green for gains, blue for water, red-orange for strain.
 - Condensed capitals for labels and window titles, a plain sans for body text, and figures in tabular numerals so columns line up.
 - Every window uses one shell: a header with icon, title, context, collapse and close; optional tabs; a content area; an optional footer. Windows can be dragged, collapsed, resized and snapped, and the focused window gets an amber top line. Layouts are saved.
 - A rail down the left edge opens and closes windows, with a hover label and hotkey for each, badges for unread items and a mark on open windows.
 - Fixed HUD pieces: address and breadcrumb top left; time, weather, solar, water, grid load and coins top right; a Nearby list and event feed on the right; the selected object bottom centre, with its actions as hotkeyed buttons; toasts bottom right.
+- Built so far in the game: the rail (inventory, wallet, mail, with an unread badge on mail), the address top left, the time and coins with the rent countdown top right (click the coins for the wallet), toasts for notices and errors, and a line while the server can't be reached. Solar, water and grid load join the top bar when those systems exist.
 - Selected objects in the world get corner brackets and a label, like EVE's targeting brackets.
 - Context menus use the same look, with the object's name as a header and the double-click action marked.
 - Glance mode reuses the same parts at a smaller size: a header bar, a small view of the street, and the feed.
+
+## Units
+
+Sizes are shown in US customary units everywhere in the game.
+
+**Decided**
+
+- Players see US customary units: pounds and ounces for weight, feet and miles for distance, square feet and acres for area, gallons for liquids such as water, and degrees Fahrenheit for temperature.
+- Gallons are for liquids only. Solid goods are measured by weight.
+- The server keeps exact whole-number metric amounts (grams for weight) and the client converts them for display, so the rules never round.
+
+**Proposed**
+
+- Under a pound, weights show in ounces ("6 oz"); from a pound up, in pounds with one decimal ("2.6 lb").
 
 ## Technology
 

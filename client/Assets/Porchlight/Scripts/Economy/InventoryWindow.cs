@@ -26,11 +26,14 @@ namespace Porchlight.Client.Economy
     {
         const float DragThreshold = 4f;
 
-        enum Sort { Name, Quantity, Volume }
+        enum Sort { Name, Quantity, Weight }
 
         Holdings holdings;
         Transform player;
         Window window;
+
+        /// <summary>The inventory's window, for the rail.</summary>
+        public Window Window => window;
 
         // Built once; refreshed in place so the search and amount fields keep focus.
         ScrollView containerList, rowList;
@@ -38,7 +41,7 @@ namespace Porchlight.Client.Economy
         Button stackAll, split, sell;
         Label status, capacity, reachHint;
         VisualElement capacityFill;
-        Button nameHead, qtyHead, volHead;
+        Button nameHead, qtyHead, weightHead;
 
         long selectedContainer; // 0 picks the backpack
         long selectedItem;
@@ -121,6 +124,7 @@ namespace Porchlight.Client.Economy
             amount.AddToClassList("pl-field");
             amount.AddToClassList("pl-inv__amount");
             amount.textEdition.placeholder = "all";
+            amount.DigitsOnly();
             amount.RegisterValueChangedCallback(_ => RefreshFooter());
             toolbar.Add(amount);
             stackAll = Btn("Stack all", () => holdings.StackAll(Current().Id));
@@ -134,10 +138,10 @@ namespace Porchlight.Client.Economy
             head.AddToClassList("pl-inv__cols");
             nameHead = Head("ITEM", Sort.Name, "pl-inv__col-name");
             qtyHead = Head("QTY", Sort.Quantity, "pl-inv__col-num");
-            volHead = Head("VOLUME", Sort.Volume, "pl-inv__col-vol");
+            weightHead = Head("WEIGHT", Sort.Weight, "pl-inv__col-weight");
             head.Add(nameHead);
             head.Add(qtyHead);
-            head.Add(volHead);
+            head.Add(weightHead);
             pane.Add(head);
 
             rowList = new ScrollView();
@@ -232,7 +236,7 @@ namespace Porchlight.Client.Economy
             var top = HStack();
             top.Add(Text(c.Name, "pl-inv__container-name"));
             var used = holdings.Used(c);
-            var pct = c.CapacityMl > 0 ? Mathf.RoundToInt(100f * used / c.CapacityMl) : 0;
+            var pct = c.CapacityG > 0 ? Mathf.RoundToInt(100f * used / c.CapacityG) : 0;
             top.Add(Text($"{pct}%", "pl-dim"));
             row.Add(top);
             row.Add(Text(Where(c, reachable), "pl-inv__container-sub"));
@@ -270,7 +274,7 @@ namespace Porchlight.Client.Economy
             stacks = sort switch
             {
                 Sort.Quantity => stacks.OrderBy(it => it.Quantity),
-                Sort.Volume => stacks.OrderBy(it => holdings.Type(it.TypeId).VolumeMl * it.Quantity),
+                Sort.Weight => stacks.OrderBy(it => holdings.Type(it.TypeId).WeightG * it.Quantity),
                 _ => stacks.OrderBy(it => holdings.Type(it.TypeId).Name),
             };
             var list = stacks.ToList();
@@ -282,7 +286,7 @@ namespace Porchlight.Client.Economy
 
             nameHead.text = "ITEM" + Arrow(Sort.Name);
             qtyHead.text = "QTY" + Arrow(Sort.Quantity);
-            volHead.text = "VOLUME" + Arrow(Sort.Volume);
+            weightHead.text = "WEIGHT" + Arrow(Sort.Weight);
             RefreshFooter();
         }
 
@@ -307,7 +311,7 @@ namespace Porchlight.Client.Economy
             name.Add(Text(type.Name, "pl-inv__item-name"));
             row.Add(name);
             row.Add(Text(it.Quantity.ToString("N0"), "pl-inv__col-num"));
-            row.Add(Text(Holdings.Litres(type.VolumeMl * it.Quantity), "pl-inv__col-vol"));
+            row.Add(Text(Units.Weight(type.WeightG * it.Quantity), "pl-inv__col-weight"));
             foreach (var child in row.Children()) child.pickingMode = PickingMode.Ignore;
 
             row.RegisterCallback<PointerDownEvent>(e => OnRowDown(e, row, it, reachable));
@@ -324,10 +328,10 @@ namespace Porchlight.Client.Economy
             var pos = player.position;
             var reachable = holdings.CanReach(c, pos);
             var used = holdings.Used(c);
-            var fill = c.CapacityMl > 0 ? Mathf.Clamp01(used / (float)c.CapacityMl) : 0f;
+            var fill = c.CapacityG > 0 ? Mathf.Clamp01(used / (float)c.CapacityG) : 0f;
 
-            window.Context = $"{c.Name}  ·  {Holdings.Litres(used)} / {Holdings.Litres(c.CapacityMl)}";
-            capacity.text = $"{Holdings.Litres(used)} / {Holdings.Litres(c.CapacityMl)}";
+            window.Context = $"{c.Name}  ·  {Units.Weight(used)} / {Units.Weight(c.CapacityG)}";
+            capacity.text = $"{Units.Weight(used)} / {Units.Weight(c.CapacityG)}";
             capacityFill.style.width = Length.Percent(fill * 100f);
             capacityFill.EnableInClassList("pl-bar__fill--full", fill > 0.9f);
 
@@ -335,7 +339,7 @@ namespace Porchlight.Client.Economy
             var type = it != null ? holdings.Type(it.TypeId) : null;
             status.text = it == null
                 ? "Drag a stack onto a container to move it, or onto a matching stack to merge."
-                : $"{type.Name} × {it.Quantity:N0}  ·  {Holdings.Litres(type.VolumeMl * it.Quantity)}";
+                : $"{type.Name} × {it.Quantity:N0}  ·  {Units.Weight(type.WeightG * it.Quantity)}";
 
             stackAll.SetEnabled(reachable && holdings.In(c).Any());
             split.SetEnabled(reachable && it != null && it.Quantity > 1);

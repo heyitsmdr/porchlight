@@ -22,15 +22,19 @@ func TestInventoryAddMergesAndRespectsCapacity(t *testing.T) {
 	if items := inv.In(bp); len(items) != 1 || items[0].Quantity != 15 {
 		t.Fatalf("want one stack of 15, got %+v", items)
 	}
-	// The backpack holds 20 L and a tomato is 0.5 L, so 40 fit.
-	if err := inv.Add(bp, "tomato", 26); !errors.Is(err, ErrNoRoom) {
+	// The backpack holds 30 lb and a tomato weighs 6 oz, so 80 fit.
+	if err := inv.Add(bp, "tomato", 66); !errors.Is(err, ErrNoRoom) {
 		t.Fatalf("want ErrNoRoom, got %v", err)
 	}
-	if err := inv.Add(bp, "tomato", 25); err != nil {
-		t.Fatalf("filling to exactly capacity: %v", err)
+	if err := inv.Add(bp, "tomato", 65); err != nil {
+		t.Fatalf("filling to capacity: %v", err)
 	}
-	if inv.Used(bp) != bp.Kind.CapacityML() {
-		t.Fatalf("used %d, want full", inv.Used(bp))
+	left := bp.Kind.CapacityG() - inv.Used(bp)
+	if err := inv.Add(bp, "tomato_seed", left); err != nil {
+		t.Fatalf("filling the last %d g with seeds: %v", left, err)
+	}
+	if err := inv.Add(bp, "tomato_seed", 1); !errors.Is(err, ErrNoRoom) {
+		t.Fatalf("a full backpack should refuse even a seed, got %v", err)
 	}
 	if err := inv.Add(bp, "anvil", 1); !errors.Is(err, ErrUnknownItem) {
 		t.Fatalf("want ErrUnknownItem, got %v", err)

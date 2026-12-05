@@ -9,15 +9,20 @@ import (
 
 // ItemType is a kind of item. The catalog is fixed in code for now.
 type ItemType struct {
-	ID       string
-	Name     string
-	VolumeML int64 // space one unit takes
+	ID      string
+	Name    string
+	WeightG int64 // what one unit weighs, in grams
 }
+
+// Weights are kept in whole grams so the rules stay exact; players see
+// pounds and ounces. pounds and ounces convert a US weight to grams.
+func pounds(lb float64) int64  { return int64(lb*453.59237 + 0.5) }
+func ounces(oz float64) int64 { return int64(oz*28.349523125 + 0.5) }
 
 // ItemTypes is every item type in the game, in display order.
 var ItemTypes = []ItemType{
-	{ID: "tomato_seed", Name: "Tomato seed", VolumeML: 10},
-	{ID: "tomato", Name: "Tomato", VolumeML: 500},
+	{ID: "tomato_seed", Name: "Tomato seed", WeightG: 1},
+	{ID: "tomato", Name: "Tomato", WeightG: ounces(6)},
 }
 
 func itemType(id string) (ItemType, bool) {
@@ -72,13 +77,13 @@ func (k ContainerKind) Name() string {
 	return k.String()
 }
 
-// CapacityML is how much the container holds.
-func (k ContainerKind) CapacityML() int64 {
+// CapacityG is the most weight the container holds, in grams.
+func (k ContainerKind) CapacityG() int64 {
 	switch k {
 	case Backpack:
-		return 20_000
+		return pounds(30)
 	case HouseStorage:
-		return 500_000
+		return pounds(500)
 	}
 	return 0
 }
@@ -165,13 +170,13 @@ func (inv *Inventory) In(c *Container) []*Item {
 	return items
 }
 
-// Used is how much of a container's capacity its items take.
+// Used is the weight of a container's items, in grams.
 func (inv *Inventory) Used(c *Container) int64 {
 	var used int64
 	for _, it := range inv.Items {
 		if it.ContainerID == c.ID {
 			t, _ := itemType(it.TypeID)
-			used += t.VolumeML * it.Quantity
+			used += t.WeightG * it.Quantity
 		}
 	}
 	return used
@@ -193,7 +198,7 @@ func (inv *Inventory) roomFor(c *Container, typeID string, qty int64) error {
 	if !ok {
 		return fmt.Errorf("%w %q", ErrUnknownItem, typeID)
 	}
-	if inv.Used(c)+t.VolumeML*qty > c.Kind.CapacityML() {
+	if inv.Used(c)+t.WeightG*qty > c.Kind.CapacityG() {
 		return fmt.Errorf("%w in your %s", ErrNoRoom, strings.ToLower(c.Kind.Name()))
 	}
 	return nil

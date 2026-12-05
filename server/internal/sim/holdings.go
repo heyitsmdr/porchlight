@@ -194,7 +194,7 @@ func containerToProto(c *Container) *pb.Container {
 	case HouseStorage:
 		kind = pb.ContainerKind_CONTAINER_KIND_HOUSE_STORAGE
 	}
-	return &pb.Container{Id: c.ID, Kind: kind, Name: c.Kind.Name(), CapacityMl: c.Kind.CapacityML()}
+	return &pb.Container{Id: c.ID, Kind: kind, Name: c.Kind.Name(), CapacityG: c.Kind.CapacityG()}
 }
 
 func (n *Neighborhood) walletToProto(w *Wallet) *pb.Wallet {
@@ -233,7 +233,7 @@ func shopToProto(s *Shop) *pb.Shop {
 func itemTypesToProto() []*pb.ItemType {
 	out := make([]*pb.ItemType, len(ItemTypes))
 	for i, t := range ItemTypes {
-		out[i] = &pb.ItemType{Id: t.ID, Name: t.Name, VolumeMl: t.VolumeML}
+		out[i] = &pb.ItemType{Id: t.ID, Name: t.Name, WeightG: t.WeightG}
 	}
 	return out
 }

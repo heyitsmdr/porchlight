@@ -81,11 +81,23 @@ namespace Porchlight.Client
             client.WelcomeReceived += FaceHome;
 
             gameObject.AddComponent<WorldInteraction>().Bind(cam, gestures, client, holdings);
-            gameObject.AddComponent<StatusOverlay>().Bind(client, neighborhood, holdings, mailbox);
-            gameObject.AddComponent<InventoryWindow>().Bind(holdings, player.transform);
+            var inventory = gameObject.AddComponent<InventoryWindow>();
+            inventory.Bind(holdings, player.transform);
             gameObject.AddComponent<ShopWindow>().Bind(holdings, player.transform);
-            gameObject.AddComponent<WalletWindow>().Bind(holdings, () => client.ServerNowMs);
-            gameObject.AddComponent<MailWindow>().Bind(mailbox, holdings, neighborhood, player.transform);
+            var wallet = gameObject.AddComponent<WalletWindow>();
+            wallet.Bind(holdings, () => client.ServerNowMs);
+            var mail = gameObject.AddComponent<MailWindow>();
+            mail.Bind(mailbox, holdings, neighborhood, player.transform);
+
+            var hud = gameObject.AddComponent<HudView>();
+            hud.Bind(client, neighborhood, holdings, mailbox, timeOfDay, wallet.Toggle);
+            hud.Rail.Add(Rail.For(inventory.Window, "box"));
+            hud.Rail.Add(new RailEntry
+            {
+                Label = "Wallet", Icon = "coin", Hotkey = UnityEngine.InputSystem.Key.J,
+                IsOpen = () => wallet.IsOpen, Toggle = wallet.Toggle,
+            });
+            hud.Rail.Add(Rail.For(mail.Window, "mail", () => mailbox.UnreadCount));
         }
 
         static void SetColor(GameObject go, Color color)

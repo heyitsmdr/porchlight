@@ -77,7 +77,7 @@ namespace Porchlight.Client.UI
 
         void OnBeginCamera(ScriptableRenderContext context, Camera camera)
         {
-            if (camera != view || handle == null || !WindowManager.AnyOpen) return;
+            if (camera != view || handle == null || !(WindowManager.AnyOpen || Frosted.Any)) return;
             pass.Target = handle;
             pass.Halvings = halvings;
             camera.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(pass);

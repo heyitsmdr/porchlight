@@ -35,6 +35,9 @@ namespace Porchlight.Client.Mail
         Interactable homeTarget;   // makes that mailbox clickable
 
         Window window;
+
+        /// <summary>The mail window, for the rail.</summary>
+        public Window Window => window;
         ScrollView list;
         VisualElement pane;
         bool atMailbox;
@@ -358,9 +361,10 @@ namespace Porchlight.Client.Mail
                 qty.AddToClassList("pl-field");
                 qty.AddToClassList("pl-mail__qty");
                 var id = it.Id;
-                qty.RegisterValueChangedCallback(e =>
+                qty.DigitsOnly();
+                qty.RegisterValueChangedCallback(_ =>
                 {
-                    attach[id] = e.newValue;
+                    attach[id] = qty.value;
                     UpdateSendState();
                 });
                 row.Add(qty);

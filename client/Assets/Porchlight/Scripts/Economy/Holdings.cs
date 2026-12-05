@@ -115,7 +115,8 @@ namespace Porchlight.Client.Economy
         public IEnumerable<Item> In(Container c) =>
             items.Values.Where(it => it.ContainerId == c.Id).OrderBy(it => it.Id);
 
-        public long Used(Container c) => In(c).Sum(it => Type(it.TypeId).VolumeMl * it.Quantity);
+        /// <summary>The weight of a container's items, in grams.</summary>
+        public long Used(Container c) => In(c).Sum(it => Type(it.TypeId).WeightG * it.Quantity);
 
         public long Count(ContainerKind kind, string typeId)
         {
@@ -135,8 +136,6 @@ namespace Porchlight.Client.Economy
             shops.FirstOrDefault(s => Flat(position - new Vector3(s.X, 0f, s.Z)).magnitude <= s.Reach);
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-
-        public static string Litres(long ml) => (ml / 1000f).ToString(ml % 1000 == 0 ? "0" : "0.##") + " L";
 
         // ---- Intents ----
 

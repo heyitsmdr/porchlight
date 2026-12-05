@@ -179,7 +179,8 @@ namespace Porchlight.Client.UI
             if (float.IsNaN(area.width) || area.width <= 0f || float.IsNaN(layout.width)) return;
             var x = style.left.keyword == StyleKeyword.Undefined ? style.left.value.value : resolvedStyle.left;
             var y = style.top.keyword == StyleKeyword.Undefined ? style.top.value.value : resolvedStyle.top;
-            var left = Mathf.Clamp(x, 0f, Mathf.Max(0f, area.width - layout.width));
+            var inset = WindowManager.LeftInset;
+            var left = Mathf.Clamp(x, inset, Mathf.Max(inset, area.width - layout.width));
             var top = Mathf.Clamp(y, 0f, Mathf.Max(0f, area.height - layout.height));
             if (!Mathf.Approximately(left, x)) style.left = left;
             if (!Mathf.Approximately(top, y)) style.top = top;

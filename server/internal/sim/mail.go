@@ -332,15 +332,15 @@ func (n *Neighborhood) takeLetterItems(p Player, id int64) error {
 	}
 	inv := n.inventories[p.ID]
 	backpack := inv.OfKind(Backpack)
-	var volume int64
+	var weight int64
 	for _, it := range l.Items {
 		t, ok := itemType(it.TypeID)
 		if !ok {
 			return fmt.Errorf("%w %q", ErrUnknownItem, it.TypeID)
 		}
-		volume += t.VolumeML * it.Quantity
+		weight += t.WeightG * it.Quantity
 	}
-	if inv.Used(backpack)+volume > backpack.Kind.CapacityML() {
+	if inv.Used(backpack)+weight > backpack.Kind.CapacityG() {
 		return fmt.Errorf("%w in your backpack", ErrNoRoom)
 	}
 	for _, it := range l.Items {

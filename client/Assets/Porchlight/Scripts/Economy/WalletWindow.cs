@@ -29,12 +29,20 @@ namespace Porchlight.Client.Economy
             serverNow = serverNowMs;
         }
 
+        public bool IsOpen => open;
+
+        /// <summary>Opens or closes the wallet, as J does; the rail and the coins on the HUD call this.</summary>
+        public void Toggle()
+        {
+            open = !open;
+            if (open) holdings.LoadJournal(false);
+        }
+
         void Update()
         {
             var kb = Keyboard.current;
             if (kb == null || !kb.jKey.wasPressedThisFrame || Hud.Typing) return;
-            open = !open;
-            if (open) holdings.LoadJournal(false);
+            Toggle();
         }
 
         void OnGUI()

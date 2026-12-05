@@ -212,8 +212,10 @@ message Welcome {
 message ItemType {
   string id = 1;
   string name = 2;
-  // Space one unit takes, in millilitres.
-  int64 volume_ml = 3;
+  reserved 3;
+  reserved "volume_ml";
+  // What one unit weighs, in grams. Clients show pounds and ounces.
+  int64 weight_g = 4;
 }
 
 enum ContainerKind {
@@ -228,7 +230,10 @@ message Container {
   int64 id = 1;
   ContainerKind kind = 2;
   string name = 3;
-  int64 capacity_ml = 4;
+  reserved 4;
+  reserved "capacity_ml";
+  // The most weight the container holds, in grams.
+  int64 capacity_g = 5;
 }
 
 // A stack of one item type in one container.

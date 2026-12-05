@@ -101,7 +101,6 @@ namespace Porchlight.Client.World
         Look from, current, target = DayLook;
         float? hour;
         float blend = 1f;
-        GUIStyle hint;
 
         public Phase Current => phase;
 
@@ -242,11 +241,5 @@ namespace Porchlight.Client.World
             }
         }
 
-        void OnGUI()
-        {
-            Hud.BeginGUI();
-            hint ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerRight, normal = { textColor = new Color(1f, 1f, 1f, 0.8f) } };
-            GUI.Label(new UnityEngine.Rect(Hud.Width - 220, Hud.Height - 28, 210, 22), $"{Describe()} (T to change)", hint);
-        }
     }
 }
