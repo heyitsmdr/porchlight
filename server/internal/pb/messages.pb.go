@@ -2968,7 +2968,11 @@ type Plot struct {
 	MailFlagUp  bool `protobuf:"varint,16,opt,name=mail_flag_up,json=mailFlagUp,proto3" json:"mail_flag_up,omitempty"`
 	MailboxOpen bool `protobuf:"varint,17,opt,name=mailbox_open,json=mailboxOpen,proto3" json:"mailbox_open,omitempty"`
 	// The street the plot is on; with house_number, its address.
-	StreetId      int32 `protobuf:"varint,18,opt,name=street_id,json=streetId,proto3" json:"street_id,omitempty"`
+	StreetId int32 `protobuf:"varint,18,opt,name=street_id,json=streetId,proto3" json:"street_id,omitempty"`
+	// The house's size class (S, M, L or XL; XL is a mansion), and the biggest
+	// the plot allows, from the map.
+	HouseSize     string `protobuf:"bytes,19,opt,name=house_size,json=houseSize,proto3" json:"house_size,omitempty"`
+	MaxHouseSize  string `protobuf:"bytes,20,opt,name=max_house_size,json=maxHouseSize,proto3" json:"max_house_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3092,6 +3096,20 @@ func (x *Plot) GetStreetId() int32 {
 		return x.StreetId
 	}
 	return 0
+}
+
+func (x *Plot) GetHouseSize() string {
+	if x != nil {
+		return x.HouseSize
+	}
+	return ""
+}
+
+func (x *Plot) GetMaxHouseSize() string {
+	if x != nil {
+		return x.MaxHouseSize
+	}
+	return ""
 }
 
 type Tile struct {
@@ -3759,7 +3777,7 @@ const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\x01z\x18\x04 \x01(\x02R\x01z\x12\x18\n" +
 	"\aheading\x18\x05 \x01(\x02R\aheading\x12 \n" +
 	"\fhome_plot_id\x18\x06 \x01(\x05R\n" +
-	"homePlotId\"\x9f\x03\n" +
+	"homePlotId\"\xe4\x03\n" +
 	"\x04Plot\x12\x14\n" +
 	"\x05width\x18\x01 \x01(\x05R\x05width\x12\x16\n" +
 	"\x06height\x18\x02 \x01(\x05R\x06height\x12)\n" +
@@ -3775,7 +3793,10 @@ const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\fmail_flag_up\x18\x10 \x01(\bR\n" +
 	"mailFlagUp\x12!\n" +
 	"\fmailbox_open\x18\x11 \x01(\bR\vmailboxOpen\x12\x1b\n" +
-	"\tstreet_id\x18\x12 \x01(\x05R\bstreetIdJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"\tstreet_id\x18\x12 \x01(\x05R\bstreetId\x12\x1d\n" +
+	"\n" +
+	"house_size\x18\x13 \x01(\tR\thouseSize\x12$\n" +
+	"\x0emax_house_size\x18\x14 \x01(\tR\fmaxHouseSizeJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
 	"J\x04\b\n" +
 	"\x10\vJ\x04\b\v\x10\fJ\x04\b\f\x10\r\"K\n" +
 	"\x04Tile\x12\f\n" +

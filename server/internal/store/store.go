@@ -175,6 +175,10 @@ var migrations = [][]string{
 		)`,
 		`INSERT INTO streets (neighborhood_id, id, name) SELECT id, 1, street_name FROM neighborhoods`,
 	},
+	6: {
+		// The size class of each plot's house. Every house so far is small.
+		`ALTER TABLE plots ADD COLUMN house_size TEXT NOT NULL DEFAULT 'S'`,
+	},
 }
 
 func (s *Store) migrate(ctx context.Context) error {

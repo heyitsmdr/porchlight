@@ -171,7 +171,8 @@ func NewNeighborhood(cfg Config) *Neighborhood {
 // Saved plots find their place on the map by address (street and house
 // number), so plots can move in the map's scene without losing anything.
 // A saved address the map no longer has is an error, so nobody loses
-// their home to a map edit. Plots the map gained are added, vacant.
+// their home to a map edit, and so is a house bigger than its plot now
+// allows. Plots the map gained are added, vacant.
 func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 	cfg.defaults()
 	if s.Map != cfg.Map.Name {
@@ -202,6 +203,13 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 			return nil, fmt.Errorf("plot %d restored as %d", ps.ID, p.ID)
 		}
 		p.OwnerID, p.OwnerName = ps.OwnerID, ps.OwnerName
+		if ps.HouseSize != "" {
+			if !ps.HouseSize.Fits(p.MaxHouse) {
+				return nil, fmt.Errorf("neighborhood %s has a size %s house at house %d on street %d, but map %s allows houses up to %s there; give the plot room again and re-export",
+					s.ID, ps.HouseSize, ps.Number, ps.Street, cfg.Map.Name, p.MaxHouse)
+			}
+			p.HouseSize = ps.HouseSize
+		}
 		for _, c := range ps.Crops {
 			t, err := p.Tile(c.X, c.Y)
 			if err != nil {
@@ -245,8 +253,25 @@ type address struct{ street, house int }
 func (n *Neighborhood) addPlot(mp maps.Plot, growTimes map[string]time.Duration) *Plot {
 	p := NewPlot(mp.Garden.Width, mp.Garden.Height, growTimes)
 	p.ID, p.Street, p.Number, p.Door = len(n.plots)+1, mp.Street, mp.House, mp.Door
+	p.HouseSize, p.MaxHouse = maps.HouseS, mp.MaxHouse
 	n.plots = append(n.plots, p)
 	return p
+}
+
+// setHouseSize changes the size of the house on a plot, within the
+// biggest the map allows there, and tells everyone. Nothing calls it from
+// play yet: buying a bigger house comes later.
+func (n *Neighborhood) setHouseSize(p *Plot, size maps.HouseSize) error {
+	if !size.Fits(p.MaxHouse) {
+		return fmt.Errorf("%w: plot %s allows houses up to %s, not %s", ErrHouseTooBig, n.address(p), p.MaxHouse, size)
+	}
+	if p.HouseSize == size {
+		return nil
+	}
+	p.HouseSize = size
+	n.dirty = true
+	n.broadcastPlot(p)
+	return nil
 }
 
 func newNeighborhood(cfg Config, id string) *Neighborhood {

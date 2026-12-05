@@ -257,7 +257,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.PlotMarker
   street: 1
   house: 5
-  houseSize: {x: 4, y: 3}
+  maxHouse: 1
   gardenSize: {x: 8, y: 6}
   gardenGap: 1.5
   frontYard: 2
@@ -309,7 +309,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.PlotMarker
   street: 1
   house: 7
-  houseSize: {x: 4, y: 3}
+  maxHouse: 1
   gardenSize: {x: 8, y: 6}
   gardenGap: 1.5
   frontYard: 2
@@ -552,8 +552,8 @@ Transform:
   m_GameObject: {fileID: 404324943}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -4.75}
-  m_LocalScale: {x: 12, y: 0.05, z: 13.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
+  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 862495337}
@@ -777,8 +777,8 @@ Transform:
   m_GameObject: {fileID: 569583465}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -4.75}
-  m_LocalScale: {x: 12, y: 0.05, z: 13.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
+  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1248391636}
@@ -888,7 +888,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.PlotMarker
   street: 1
   house: 2
-  houseSize: {x: 4, y: 3}
+  maxHouse: 1
   gardenSize: {x: 8, y: 6}
   gardenGap: 1.5
   frontYard: 2
@@ -1009,8 +1009,8 @@ Transform:
   m_GameObject: {fileID: 726663501}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -4.75}
-  m_LocalScale: {x: 12, y: 0.05, z: 13.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
+  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1230422345}
@@ -1120,7 +1120,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.PlotMarker
   street: 1
   house: 1
-  houseSize: {x: 4, y: 3}
+  maxHouse: 1
   gardenSize: {x: 8, y: 6}
   gardenGap: 1.5
   frontYard: 2
@@ -1151,8 +1151,8 @@ Transform:
   m_GameObject: {fileID: 812270046}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -4.75}
-  m_LocalScale: {x: 12, y: 0.05, z: 13.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
+  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 135979222}
@@ -1262,7 +1262,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.PlotMarker
   street: 1
   house: 3
-  houseSize: {x: 4, y: 3}
+  maxHouse: 1
   gardenSize: {x: 8, y: 6}
   gardenGap: 1.5
   frontYard: 2
@@ -1549,8 +1549,8 @@ Transform:
   m_GameObject: {fileID: 1128469029}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -4.75}
-  m_LocalScale: {x: 12, y: 0.05, z: 13.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
+  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 773568902}
@@ -1639,8 +1639,8 @@ Transform:
   m_GameObject: {fileID: 1130697382}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -4.75}
-  m_LocalScale: {x: 12, y: 0.05, z: 13.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
+  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 174180386}
@@ -1836,7 +1836,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.PlotMarker
   street: 1
   house: 4
-  houseSize: {x: 4, y: 3}
+  maxHouse: 1
   gardenSize: {x: 8, y: 6}
   gardenGap: 1.5
   frontYard: 2
@@ -1888,7 +1888,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.PlotMarker
   street: 1
   house: 6
-  houseSize: {x: 4, y: 3}
+  maxHouse: 1
   gardenSize: {x: 8, y: 6}
   gardenGap: 1.5
   frontYard: 2
@@ -2300,7 +2300,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.PlotMarker
   street: 1
   house: 8
-  houseSize: {x: 4, y: 3}
+  maxHouse: 1
   gardenSize: {x: 8, y: 6}
   gardenGap: 1.5
   frontYard: 2
@@ -2666,8 +2666,8 @@ Transform:
   m_GameObject: {fileID: 1979938510}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -4.75}
-  m_LocalScale: {x: 12, y: 0.05, z: 13.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
+  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 576494012}
@@ -2756,8 +2756,8 @@ Transform:
   m_GameObject: {fileID: 2025209716}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -4.75}
-  m_LocalScale: {x: 12, y: 0.05, z: 13.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
+  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1525597979}

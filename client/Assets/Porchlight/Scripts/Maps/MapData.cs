@@ -15,7 +15,7 @@ namespace Porchlight.Client.Maps
     /// </summary>
     public static class MapData
     {
-        public const int Format = 1;
+        public const int Format = 2;
 
         [Serializable] public sealed class File
         {
@@ -37,6 +37,7 @@ namespace Porchlight.Client.Maps
             public int street, house;
             public Spot door, mailbox;
             public Garden garden;
+            public string maxHouse;   // the biggest house size class allowed: S, M, L or XL
         }
 
         [Serializable] public sealed class ShopEntry { public string id; public double x, z; }
@@ -61,6 +62,7 @@ namespace Porchlight.Client.Maps
                     door = SpotOf(p.DoorWorld, p.Heading),
                     mailbox = SpotOf(p.MailboxWorld, p.Heading),
                     garden = new Garden { width = p.gardenSize.x, height = p.gardenSize.y },
+                    maxHouse = p.maxHouse.ToString(),
                 });
             }
             foreach (var s in map.Shops().OrderBy(s => s.shopId, StringComparer.Ordinal))

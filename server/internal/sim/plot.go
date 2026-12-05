@@ -91,6 +91,7 @@ var (
 	ErrNotRipe        = errors.New("that crop isn't ripe yet")
 	ErrNoSuchPlot     = errors.New("there is no such plot")
 	ErrNotYourPlot    = errors.New("that isn't your plot")
+	ErrHouseTooBig    = errors.New("the plot doesn't have room for a house that size")
 )
 
 // Plot is a player's piece of land: a grid of soil tiles.
@@ -101,6 +102,10 @@ type Plot struct {
 
 	// Door is where the owner appears and uses their storage and mailbox, from the map.
 	Door maps.Spot
+
+	// HouseSize is the size class of the house on the plot. It never goes
+	// past MaxHouse, the biggest the map gives the plot room for.
+	HouseSize, MaxHouse maps.HouseSize
 
 	// OwnerID is the player who lives here, empty while the plot is vacant.
 	OwnerID   string

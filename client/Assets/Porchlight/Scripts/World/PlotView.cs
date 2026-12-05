@@ -21,6 +21,7 @@ namespace Porchlight.Client.World
         readonly Dictionary<(int, int), TileView> tiles = new Dictionary<(int, int), TileView>();
         HouseView house;
         TextMesh label;
+        bool ownerHome;
 
         public int Id { get; private set; }
         public int StreetId { get; private set; }
@@ -29,6 +30,10 @@ namespace Porchlight.Client.World
         public int Height { get; private set; }
         public string OwnerId { get; private set; }
         public string OwnerName { get; private set; }
+
+        /// <summary>The size class of the house here, and the biggest the plot allows.</summary>
+        public HouseSize HouseSize { get; private set; }
+        public HouseSize MaxHouseSize { get; private set; }
 
         /// <summary>The marker in the map scene this plot is built on.</summary>
         public PlotMarker Marker { get; private set; }
@@ -51,7 +56,8 @@ namespace Porchlight.Client.World
             view.Width = plot.Width;
             view.Height = plot.Height;
 
-            view.house = HouseView.Create(go.transform, marker.houseSize);
+            view.HouseSize = HouseSizes.Parse(plot.HouseSize);
+            view.house = HouseView.Create(go.transform, HouseSizes.Footprint(view.HouseSize));
             foreach (var tile in plot.Tiles)
                 view.tiles[(tile.X, tile.Y)] = TileView.Create(go.transform, view, tile.X, tile.Y, marker.GardenTileLocal(tile.X, tile.Y), client);
 
@@ -67,6 +73,9 @@ namespace Porchlight.Client.World
             HouseNumber = plot.HouseNumber;
             OwnerId = plot.OwnerId;
             OwnerName = plot.OwnerName;
+            MaxHouseSize = HouseSizes.Parse(plot.MaxHouseSize);
+            var size = HouseSizes.Parse(plot.HouseSize);
+            if (size != HouseSize) RebuildHouse(size);
             house.SetOccupied(!string.IsNullOrEmpty(OwnerId));
             house.SetMailFlag(plot.MailFlagUp);
             house.SetMailboxOpen(plot.MailboxOpen);
@@ -80,14 +89,27 @@ namespace Porchlight.Client.World
         }
 
         /// <summary>Whether the owner is online: their porch light is on.</summary>
-        public void SetOwnerHome(bool home) => house.SetPorchLight(home);
+        public void SetOwnerHome(bool home)
+        {
+            ownerHome = home;
+            house.SetPorchLight(home);
+        }
+
+        /// <summary>Swaps the house for one of another size. Apply sets the rest of its state again.</summary>
+        void RebuildHouse(HouseSize size)
+        {
+            HouseSize = size;
+            Destroy(house.gameObject);
+            house = HouseView.Create(transform, HouseSizes.Footprint(size));
+            house.SetPorchLight(ownerHome);
+        }
 
         public HouseView House => house;
 
         void RefreshLabel()
         {
             var who = string.IsNullOrEmpty(OwnerId) ? "Vacant" : IsHome ? $"{OwnerName} (you)" : OwnerName;
-            label.text = $"{Address}\n{who}";
+            label.text = $"{Address}\n{who}\nHouses up to {MaxHouseSize}";
         }
     }
 }

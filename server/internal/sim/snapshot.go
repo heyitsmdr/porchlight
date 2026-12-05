@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"sort"
 	"time"
+
+	"github.com/heyitsmdr/porchlight/server/internal/maps"
 )
 
 // Snapshot is a neighborhood's persistent state, copied out of the
@@ -47,6 +49,9 @@ type PlotSnapshot struct {
 	// The plot's address on the map: how it finds its place when the map changes.
 	Street, Number int
 	OwnerID        string
+	// HouseSize is the house's size class. Empty means small, the size
+	// every house started at.
+	HouseSize maps.HouseSize
 	// OwnerName is filled in on load from the owner's account. It is not
 	// saved with the neighborhood.
 	OwnerName string
@@ -75,7 +80,7 @@ func (n *Neighborhood) snapshot() *Snapshot {
 		s.Streets[id] = name
 	}
 	for i, p := range n.plots {
-		ps := PlotSnapshot{ID: p.ID, Street: p.Street, Number: p.Number, OwnerID: p.OwnerID, OwnerName: p.OwnerName}
+		ps := PlotSnapshot{ID: p.ID, Street: p.Street, Number: p.Number, HouseSize: p.HouseSize, OwnerID: p.OwnerID, OwnerName: p.OwnerName}
 		for _, t := range p.Tiles {
 			if t.Crop != nil {
 				ps.Crops = append(ps.Crops, CropSnapshot{

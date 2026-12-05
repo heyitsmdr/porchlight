@@ -2,6 +2,7 @@ package sim
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"strings"
@@ -92,6 +93,43 @@ func TestRestoreRefusesMissingAddress(t *testing.T) {
 	})
 	if err == nil || !strings.Contains(err.Error(), "house 2") {
 		t.Fatalf("want an error naming house 2, got %v", err)
+	}
+}
+
+func TestHouseSizes(t *testing.T) {
+	m := maps.OneStreet("Elm Street", 2, 2, 2) // plots allow houses up to M
+	n, err := Restore(Config{Map: m, Log: quiet()}, &Snapshot{
+		ID: "dev", Map: m.Name,
+		Plots: []PlotSnapshot{{ID: 1, Street: 1, Number: 1, HouseSize: maps.HouseM}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := n.plots[0].HouseSize; got != maps.HouseM {
+		t.Fatalf("house 1 restored as size %s, want M", got)
+	}
+	if got := n.plots[1].HouseSize; got != maps.HouseS {
+		t.Fatalf("new plot has a size %s house, want S", got)
+	}
+	if err := n.setHouseSize(n.plots[1], maps.HouseL); !errors.Is(err, ErrHouseTooBig) {
+		t.Fatalf("want ErrHouseTooBig for an L house on an M plot, got %v", err)
+	}
+	if err := n.setHouseSize(n.plots[1], maps.HouseM); err != nil || n.plots[1].HouseSize != maps.HouseM {
+		t.Fatalf("an M house should fit an M plot: %v", err)
+	}
+	if p := n.plotToProto(n.plots[1], time.Now()); p.HouseSize != "M" || p.MaxHouseSize != "M" {
+		t.Fatalf("proto sizes %q up to %q", p.HouseSize, p.MaxHouseSize)
+	}
+}
+
+func TestRestoreRefusesHouseTooBig(t *testing.T) {
+	m := maps.OneStreet("Elm Street", 1, 2, 2)
+	_, err := Restore(Config{Map: m, Log: quiet()}, &Snapshot{
+		ID: "dev", Map: m.Name,
+		Plots: []PlotSnapshot{{ID: 1, Street: 1, Number: 1, HouseSize: maps.HouseXL}},
+	})
+	if err == nil || !strings.Contains(err.Error(), "size XL") {
+		t.Fatalf("want an error for an XL house on an M plot, got %v", err)
 	}
 }
 

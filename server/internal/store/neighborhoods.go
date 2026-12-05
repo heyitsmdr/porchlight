@@ -6,6 +6,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/heyitsmdr/porchlight/server/internal/maps"
 	"github.com/heyitsmdr/porchlight/server/internal/sim"
 )
 
@@ -40,7 +41,7 @@ func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot,
 	}
 
 	rows, err = s.db.QueryContext(ctx,
-		`SELECT p.id, p.street, p.house_number, COALESCE(p.owner_id, ''), COALESCE(pl.name, '')
+		`SELECT p.id, p.street, p.house_number, p.house_size, COALESCE(p.owner_id, ''), COALESCE(pl.name, '')
 		 FROM plots p LEFT JOIN players pl ON pl.id = p.owner_id
 		 WHERE p.neighborhood_id = ? ORDER BY p.id`, id)
 	if err != nil {
@@ -49,7 +50,7 @@ func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot,
 	byID := map[int]int{} // plot ID to index in snap.Plots
 	for rows.Next() {
 		var p sim.PlotSnapshot
-		if err := rows.Scan(&p.ID, &p.Street, &p.Number, &p.OwnerID, &p.OwnerName); err != nil {
+		if err := rows.Scan(&p.ID, &p.Street, &p.Number, &p.HouseSize, &p.OwnerID, &p.OwnerName); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -126,13 +127,18 @@ func (s *Store) SaveNeighborhood(ctx context.Context, snap *sim.Snapshot) error 
 			if p.OwnerID != "" {
 				owner = p.OwnerID
 			}
+			houseSize := p.HouseSize
+			if houseSize == "" {
+				houseSize = maps.HouseS
+			}
 			if _, err := tx.ExecContext(ctx,
-				`INSERT INTO plots (neighborhood_id, id, street, house_number, owner_id) VALUES (?, ?, ?, ?, ?)
+				`INSERT INTO plots (neighborhood_id, id, street, house_number, house_size, owner_id) VALUES (?, ?, ?, ?, ?, ?)
 				 ON CONFLICT (neighborhood_id, id) DO UPDATE SET
 				   street = excluded.street,
 				   house_number = excluded.house_number,
+				   house_size = excluded.house_size,
 				   owner_id = excluded.owner_id`,
-				snap.ID, p.ID, p.Street, p.Number, owner); err != nil {
+				snap.ID, p.ID, p.Street, p.Number, houseSize, owner); err != nil {
 				return err
 			}
 			for _, c := range p.Crops {

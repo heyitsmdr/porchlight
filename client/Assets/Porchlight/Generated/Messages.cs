@@ -120,36 +120,37 @@ namespace Porchlight.Protocol {
             "ehgCIAEoAhINCgV3aWR0aBgDIAEoAhINCgVkZXB0aBgEIAEoAiJfCgZQbGF5",
             "ZXISCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIJCgF4GAMgASgCEgkKAXoY",
             "BCABKAISDwoHaGVhZGluZxgFIAEoAhIUCgxob21lX3Bsb3RfaWQYBiABKAUi",
-            "pQIKBFBsb3QSDQoFd2lkdGgYASABKAUSDgoGaGVpZ2h0GAIgASgFEiIKBXRp",
+            "0QIKBFBsb3QSDQoFd2lkdGgYASABKAUSDgoGaGVpZ2h0GAIgASgFEiIKBXRp",
             "bGVzGAMgAygLMhMucG9yY2hsaWdodC52MS5UaWxlEgoKAmlkGAQgASgFEhQK",
             "DGhvdXNlX251bWJlchgFIAEoBRIQCghvd25lcl9pZBgGIAEoCRISCgpvd25l",
             "cl9uYW1lGAcgASgJEg4KBmRvb3JfeBgNIAEoAhIOCgZkb29yX3oYDiABKAIS",
             "FQoNc3RvcmFnZV9yZWFjaBgPIAEoAhIUCgxtYWlsX2ZsYWdfdXAYECABKAgS",
-            "FAoMbWFpbGJveF9vcGVuGBEgASgIEhEKCXN0cmVldF9pZBgSIAEoBUoECAgQ",
-            "CUoECAkQCkoECAoQC0oECAsQDEoECAwQDSI/CgRUaWxlEgkKAXgYASABKAUS",
-            "CQoBeRgCIAEoBRIhCgRjcm9wGAMgASgLMhMucG9yY2hsaWdodC52MS5Dcm9w",
-            "ImgKBENyb3ASDAoEa2luZBgBIAEoCRInCgVzdGFnZRgCIAEoDjIYLnBvcmNo",
-            "bGlnaHQudjEuQ3JvcFN0YWdlEhUKDXBsYW50ZWRfYXRfbXMYAyABKAMSEgoK",
-            "cmlwZV9hdF9tcxgEIAEoAyJYCgpUaWxlVXBkYXRlEhYKDnNlcnZlcl90aW1l",
-            "X21zGAEgASgDEiEKBHRpbGUYAiABKAsyEy5wb3JjaGxpZ2h0LnYxLlRpbGUS",
-            "DwoHcGxvdF9pZBgDIAEoBSJHCgpQbG90VXBkYXRlEhYKDnNlcnZlcl90aW1l",
-            "X21zGAEgASgDEiEKBHBsb3QYAiABKAsyEy5wb3JjaGxpZ2h0LnYxLlBsb3Qi",
-            "NQoMUGxheWVySm9pbmVkEiUKBnBsYXllchgBIAEoCzIVLnBvcmNobGlnaHQu",
-            "djEuUGxheWVyIh8KClBsYXllckxlZnQSEQoJcGxheWVyX2lkGAEgASgJIkcK",
-            "C1BsYXllck1vdmVkEhEKCXBsYXllcl9pZBgBIAEoCRIJCgF4GAIgASgCEgkK",
-            "AXoYAyABKAISDwoHaGVhZGluZxgEIAEoAiIYCgVFcnJvchIPCgdtZXNzYWdl",
-            "GAEgASgJKm4KDUNvbnRhaW5lcktpbmQSHgoaQ09OVEFJTkVSX0tJTkRfVU5T",
-            "UEVDSUZJRUQQABIbChdDT05UQUlORVJfS0lORF9CQUNLUEFDSxABEiAKHENP",
-            "TlRBSU5FUl9LSU5EX0hPVVNFX1NUT1JBR0UQAiqyAQoPV2FsbGV0RW50cnlL",
-            "aW5kEiEKHVdBTExFVF9FTlRSWV9LSU5EX1VOU1BFQ0lGSUVEEAASJAogV0FM",
-            "TEVUX0VOVFJZX0tJTkRfU1RBUlRJTkdfRlVORFMQARIeChpXQUxMRVRfRU5U",
-            "UllfS0lORF9QVVJDSEFTRRACEhoKFldBTExFVF9FTlRSWV9LSU5EX1NBTEUQ",
-            "AxIaChZXQUxMRVRfRU5UUllfS0lORF9SRU5UEAQqgAEKCUNyb3BTdGFnZRIa",
-            "ChZDUk9QX1NUQUdFX1VOU1BFQ0lGSUVEEAASEwoPQ1JPUF9TVEFHRV9TRUVE",
-            "EAESFQoRQ1JPUF9TVEFHRV9TUFJPVVQQAhIWChJDUk9QX1NUQUdFX0dST1dJ",
-            "TkcQAxITCg9DUk9QX1NUQUdFX1JJUEUQBEJKWjJnaXRodWIuY29tL2hleWl0",
-            "c21kci9wb3JjaGxpZ2h0L3NlcnZlci9pbnRlcm5hbC9wYqoCE1BvcmNobGln",
-            "aHQuUHJvdG9jb2xiBnByb3RvMw=="));
+            "FAoMbWFpbGJveF9vcGVuGBEgASgIEhEKCXN0cmVldF9pZBgSIAEoBRISCgpo",
+            "b3VzZV9zaXplGBMgASgJEhYKDm1heF9ob3VzZV9zaXplGBQgASgJSgQICBAJ",
+            "SgQICRAKSgQIChALSgQICxAMSgQIDBANIj8KBFRpbGUSCQoBeBgBIAEoBRIJ",
+            "CgF5GAIgASgFEiEKBGNyb3AYAyABKAsyEy5wb3JjaGxpZ2h0LnYxLkNyb3Ai",
+            "aAoEQ3JvcBIMCgRraW5kGAEgASgJEicKBXN0YWdlGAIgASgOMhgucG9yY2hs",
+            "aWdodC52MS5Dcm9wU3RhZ2USFQoNcGxhbnRlZF9hdF9tcxgDIAEoAxISCgpy",
+            "aXBlX2F0X21zGAQgASgDIlgKClRpbGVVcGRhdGUSFgoOc2VydmVyX3RpbWVf",
+            "bXMYASABKAMSIQoEdGlsZRgCIAEoCzITLnBvcmNobGlnaHQudjEuVGlsZRIP",
+            "CgdwbG90X2lkGAMgASgFIkcKClBsb3RVcGRhdGUSFgoOc2VydmVyX3RpbWVf",
+            "bXMYASABKAMSIQoEcGxvdBgCIAEoCzITLnBvcmNobGlnaHQudjEuUGxvdCI1",
+            "CgxQbGF5ZXJKb2luZWQSJQoGcGxheWVyGAEgASgLMhUucG9yY2hsaWdodC52",
+            "MS5QbGF5ZXIiHwoKUGxheWVyTGVmdBIRCglwbGF5ZXJfaWQYASABKAkiRwoL",
+            "UGxheWVyTW92ZWQSEQoJcGxheWVyX2lkGAEgASgJEgkKAXgYAiABKAISCQoB",
+            "ehgDIAEoAhIPCgdoZWFkaW5nGAQgASgCIhgKBUVycm9yEg8KB21lc3NhZ2UY",
+            "ASABKAkqbgoNQ29udGFpbmVyS2luZBIeChpDT05UQUlORVJfS0lORF9VTlNQ",
+            "RUNJRklFRBAAEhsKF0NPTlRBSU5FUl9LSU5EX0JBQ0tQQUNLEAESIAocQ09O",
+            "VEFJTkVSX0tJTkRfSE9VU0VfU1RPUkFHRRACKrIBCg9XYWxsZXRFbnRyeUtp",
+            "bmQSIQodV0FMTEVUX0VOVFJZX0tJTkRfVU5TUEVDSUZJRUQQABIkCiBXQUxM",
+            "RVRfRU5UUllfS0lORF9TVEFSVElOR19GVU5EUxABEh4KGldBTExFVF9FTlRS",
+            "WV9LSU5EX1BVUkNIQVNFEAISGgoWV0FMTEVUX0VOVFJZX0tJTkRfU0FMRRAD",
+            "EhoKFldBTExFVF9FTlRSWV9LSU5EX1JFTlQQBCqAAQoJQ3JvcFN0YWdlEhoK",
+            "FkNST1BfU1RBR0VfVU5TUEVDSUZJRUQQABITCg9DUk9QX1NUQUdFX1NFRUQQ",
+            "ARIVChFDUk9QX1NUQUdFX1NQUk9VVBACEhYKEkNST1BfU1RBR0VfR1JPV0lO",
+            "RxADEhMKD0NST1BfU1RBR0VfUklQRRAEQkpaMmdpdGh1Yi5jb20vaGV5aXRz",
+            "bWRyL3BvcmNobGlnaHQvc2VydmVyL2ludGVybmFsL3BiqgITUG9yY2hsaWdo",
+            "dC5Qcm90b2NvbGIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Porchlight.Protocol.ContainerKind), typeof(global::Porchlight.Protocol.WalletEntryKind), typeof(global::Porchlight.Protocol.CropStage), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -188,7 +189,7 @@ namespace Porchlight.Protocol {
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Notice), global::Porchlight.Protocol.Notice.Parser, new[]{ "Message" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Rect), global::Porchlight.Protocol.Rect.Parser, new[]{ "X", "Z", "Width", "Depth" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Player), global::Porchlight.Protocol.Player.Parser, new[]{ "Id", "Name", "X", "Z", "Heading", "HomePlotId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Plot), global::Porchlight.Protocol.Plot.Parser, new[]{ "Width", "Height", "Tiles", "Id", "HouseNumber", "OwnerId", "OwnerName", "DoorX", "DoorZ", "StorageReach", "MailFlagUp", "MailboxOpen", "StreetId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Plot), global::Porchlight.Protocol.Plot.Parser, new[]{ "Width", "Height", "Tiles", "Id", "HouseNumber", "OwnerId", "OwnerName", "DoorX", "DoorZ", "StorageReach", "MailFlagUp", "MailboxOpen", "StreetId", "HouseSize", "MaxHouseSize" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Tile), global::Porchlight.Protocol.Tile.Parser, new[]{ "X", "Y", "Crop" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Crop), global::Porchlight.Protocol.Crop.Parser, new[]{ "Kind", "Stage", "PlantedAtMs", "RipeAtMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.TileUpdate), global::Porchlight.Protocol.TileUpdate.Parser, new[]{ "ServerTimeMs", "Tile", "PlotId" }, null, null, null, null),
@@ -11814,6 +11815,8 @@ namespace Porchlight.Protocol {
       mailFlagUp_ = other.mailFlagUp_;
       mailboxOpen_ = other.mailboxOpen_;
       streetId_ = other.streetId_;
+      houseSize_ = other.houseSize_;
+      maxHouseSize_ = other.maxHouseSize_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -11999,6 +12002,34 @@ namespace Porchlight.Protocol {
       }
     }
 
+    /// <summary>Field number for the "house_size" field.</summary>
+    public const int HouseSizeFieldNumber = 19;
+    private string houseSize_ = "";
+    /// <summary>
+    /// The house's size class (S, M, L or XL; XL is a mansion), and the biggest
+    /// the plot allows, from the map.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string HouseSize {
+      get { return houseSize_; }
+      set {
+        houseSize_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "max_house_size" field.</summary>
+    public const int MaxHouseSizeFieldNumber = 20;
+    private string maxHouseSize_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string MaxHouseSize {
+      get { return maxHouseSize_; }
+      set {
+        maxHouseSize_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -12027,6 +12058,8 @@ namespace Porchlight.Protocol {
       if (MailFlagUp != other.MailFlagUp) return false;
       if (MailboxOpen != other.MailboxOpen) return false;
       if (StreetId != other.StreetId) return false;
+      if (HouseSize != other.HouseSize) return false;
+      if (MaxHouseSize != other.MaxHouseSize) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -12047,6 +12080,8 @@ namespace Porchlight.Protocol {
       if (MailFlagUp != false) hash ^= MailFlagUp.GetHashCode();
       if (MailboxOpen != false) hash ^= MailboxOpen.GetHashCode();
       if (StreetId != 0) hash ^= StreetId.GetHashCode();
+      if (HouseSize.Length != 0) hash ^= HouseSize.GetHashCode();
+      if (MaxHouseSize.Length != 0) hash ^= MaxHouseSize.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -12114,6 +12149,14 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(144, 1);
         output.WriteInt32(StreetId);
       }
+      if (HouseSize.Length != 0) {
+        output.WriteRawTag(154, 1);
+        output.WriteString(HouseSize);
+      }
+      if (MaxHouseSize.Length != 0) {
+        output.WriteRawTag(162, 1);
+        output.WriteString(MaxHouseSize);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -12173,6 +12216,14 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(144, 1);
         output.WriteInt32(StreetId);
       }
+      if (HouseSize.Length != 0) {
+        output.WriteRawTag(154, 1);
+        output.WriteString(HouseSize);
+      }
+      if (MaxHouseSize.Length != 0) {
+        output.WriteRawTag(162, 1);
+        output.WriteString(MaxHouseSize);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -12219,6 +12270,12 @@ namespace Porchlight.Protocol {
       }
       if (StreetId != 0) {
         size += 2 + pb::CodedOutputStream.ComputeInt32Size(StreetId);
+      }
+      if (HouseSize.Length != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeStringSize(HouseSize);
+      }
+      if (MaxHouseSize.Length != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeStringSize(MaxHouseSize);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -12268,6 +12325,12 @@ namespace Porchlight.Protocol {
       }
       if (other.StreetId != 0) {
         StreetId = other.StreetId;
+      }
+      if (other.HouseSize.Length != 0) {
+        HouseSize = other.HouseSize;
+      }
+      if (other.MaxHouseSize.Length != 0) {
+        MaxHouseSize = other.MaxHouseSize;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -12340,6 +12403,14 @@ namespace Porchlight.Protocol {
             StreetId = input.ReadInt32();
             break;
           }
+          case 154: {
+            HouseSize = input.ReadString();
+            break;
+          }
+          case 162: {
+            MaxHouseSize = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -12409,6 +12480,14 @@ namespace Porchlight.Protocol {
           }
           case 144: {
             StreetId = input.ReadInt32();
+            break;
+          }
+          case 154: {
+            HouseSize = input.ReadString();
+            break;
+          }
+          case 162: {
+            MaxHouseSize = input.ReadString();
             break;
           }
         }

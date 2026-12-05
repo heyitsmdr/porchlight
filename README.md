@@ -73,7 +73,7 @@ Each client signs in with a development token kept in PlayerPrefs, one per profi
 
 ### Editing a neighborhood map
 
-Each kind of neighborhood is a scene in `client/Assets/Porchlight/Scenes/`, starting with `ElmStreet.unity`. Open it and change the scenery freely. Each plot is a `PlotMarker` with an address (street and house number); move or turn it as you like, keeping the room its gizmo outlines, but don't change an address once someone lives there. Saving the scene writes `maps/<Scene>.json` for the server; commit it with the scene and restart the server. A new map scene needs a `NeighborhoodMap` component and a place in Build Settings. Details are under *Neighborhood maps* in [docs/architecture.md](docs/architecture.md).
+Each kind of neighborhood is a scene in `client/Assets/Porchlight/Scenes/`, starting with `ElmStreet.unity`. Open it and change the scenery freely. Each plot is a `PlotMarker` with an address (street and house number); move or turn it as you like, keeping the room its gizmo outlines (the biggest house the plot allows, set by its house size class), but don't change an address once someone lives there. Saving the scene writes `maps/<Scene>.json` for the server; commit it with the scene and restart the server. A new map scene needs a `NeighborhoodMap` component and a place in Build Settings. Details are under *Neighborhood maps* in [docs/architecture.md](docs/architecture.md).
 
 ### Building models
 

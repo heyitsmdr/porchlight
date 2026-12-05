@@ -49,6 +49,9 @@ Each level has its own way in and its own elected government, from a mayor up to
 - When the map loads, the game asks who lives at each address and fills in their house, garden and other things that change. A plot can be moved on the map without changing its address, as long as it keeps enough room for what is built on it.
 - The prototype street, Elm Street, is the first map.
 - New players start on an empty plot with a small house.
+- Players can move up to bigger houses later, so the house on a plot can change size. Every plot must have room for the biggest house it allows.
+- Houses come in size classes, such as S, M, L and XL, where XL is a mansion. Each plot allows houses up to a size class, and the plot's info says so ("Supports houses up to XL"). A player who can afford a mansion needs a plot that allows one, so a bigger house can mean moving to a bigger plot.
+- The prototype's size classes and footprints (width by depth): S 4 × 3 m, M 6 × 4 m, L 8 × 5 m, XL 11 × 7 m. Every Elm Street plot allows houses up to M, and every house starts at S. Each plot's label shows its cap. Buying a bigger house isn't in the game yet.
 - A neighborhood holds up to 50 plots. It starts partly built, around 30 plots, and the mayor's expansion contracts grow it toward the cap.
 - Once neighborhoods are full, the zone official founds a new one.
 - Every neighborhood has a town center, train station, airport and resource sites such as a quarry and a forest, all overseen by a mayor.
@@ -495,7 +498,7 @@ Unity builds the game client for PC, and the world simulation runs on servers th
 
 The biggest open question is how deep the house itself goes. The rest are choices about which proposals to adopt.
 
-- [ ] House depth: decorating and furniture, upgrading to bigger houses, building and rearranging rooms, or all of these?
+- [ ] House depth: decorating and furniture, building and rearranging rooms, or both? Bigger houses, capped by each plot's size class, are decided (see *World structure*).
 - [ ] Rules and timing for moving between neighborhoods.
 - [ ] What the shed holds, and how much a garden robot's rules can express.
 - [ ] Which **Proposed** items to adopt, section by section.

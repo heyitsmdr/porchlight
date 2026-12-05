@@ -422,6 +422,10 @@ message Plot {
   bool mailbox_open = 17;
   // The street the plot is on; with house_number, its address.
   int32 street_id = 18;
+  // The house's size class (S, M, L or XL; XL is a mansion), and the biggest
+  // the plot allows, from the map.
+  string house_size = 19;
+  string max_house_size = 20;
 }
 
 message Tile {

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/heyitsmdr/porchlight/server/internal/maps"
 	"github.com/heyitsmdr/porchlight/server/internal/sim"
 )
 
@@ -55,7 +56,7 @@ func TestNeighborhoodRoundTrip(t *testing.T) {
 			{ID: 1, Street: 1, Number: 1, OwnerID: alice.ID, Crops: []sim.CropSnapshot{
 				{X: 2, Y: 1, Kind: "tomato", PlantedAt: planted, RipeAt: planted.Add(time.Minute)},
 			}},
-			{ID: 2, Street: 2, Number: 4},
+			{ID: 2, Street: 2, Number: 4, HouseSize: maps.HouseL},
 		},
 		Residents: []sim.ResidentSnapshot{{PlayerID: alice.ID, X: 1.5, Z: -2.25, Heading: 90}},
 	}
@@ -79,7 +80,8 @@ func TestNeighborhoodRoundTrip(t *testing.T) {
 		t.Fatalf("load: %v", err)
 	}
 	if got.Map != "ElmStreet" || got.Streets[2] != "Oak Lane" || len(got.Streets) != 2 || len(got.Plots) != 2 ||
-		got.Plots[1].Street != 2 || got.Plots[1].Number != 4 {
+		got.Plots[1].Street != 2 || got.Plots[1].Number != 4 ||
+		got.Plots[1].HouseSize != maps.HouseL || got.Plots[0].HouseSize != maps.HouseS {
 		t.Fatalf("bad neighborhood: %+v", got)
 	}
 	p := got.Plots[0]

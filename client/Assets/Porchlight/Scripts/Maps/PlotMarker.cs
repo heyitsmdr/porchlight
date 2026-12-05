@@ -11,7 +11,9 @@ namespace Porchlight.Client.Maps
     /// ground, and its blue arrow (+Z) points out of the front door toward
     /// the street. Move or turn it freely: the address is what ties it to
     /// the people who live there. Leave room for the outline the gizmo
-    /// draws, since that is what gets built.
+    /// draws, since that is what gets built: the house outline is the
+    /// biggest house the plot allows, so it has room whatever size the
+    /// owner's house grows to.
     ///
     /// Put scenery that belongs to the plot (its lawn, front path, fence)
     /// under the marker so it moves with it.
@@ -32,14 +34,17 @@ namespace Porchlight.Client.Maps
         public int house = 1;
 
         [Header("Room for what is built here")]
-        [Tooltip("The house's footprint: width across the front, and depth back from the front wall.")]
-        public Vector2 houseSize = new Vector2(4f, 3f);
+        [Tooltip("The biggest house the plot has room for (XL is a mansion). Players need a plot that allows a size before they can have a house that big. Lowering it stops the server if a house here is already bigger.")]
+        public HouseSize maxHouse = HouseSize.M;
         [Tooltip("The garden in tiles (1 m each): across, and back from the house. Changing it moves or drops crops in neighborhoods already on this map.")]
         public Vector2Int gardenSize = new Vector2Int(8, 6);
         [Tooltip("The gap between the back of the house and the garden.")]
         public float gardenGap = 1.5f;
         [Tooltip("How far the front yard reaches from the house toward the street. The door spot is halfway along it.")]
         public float frontYard = 2f;
+
+        /// <summary>The room kept for the house: the footprint of the biggest house allowed.</summary>
+        public Vector2 HouseRoom => HouseSizes.Footprint(maxHouse);
 
         /// <summary>Where the owner appears and uses their door, mailbox and storage, from the marker.</summary>
         public Vector3 DoorLocal => new Vector3(0f, 0f, frontYard * 0.5f);
@@ -52,15 +57,16 @@ namespace Porchlight.Client.Maps
 
         /// <summary>The centre of a garden tile on the ground, from the marker. Tile y runs away from the house.</summary>
         public Vector3 GardenTileLocal(int x, int y) =>
-            new Vector3(-gardenSize.x * 0.5f + x + 0.5f, 0f, -(houseSize.y + gardenGap) - (y + 0.5f));
+            new Vector3(-gardenSize.x * 0.5f + x + 0.5f, 0f, -(HouseRoom.y + gardenGap) - (y + 0.5f));
 
         /// <summary>The plot's whole footprint from the marker: x and z of its minimum corner, width and depth.</summary>
         public UnityEngine.Rect LotLocal
         {
             get
             {
-                var width = Mathf.Max(houseSize.x, gardenSize.x) + 2f * LotSidePad;
-                var back = houseSize.y + gardenGap + gardenSize.y + LotBackStrip;
+                var room = HouseRoom;
+                var width = Mathf.Max(room.x, gardenSize.x) + 2f * LotSidePad;
+                var back = room.y + gardenGap + gardenSize.y + LotBackStrip;
                 return new UnityEngine.Rect(-width * 0.5f, -back, width, back + frontYard);
             }
         }
@@ -75,12 +81,20 @@ namespace Porchlight.Client.Maps
             Gizmos.color = selected ? new Color(1f, 0.9f, 0.3f) : new Color(1f, 0.9f, 0.3f, 0.5f);
             Gizmos.DrawWireCube(new Vector3(lot.center.x, 0.02f, lot.center.y), new Vector3(lot.width, 0f, lot.height));
 
+            // The biggest house allowed, and inside it the small house everyone starts with.
+            var room = HouseRoom;
             Gizmos.color = new Color(0.95f, 0.75f, 0.55f, selected ? 0.9f : 0.5f);
-            Gizmos.DrawWireCube(new Vector3(0f, GizmoWallHeight * 0.5f, -houseSize.y * 0.5f),
-                new Vector3(houseSize.x, GizmoWallHeight, houseSize.y));
+            Gizmos.DrawWireCube(new Vector3(0f, GizmoWallHeight * 0.5f, -room.y * 0.5f),
+                new Vector3(room.x, GizmoWallHeight, room.y));
+            if (maxHouse != HouseSize.S)
+            {
+                var start = HouseSizes.Footprint(HouseSize.S);
+                Gizmos.color = new Color(0.95f, 0.75f, 0.55f, selected ? 0.45f : 0.25f);
+                Gizmos.DrawWireCube(new Vector3(0f, 0.02f, -start.y * 0.5f), new Vector3(start.x, 0f, start.y));
+            }
 
             Gizmos.color = new Color(0.55f, 0.4f, 0.25f, selected ? 0.9f : 0.5f);
-            var g0 = new Vector3(-gardenSize.x * 0.5f, 0.02f, -(houseSize.y + gardenGap));
+            var g0 = new Vector3(-gardenSize.x * 0.5f, 0.02f, -(room.y + gardenGap));
             for (var x = 0; x <= gardenSize.x; x++)
                 Gizmos.DrawLine(g0 + Vector3.right * x, g0 + Vector3.right * x + Vector3.back * gardenSize.y);
             for (var y = 0; y <= gardenSize.y; y++)
@@ -93,8 +107,8 @@ namespace Porchlight.Client.Maps
             Gizmos.DrawCube(MailboxLocal + Vector3.up * 0.6f, new Vector3(0.25f, 1.2f, 0.25f));
             Gizmos.matrix = Matrix4x4.identity;
 #if UNITY_EDITOR
-            UnityEditor.Handles.Label(transform.TransformPoint(new Vector3(0f, GizmoWallHeight + 0.8f, -houseSize.y * 0.5f)),
-                $"House {house}, street {street}");
+            UnityEditor.Handles.Label(transform.TransformPoint(new Vector3(0f, GizmoWallHeight + 0.8f, -room.y * 0.5f)),
+                $"House {house}, street {street}\nHouses up to {maxHouse}");
 #endif
         }
     }

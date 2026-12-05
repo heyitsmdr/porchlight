@@ -20,7 +20,7 @@ import (
 )
 
 // Format is the version of the map file layout this package reads.
-const Format = 1
+const Format = 2
 
 // Map is one exported neighborhood map.
 type Map struct {
@@ -62,7 +62,39 @@ type Plot struct {
 	Door    Spot   `json:"door"`    // where the owner appears, on the front path
 	Mailbox Spot   `json:"mailbox"` // the mailbox beside the path
 	Garden  Garden `json:"garden"`
+	// MaxHouse is the biggest house the plot has room for.
+	MaxHouse HouseSize `json:"maxHouse"`
 }
+
+// HouseSize is a house's size class. Each plot allows houses up to one.
+type HouseSize string
+
+// The house size classes, smallest first. New players start in a small house.
+const (
+	HouseS  HouseSize = "S"
+	HouseM  HouseSize = "M"
+	HouseL  HouseSize = "L"
+	HouseXL HouseSize = "XL" // a mansion
+)
+
+// HouseSizes lists the size classes, smallest first.
+var HouseSizes = []HouseSize{HouseS, HouseM, HouseL, HouseXL}
+
+// Rank is the size class's place in HouseSizes, or -1 if it isn't one.
+func (h HouseSize) Rank() int {
+	for i, s := range HouseSizes {
+		if s == h {
+			return i
+		}
+	}
+	return -1
+}
+
+// Valid reports whether h is a known size class.
+func (h HouseSize) Valid() bool { return h.Rank() >= 0 }
+
+// Fits reports whether a house of size h is allowed where houses up to max are.
+func (h HouseSize) Fits(max HouseSize) bool { return h.Valid() && h.Rank() <= max.Rank() }
 
 // Spot is a position on the ground and the way it faces, in degrees
 // clockwise from +Z (Unity's yaw).
@@ -152,6 +184,9 @@ func (m *Map) Validate() error {
 		if p.Garden.Width <= 0 || p.Garden.Height <= 0 {
 			return fmt.Errorf("plot %d on street %d has no garden", p.House, p.Street)
 		}
+		if !p.MaxHouse.Valid() {
+			return fmt.Errorf("plot %d on street %d allows houses up to %q, which isn't a house size", p.House, p.Street, p.MaxHouse)
+		}
 	}
 	return nil
 }
@@ -168,7 +203,7 @@ func (m *Map) Street(id int) *Street {
 
 // OneStreet makes a plain map of one straight street, for tests and tools:
 // plots alternate sides in pairs along x, odd numbers north (+z) and even
-// numbers south, with a produce stand past the east end.
+// numbers south, with a produce stand past the east end. Every plot allows houses up to M.
 func OneStreet(name string, plots, gardenWidth, gardenHeight int) *Map {
 	const lot = 12.0
 	m := &Map{Format: Format, Name: "OneStreet", Streets: []Street{{ID: 1, Name: name}}, Version: "test"}
@@ -182,7 +217,8 @@ func OneStreet(name string, plots, gardenWidth, gardenHeight int) *Map {
 		mailbox := door
 		m.Plots = append(m.Plots, Plot{
 			Street: 1, House: i + 1, Door: door, Mailbox: mailbox,
-			Garden: Garden{Width: gardenWidth, Height: gardenHeight},
+			Garden:   Garden{Width: gardenWidth, Height: gardenHeight},
+			MaxHouse: HouseM,
 		})
 	}
 	half := float64(pairs) * lot / 2

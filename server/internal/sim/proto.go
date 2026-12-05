@@ -9,6 +9,7 @@ import (
 func (n *Neighborhood) plotToProto(p *Plot, now time.Time) *pb.Plot {
 	out := plotToProto(p, now)
 	out.StreetId = int32(p.Street)
+	out.HouseSize, out.MaxHouseSize = string(p.HouseSize), string(p.MaxHouse)
 	out.DoorX, out.DoorZ, out.StorageReach = float32(p.Door.X), float32(p.Door.Z), storageReach
 	return out
 }
