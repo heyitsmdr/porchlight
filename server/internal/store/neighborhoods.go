@@ -12,10 +12,8 @@ import (
 // LoadNeighborhood reads a neighborhood's saved state. It returns
 // ErrNotFound if the neighborhood has never been saved.
 func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot, error) {
-	snap := &sim.Snapshot{ID: id}
-	err := s.db.QueryRowContext(ctx,
-		`SELECT street_name, plot_width, plot_height FROM neighborhoods WHERE id = ?`, id).
-		Scan(&snap.StreetName, &snap.PlotWidth, &snap.PlotHeight)
+	snap := &sim.Snapshot{ID: id, Streets: map[int]string{}}
+	err := s.db.QueryRowContext(ctx, `SELECT map FROM neighborhoods WHERE id = ?`, id).Scan(&snap.Map)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -23,8 +21,26 @@ func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot,
 		return nil, err
 	}
 
-	rows, err := s.db.QueryContext(ctx,
-		`SELECT p.id, p.house_number, COALESCE(p.owner_id, ''), COALESCE(pl.name, '')
+	rows, err := s.db.QueryContext(ctx, `SELECT id, name FROM streets WHERE neighborhood_id = ?`, id)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var sid int
+		var name string
+		if err := rows.Scan(&sid, &name); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		snap.Streets[sid] = name
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	rows, err = s.db.QueryContext(ctx,
+		`SELECT p.id, p.street, p.house_number, COALESCE(p.owner_id, ''), COALESCE(pl.name, '')
 		 FROM plots p LEFT JOIN players pl ON pl.id = p.owner_id
 		 WHERE p.neighborhood_id = ? ORDER BY p.id`, id)
 	if err != nil {
@@ -33,7 +49,7 @@ func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot,
 	byID := map[int]int{} // plot ID to index in snap.Plots
 	for rows.Next() {
 		var p sim.PlotSnapshot
-		if err := rows.Scan(&p.ID, &p.Number, &p.OwnerID, &p.OwnerName); err != nil {
+		if err := rows.Scan(&p.ID, &p.Street, &p.Number, &p.OwnerID, &p.OwnerName); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -83,15 +99,23 @@ func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot,
 // one transaction so a crash never leaves half a save.
 func (s *Store) SaveNeighborhood(ctx context.Context, snap *sim.Snapshot) error {
 	return s.tx(ctx, func(tx *sql.Tx) error {
+		// street_name, plot_width and plot_height predate maps and are only
+		// filled because the columns are NOT NULL.
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO neighborhoods (id, street_name, plot_width, plot_height, created_at_ms)
-			 VALUES (?, ?, ?, ?, ?)
-			 ON CONFLICT (id) DO UPDATE SET
-			   street_name = excluded.street_name,
-			   plot_width = excluded.plot_width,
-			   plot_height = excluded.plot_height`,
-			snap.ID, snap.StreetName, snap.PlotWidth, snap.PlotHeight, time.Now().UnixMilli()); err != nil {
+			`INSERT INTO neighborhoods (id, map, street_name, plot_width, plot_height, created_at_ms)
+			 VALUES (?, ?, '', 0, 0, ?)
+			 ON CONFLICT (id) DO UPDATE SET map = excluded.map`,
+			snap.ID, snap.Map, time.Now().UnixMilli()); err != nil {
 			return err
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM streets WHERE neighborhood_id = ?`, snap.ID); err != nil {
+			return err
+		}
+		for sid, name := range snap.Streets {
+			if _, err := tx.ExecContext(ctx,
+				`INSERT INTO streets (neighborhood_id, id, name) VALUES (?, ?, ?)`, snap.ID, sid, name); err != nil {
+				return err
+			}
 		}
 		// Crops reference plots, so clear them before touching plots.
 		if _, err := tx.ExecContext(ctx, `DELETE FROM crops WHERE neighborhood_id = ?`, snap.ID); err != nil {
@@ -103,11 +127,12 @@ func (s *Store) SaveNeighborhood(ctx context.Context, snap *sim.Snapshot) error 
 				owner = p.OwnerID
 			}
 			if _, err := tx.ExecContext(ctx,
-				`INSERT INTO plots (neighborhood_id, id, house_number, owner_id) VALUES (?, ?, ?, ?)
+				`INSERT INTO plots (neighborhood_id, id, street, house_number, owner_id) VALUES (?, ?, ?, ?, ?)
 				 ON CONFLICT (neighborhood_id, id) DO UPDATE SET
+				   street = excluded.street,
 				   house_number = excluded.house_number,
 				   owner_id = excluded.owner_id`,
-				snap.ID, p.ID, p.Number, owner); err != nil {
+				snap.ID, p.ID, p.Street, p.Number, owner); err != nil {
 				return err
 			}
 			for _, c := range p.Crops {

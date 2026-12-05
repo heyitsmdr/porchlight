@@ -1,6 +1,7 @@
 package sim
 
 import (
+	"github.com/heyitsmdr/porchlight/server/internal/maps"
 	"io"
 	"log/slog"
 	"strings"
@@ -20,7 +21,7 @@ type econ struct {
 func newEcon(t *testing.T) *econ {
 	e := &econ{t: t, now: time.UnixMilli(1_800_000_000_000)}
 	e.n = NewNeighborhood(Config{
-		PlotCount: 2, PlotWidth: 3, PlotHeight: 2,
+		Map:        maps.OneStreet("Elm Street", 2, 3, 2),
 		GrowTimes:  map[string]time.Duration{"tomato": time.Minute},
 		Tick:       time.Second,
 		RentAmount: 20, RentEvery: time.Hour,
@@ -183,8 +184,7 @@ func TestHouseStorageOnlyAtHome(t *testing.T) {
 		t.Fatalf("want out-of-reach, got %q", msg)
 	}
 
-	l := e.n.LayoutOf(e.n.homeOf(s.Player.ID))
-	e.standAt(s, l.DoorX, l.DoorZ)
+	e.atDoor(s)
 	e.do(s, move)
 	if msg := e.lastError(s); msg != "" {
 		t.Fatalf("move at home failed: %q", msg)

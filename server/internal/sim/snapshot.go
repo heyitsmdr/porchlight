@@ -11,11 +11,10 @@ import (
 // simulation so it can be saved without holding up the tick loop. Values
 // that are derived from the clock, such as crop stages, are not stored.
 type Snapshot struct {
-	ID         string
-	StreetName string
-
-	// The plot grid size every plot in the neighborhood shares.
-	PlotWidth, PlotHeight int
+	ID  string
+	Map string // the name of the neighborhood's map
+	// Streets maps the map's street IDs to this neighborhood's names for them.
+	Streets map[int]string
 
 	Plots     []PlotSnapshot
 	Residents []ResidentSnapshot
@@ -44,8 +43,10 @@ type ResidentSnapshot struct {
 
 // PlotSnapshot is one plot's saved state.
 type PlotSnapshot struct {
-	ID, Number int
-	OwnerID    string
+	ID int
+	// The plot's address on the map: how it finds its place when the map changes.
+	Street, Number int
+	OwnerID        string
 	// OwnerName is filled in on load from the owner's account. It is not
 	// saved with the neighborhood.
 	OwnerName string
@@ -65,14 +66,16 @@ type SaveFunc func(ctx context.Context, s *Snapshot) error
 
 func (n *Neighborhood) snapshot() *Snapshot {
 	s := &Snapshot{
-		ID:         n.id,
-		StreetName: n.streetName,
-		PlotWidth:  n.plotWidth,
-		PlotHeight: n.plotHeight,
-		Plots:      make([]PlotSnapshot, len(n.plots)),
+		ID:      n.id,
+		Map:     n.mapData.Name,
+		Streets: make(map[int]string, len(n.streets)),
+		Plots:   make([]PlotSnapshot, len(n.plots)),
+	}
+	for id, name := range n.streets {
+		s.Streets[id] = name
 	}
 	for i, p := range n.plots {
-		ps := PlotSnapshot{ID: p.ID, Number: p.Number, OwnerID: p.OwnerID, OwnerName: p.OwnerName}
+		ps := PlotSnapshot{ID: p.ID, Street: p.Street, Number: p.Number, OwnerID: p.OwnerID, OwnerName: p.OwnerName}
 		for _, t := range p.Tiles {
 			if t.Crop != nil {
 				ps.Crops = append(ps.Crops, CropSnapshot{

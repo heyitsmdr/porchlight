@@ -13,8 +13,8 @@ func sendMailMsg(to int32, body string, items ...*pb.MailAttachment) *pb.ClientM
 }
 
 func (e *econ) atDoor(s *Session) {
-	l := e.n.LayoutOf(e.n.homeOf(s.Player.ID))
-	e.standAt(s, l.DoorX, l.DoorZ)
+	d := e.n.homeOf(s.Player.ID).Door
+	e.standAt(s, d.X, d.Z)
 }
 
 func (e *econ) itemOf(s *Session, typeID string) *Item {
@@ -218,7 +218,7 @@ func TestMailSurvivesSnapshot(t *testing.T) {
 	}
 	snap := e.n.snapshot()
 
-	r, err := Restore(Config{Now: func() time.Time { return e.now }, Log: e.n.log, MailDelay: e.n.mailDelay}, snap)
+	r, err := Restore(Config{Map: e.n.mapData, Now: func() time.Time { return e.now }, Log: e.n.log, MailDelay: e.n.mailDelay}, snap)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -281,7 +281,7 @@ func TestMailboxFlagIsSeenByNeighbors(t *testing.T) {
 
 	// The flag isn't saved; a restored neighborhood works it out from the mail.
 	e.n.townLetter(bob.Player.ID, LetterRentDue, "Rent is due.")
-	restored, err := Restore(Config{Now: func() time.Time { return e.now }, Log: e.n.log}, e.n.snapshot())
+	restored, err := Restore(Config{Map: e.n.mapData, Now: func() time.Time { return e.now }, Log: e.n.log}, e.n.snapshot())
 	if err != nil {
 		t.Fatal(err)
 	}

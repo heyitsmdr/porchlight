@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"github.com/heyitsmdr/porchlight/server/internal/maps"
 	"io"
 	"log/slog"
 	"net/http/httptest"
@@ -41,7 +42,7 @@ func startServer(t *testing.T, dbPath string) *server {
 		t.Fatalf("open store: %v", err)
 	}
 	cfg := sim.Config{
-		PlotCount: 2, PlotWidth: 3, PlotHeight: 2,
+		Map:       maps.OneStreet("Elm Street", 2, 3, 2),
 		GrowTimes: map[string]time.Duration{"tomato": 300 * time.Millisecond},
 		Tick:      20 * time.Millisecond,
 		Save:      db.SaveNeighborhood,
@@ -277,12 +278,12 @@ func TestStreetPresenceAndMovement(t *testing.T) {
 
 	a := dial(t, ctx, srv.url)
 	wa := a.join("Alice", tokenA)
-	if wa.Street == nil || wa.Bounds == nil || len(wa.Players) != 1 {
-		t.Fatalf("welcome missing street or players: %v", wa)
+	if wa.Map != "OneStreet" || len(wa.Streets) != 1 || wa.Streets[0].Name != "Elm Street" || wa.Bounds == nil || len(wa.Players) != 1 {
+		t.Fatalf("welcome missing map, streets or players: %v", wa)
 	}
 	home := wa.Plots[wa.HomePlotId-1]
-	if home.Side != pb.StreetSide_STREET_SIDE_NORTH || home.House == nil || home.Lot == nil {
-		t.Fatalf("house 1 should be on the north side with a layout: %v", home)
+	if home.StreetId != 1 || home.HouseNumber != 1 {
+		t.Fatalf("Alice should live at house 1 on street 1: %v", home)
 	}
 
 	b := dial(t, ctx, srv.url)
@@ -290,8 +291,8 @@ func TestStreetPresenceAndMovement(t *testing.T) {
 	if len(wb.Players) != 2 {
 		t.Fatalf("Bob should see both players online, got %v", wb.Players)
 	}
-	if wb.Plots[wb.HomePlotId-1].Side != pb.StreetSide_STREET_SIDE_SOUTH {
-		t.Fatal("house 2 should be across the street, on the south side")
+	if wb.Plots[wb.HomePlotId-1].HouseNumber != 2 {
+		t.Fatal("Bob should get the next vacant plot, house 2")
 	}
 	var bob *pb.Player
 	for _, p := range wb.Players {

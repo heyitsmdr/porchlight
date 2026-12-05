@@ -180,8 +180,7 @@ func run(ctx context.Context, url, name string, log *slog.Logger) error {
 						x, z = float64(p.X), float64(p.Z)
 					}
 				}
-				doorX = float64(home.House.X + home.House.Width/2)
-				doorZ = z
+				doorX, doorZ = float64(home.DoorX), float64(home.DoorZ)
 				if len(w.Shops) > 0 {
 					stand = w.Shops[0]
 				}
@@ -196,7 +195,13 @@ func run(ctx context.Context, url, name string, log *slog.Logger) error {
 				}
 				coins = w.Wallet.GetBalance()
 				job = strolling
-				log.Info("moved in", "name", name, "house", home.HouseNumber, "street", w.StreetName, "coins", coins)
+				street := ""
+				for _, s := range w.Streets {
+					if s.Id == home.StreetId {
+						street = s.Name
+					}
+				}
+				log.Info("moved in", "name", name, "house", home.HouseNumber, "street", street, "coins", coins)
 			case *pb.ServerMessage_TileUpdate:
 				if home != nil && msg.TileUpdate.PlotId == home.Id {
 					t := msg.TileUpdate.Tile

@@ -15,6 +15,7 @@ import (
 
 	"github.com/heyitsmdr/porchlight/server/internal/auth"
 	"github.com/heyitsmdr/porchlight/server/internal/gateway"
+	"github.com/heyitsmdr/porchlight/server/internal/maps"
 	"github.com/heyitsmdr/porchlight/server/internal/sim"
 	"github.com/heyitsmdr/porchlight/server/internal/store"
 )
@@ -23,10 +24,8 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:7777", "address to listen on")
 	dbPath := flag.String("db", "porchlight.db", "SQLite database file")
 	id := flag.String("neighborhood", "dev", "ID of the neighborhood to run")
-	street := flag.String("street", "Elm Street", "street name, used when the neighborhood is first created")
-	plots := flag.Int("plots", 8, "number of plots, used when the neighborhood is first created")
-	width := flag.Int("width", 8, "plot width in tiles, used when the neighborhood is first created")
-	height := flag.Int("height", 6, "plot height in tiles, used when the neighborhood is first created")
+	mapsDir := flag.String("maps", "../maps", "folder of map files exported from the neighborhood scenes")
+	mapName := flag.String("map", "ElmStreet", "map to lay out a new neighborhood on; a saved one keeps its own")
 	tick := flag.Duration("tick", time.Second, "simulation tick interval")
 	grow := flag.Duration("grow", 2*time.Minute, "how long a tomato takes to ripen")
 	saveEvery := flag.Duration("save", 10*time.Second, "how often to save changed state")
@@ -36,12 +35,8 @@ func main() {
 	flag.Parse()
 
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	if err := run(*addr, *dbPath, *grow, sim.Config{
+	if err := run(*addr, *dbPath, *mapsDir, *mapName, *grow, sim.Config{
 		ID:         *id,
-		StreetName: *street,
-		PlotCount:  *plots,
-		PlotWidth:  *width,
-		PlotHeight: *height,
 		Tick:       *tick,
 		SaveEvery:  *saveEvery,
 		RentAmount: *rent,
@@ -54,7 +49,7 @@ func main() {
 	}
 }
 
-func run(addr, dbPath string, grow time.Duration, cfg sim.Config, log *slog.Logger) error {
+func run(addr, dbPath, mapsDir, mapName string, grow time.Duration, cfg sim.Config, log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
@@ -75,15 +70,21 @@ func run(addr, dbPath string, grow time.Duration, cfg sim.Config, log *slog.Logg
 		if cfg.LastObjectID, cfg.LastJournalID, err = db.LastIDs(ctx); err != nil {
 			return err
 		}
+		if cfg.Map, err = maps.LoadNamed(mapsDir, mapName); err != nil {
+			return err
+		}
 		n = sim.NewNeighborhood(cfg)
-		log.Info("created neighborhood", "neighborhood", cfg.ID, "street", cfg.StreetName, "plots", cfg.PlotCount)
+		log.Info("created neighborhood", "neighborhood", cfg.ID, "map", cfg.Map.Name, "map_version", cfg.Map.Version, "plots", len(cfg.Map.Plots))
 	case err != nil:
 		return err
 	default:
+		if cfg.Map, err = maps.LoadNamed(mapsDir, snap.Map); err != nil {
+			return err
+		}
 		if n, err = sim.Restore(cfg, snap); err != nil {
 			return err
 		}
-		log.Info("loaded neighborhood", "neighborhood", snap.ID, "street", snap.StreetName, "plots", len(snap.Plots))
+		log.Info("loaded neighborhood", "neighborhood", snap.ID, "map", cfg.Map.Name, "map_version", cfg.Map.Version, "plots", len(cfg.Map.Plots))
 	}
 
 	// Run stops when ctx is cancelled and saves one last time; wait for it

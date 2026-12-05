@@ -143,6 +143,8 @@ message SendMail {
   int32 to_house_number = 1;
   string body = 2;
   repeated MailAttachment items = 3;
+  // The street of the house; zero means the sender's own street.
+  int32 to_street_id = 4;
 }
 
 // A stack from the sender's backpack to attach, and how many of it.
@@ -186,11 +188,10 @@ message Welcome {
   string player_id = 3;
   // The plot the player lives on.
   int32 home_plot_id = 4;
-  string street_name = 5;
+  reserved 5, 7; // were the one street's name and area, before maps
   // Every plot in the neighborhood, vacant or not.
   repeated Plot plots = 6;
-  // The street the plots face, and the area players can walk in.
-  Rect street = 7;
+  // The area players can walk in, from the map.
   Rect bounds = 8;
   // Everyone online, including the signed-in player.
   repeated Player players = 9;
@@ -205,6 +206,19 @@ message Welcome {
   repeated Shop shops = 14;
   // Letters delivered to the signed-in player's mailbox, oldest first.
   repeated Letter mail = 15;
+  // The map this neighborhood uses: the name of its Unity scene. The
+  // client finds each plot's marker in the scene by its address.
+  string map = 16;
+  // A hash of the exported map the server loaded, so the client can tell
+  // when its scene and the server's map file disagree.
+  string map_version = 17;
+  // The neighborhood's streets: the map numbers them, the neighborhood names them.
+  repeated Street streets = 18;
+}
+
+message Street {
+  int32 id = 1;
+  string name = 2;
 }
 
 // ---- Inventory ----
@@ -373,12 +387,6 @@ message Rect {
   float depth = 4;
 }
 
-enum StreetSide {
-  STREET_SIDE_UNSPECIFIED = 0;
-  STREET_SIDE_NORTH = 1; // +z of the street; odd house numbers
-  STREET_SIDE_SOUTH = 2; // -z of the street; even house numbers
-}
-
 message Player {
   string id = 1;
   string name = 2;
@@ -399,15 +407,10 @@ message Plot {
   // Empty while the plot is vacant.
   string owner_id = 6;
   string owner_name = 7;
-  // Layout, decided by the server.
-  StreetSide side = 8;
-  Rect lot = 9;
-  Rect house = 10;
-  // World position of the minimum corner of tile (0, 0). Tile x runs along
-  // world x and tile y along world z.
-  float garden_x = 11;
-  float garden_z = 12;
-  // The spot on the front path by the door. The owner can use their house
+  // Were the layout the server generated, before maps. The client now
+  // places plots from the markers in the map's scene.
+  reserved 8, 9, 10, 11, 12;
+  // The spot on the front path by the door, from the map. The owner can use their house
   // storage within storage_reach of it.
   float door_x = 13;
   float door_z = 14;
@@ -417,6 +420,8 @@ message Plot {
   // mailbox with their mail open. Decided by the server.
   bool mail_flag_up = 16;
   bool mailbox_open = 17;
+  // The street the plot is on; with house_number, its address.
+  int32 street_id = 18;
 }
 
 message Tile {

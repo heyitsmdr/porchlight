@@ -45,8 +45,6 @@ namespace Porchlight.Client.Networking
         /// <summary>The plot the player lives on, from the last Welcome.</summary>
         public int HomePlotId { get; private set; }
 
-        public string StreetName { get; private set; }
-
         /// <summary>The area players can walk in, from the last Welcome.</summary>
         public Rect Bounds { get; private set; }
 
@@ -78,7 +76,6 @@ namespace Porchlight.Client.Networking
                         clockOffsetMs = message.Welcome.ServerTimeMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                         PlayerId = message.Welcome.PlayerId;
                         HomePlotId = message.Welcome.HomePlotId;
-                        StreetName = message.Welcome.StreetName;
                         Bounds = message.Welcome.Bounds;
                         WelcomeReceived?.Invoke(message.Welcome);
                         break;

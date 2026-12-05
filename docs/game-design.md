@@ -43,6 +43,11 @@ Each level has its own way in and its own elected government, from a mayor up to
 **Decided**
 
 - Each player is assigned a neighborhood, or can request one, for example to live near a friend. Moving between neighborhoods comes later.
+- Each kind of neighborhood is a hand-made map, laid out ahead of time with its streets, scenery and plots. Many neighborhoods can share a map: each is its own copy with its own residents.
+- A new player picks the kind of neighborhood they want, and the game finds a neighborhood of that kind with an empty plot.
+- Every plot on a map has a fixed address: a house number and a street. The map numbers its streets; the street names belong to each neighborhood, so they can differ between copies and be renamed.
+- When the map loads, the game asks who lives at each address and fills in their house, garden and other things that change. A plot can be moved on the map without changing its address, as long as it keeps enough room for what is built on it.
+- The prototype street, Elm Street, is the first map.
 - New players start on an empty plot with a small house.
 - A neighborhood holds up to 50 plots. It starts partly built, around 30 plots, and the mayor's expansion contracts grow it toward the cap.
 - Once neighborhoods are full, the zone official founds a new one.
@@ -59,6 +64,7 @@ Each level has its own way in and its own elected government, from a mayor up to
 - NPC townsfolk fill the town center, shops and station so the neighborhood never feels empty.
 - Streets have odd house numbers on one side and even numbers on the other, with houses facing each other in pairs. Each lot has a front yard, the house, then the garden behind it. The prototype street works this way.
 - Only a plot's owner can plant and harvest on it for now. Neighbors help through gigs later.
+- Plots that expansion hasn't opened yet show as empty lots.
 
 On the technical side, one neighborhood of 50 players fits easily on one server instance, so a few thousand players means roughly a hundred neighborhoods.
 

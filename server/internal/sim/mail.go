@@ -97,19 +97,18 @@ func (n *Neighborhood) atMailbox(playerID string) error {
 	if home == nil || r == nil {
 		return ErrMailboxOutOfReach
 	}
-	l := n.LayoutOf(home)
-	if !near(r, l.DoorX, l.DoorZ, mailboxReach) {
+	if !near(r, home.Door.X, home.Door.Z, mailboxReach) {
 		return ErrMailboxOutOfReach
 	}
 	return nil
 }
 
-func (n *Neighborhood) townHallName() string { return n.streetName + " town hall" }
+func (n *Neighborhood) townHallName() string { return n.townName() + " town hall" }
 
-// plotByNumber returns the plot with a house number.
-func (n *Neighborhood) plotByNumber(number int32) *Plot {
+// plotAt returns the plot at an address.
+func (n *Neighborhood) plotAt(street, number int) *Plot {
 	for _, p := range n.plots {
-		if int32(p.Number) == number {
+		if p.Street == street && p.Number == number {
 			return p
 		}
 	}
@@ -142,7 +141,11 @@ func (n *Neighborhood) sendMail(p Player, m *pb.SendMail, now time.Time) error {
 	if err := n.atMailbox(p.ID); err != nil {
 		return err
 	}
-	to := n.plotByNumber(m.ToHouseNumber)
+	street := int(m.ToStreetId)
+	if street == 0 {
+		street = n.homeOf(p.ID).Street // atMailbox checked they have a home
+	}
+	to := n.plotAt(street, int(m.ToHouseNumber))
 	if to == nil || to.OwnerID == "" {
 		return ErrNoSuchAddress
 	}

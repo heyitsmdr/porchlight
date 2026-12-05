@@ -15,7 +15,7 @@ art/
 └── brand/             Logo, icon and banner (see below)
 ```
 
-Exports go to `client/Assets/Porchlight/Art/Resources/`: `Models/<Name>.fbx` and the shared `Palette.png` and `PaletteEmission.png`. The client loads them with `Art.Spawn` (`Scripts/World/Art.cs`).
+Exports go to `client/Assets/Porchlight/Art/Resources/`: `Models/<Name>.fbx` and the shared `Palette.png` and `PaletteEmission.png`. The client loads them with `Art.Spawn` (`Scripts/World/Art.cs`). Each FBX's `Palette` material is remapped to `Art/Materials/Palette.mat` on import, so models placed in map scenes show their colours in the Editor; set the same remap on a new model's import settings.
 
 Models so far: `Mailbox`, `PorchLantern`, `StreetLamp`, `Character`.
 

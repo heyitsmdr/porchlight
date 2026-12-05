@@ -8,7 +8,7 @@ The game can be played actively, or passively in a small glance window on a seco
 
 ## Status
 
-Prototype. A Go server simulates one neighborhood: a street of plots with houses. Each player signs in with a development identity, gets their own plot, and plants and harvests tomatoes that grow in real time on the server. Neighbors see each other walk around, and a house's porch light is on while its owner is online. A first money loop works: players start with coins and seeds, buy seeds and sell tomatoes at a produce stand, pay rent on a timer, and manage items in a backpack and house storage. Every coin in or out is recorded in a wallet journal. Neighbors can mail each other letters with items attached from the mailbox by their front door, and the town mails a welcome letter and rent warnings. State is saved to SQLite and survives restarts. The world mostly uses placeholder shapes. The mailbox, porch lantern and street lamp are the first models built with the Blender pipeline in `art/`, and a style test switches between day, dusk and night. A first customizable character model is built in Blender for review but not yet used in the game.
+Prototype. A Go server simulates one neighborhood: a street of plots with houses, laid out on Elm Street, the first neighborhood map, made as a Unity scene. Each player signs in with a development identity, gets their own plot, and plants and harvests tomatoes that grow in real time on the server. Neighbors see each other walk around, and a house's porch light is on while its owner is online. A first money loop works: players start with coins and seeds, buy seeds and sell tomatoes at a produce stand, pay rent on a timer, and manage items in a backpack and house storage. Every coin in or out is recorded in a wallet journal. Neighbors can mail each other letters with items attached from the mailbox by their front door, and the town mails a welcome letter and rent warnings. State is saved to SQLite and survives restarts. The world mostly uses placeholder shapes. The mailbox, porch lantern and street lamp are the first models built with the Blender pipeline in `art/`, and a style test switches between day, dusk and night. A first customizable character model is built in Blender for review but not yet used in the game.
 
 ## Technology
 
@@ -38,6 +38,7 @@ Porchlight/
 ├── client/          Unity project (scripts in client/Assets/Porchlight/)
 ├── server/          Go module: neighborhood server, simulation, storage, dev bot
 ├── proto/           Protobuf schema shared by client and server
+├── maps/            Neighborhood maps exported from the Unity scenes, read by the server
 ├── art/             Blender model scripts, .blend sources, previews, and the logo in art/brand/
 ├── tools/           Code generation and art build scripts
 ├── .github/         Nightly build workflow (Windows client to Steam)
@@ -58,8 +59,8 @@ The architecture doc has the full layout.
    ```
    go run ./cmd/neighborhood -grow 30s
    ```
-   `-grow` sets how long a tomato takes to ripen (default 2 minutes). `-rent` and `-rent-every` set the plot fee and how often it is charged (default 20 coins every 10 minutes). `-mail` sets how long a letter takes to arrive (default 1 minute). State is saved to `server/porchlight.db`; delete it to start the street over. Run with `-h` for other flags, such as `-plots` and `-street`, which apply when the neighborhood is first created.
-5. Open `client/` in Unity Hub with Unity 6.6 (6000.6.0f1), open `Assets/Porchlight/Scenes/Prototype.unity` and press Play.
+   `-grow` sets how long a tomato takes to ripen (default 2 minutes). `-rent` and `-rent-every` set the plot fee and how often it is charged (default 20 coins every 10 minutes). `-mail` sets how long a letter takes to arrive (default 1 minute). State is saved to `server/porchlight.db`; delete it to start the street over. The neighborhood is laid out on a map from `maps/` (`-map`, default `ElmStreet`, used when the neighborhood is first created). Run with `-h` for other flags.
+5. Open `client/` in Unity Hub with Unity 6.6 (6000.6.0f1), open `Assets/Porchlight/Scenes/Boot.unity` and press Play. It loads the neighborhood's map scene once the server says which one.
 
 Controls: WASD to move, hold right mouse to turn the camera, scroll to zoom. Right-click a tile for its actions, or double-click it to plant or harvest. You can only plant on your own plot, and planting uses a seed from your backpack. Press I for the inventory, J for the wallet and M for mail, or use the buttons on the rail down the left edge (mail shows a badge for unread letters). Your address is top left; the time, your coins and the rent countdown are top right (click the coins for the wallet), and notices and errors pop up bottom right. Double-click your mailbox (or press M) to open your mail, or right-click it for Check Mail and Send Mail; it brightens under the pointer. Letters can be read anywhere, but sending and taking out attached items only work at your mailbox, by your front door, and its door drops open while you're there with the mail window open. The red flag on it is up while you have unread mail. Mail and inventory use the new UI Toolkit window shell: drag a window by its header, collapse it, and it opens where you left it, over a slight blur of the world. Escape leaves a text field. The inventory lists your backpack, storage in reach and your other storage (greyed out); drag a stack onto a container to move it or onto a matching stack to merge, type an amount to move or split part of one, and use Stack all, search and the column headers to sort. The other windows are still placeholder IMGUI. Press T to step through day, dusk and night (a style test for now), or open the console with the backquote key (`) and type `time 18:30`, `time dusk`, `uiscale 1.5` or `help`: windows glow where someone lives, porch lanterns are lit for whoever is online, and street lamps come on at dusk. Walk to the produce stand at the east end of the street to buy seeds and sell tomatoes. House storage only works while you stand at your front door.
 
@@ -69,6 +70,10 @@ Each client signs in with a development token kept in PlayerPrefs, one per profi
 
 - **A bot neighbor:** from `server/`, run `go run ./cmd/devbot -name Robin`. It moves into the next vacant house, walks up and down the street and keeps its garden planted. When it has a basket of tomatoes or runs out of seeds, it walks to the produce stand to trade. Each name is its own player.
 - **More clients:** run a build with a different profile, for example `Porchlight.exe -profile sam -name Sam`. `-server` points it at another address. In the Editor, the profile and name are fields on the `GameBootstrap` component.
+
+### Editing a neighborhood map
+
+Each kind of neighborhood is a scene in `client/Assets/Porchlight/Scenes/`, starting with `ElmStreet.unity`. Open it and change the scenery freely. Each plot is a `PlotMarker` with an address (street and house number); move or turn it as you like, keeping the room its gizmo outlines, but don't change an address once someone lives there. Saving the scene writes `maps/<Scene>.json` for the server; commit it with the scene and restart the server. A new map scene needs a `NeighborhoodMap` component and a place in Build Settings. Details are under *Neighborhood maps* in [docs/architecture.md](docs/architecture.md).
 
 ### Building models
 

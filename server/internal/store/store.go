@@ -160,6 +160,21 @@ var migrations = [][]string{
 			PRIMARY KEY (letter_id, position)
 		)`,
 	},
+	5: {
+		// Neighborhoods are laid out on maps exported from Unity scenes.
+		// Every neighborhood so far used the prototype street, now the
+		// ElmStreet map, with all its plots on street 1. street_name,
+		// plot_width and plot_height are no longer read.
+		`ALTER TABLE neighborhoods ADD COLUMN map TEXT NOT NULL DEFAULT 'ElmStreet'`,
+		`ALTER TABLE plots ADD COLUMN street INTEGER NOT NULL DEFAULT 1`,
+		`CREATE TABLE streets (
+			neighborhood_id TEXT NOT NULL REFERENCES neighborhoods(id),
+			id              INTEGER NOT NULL,
+			name            TEXT NOT NULL,
+			PRIMARY KEY (neighborhood_id, id)
+		)`,
+		`INSERT INTO streets (neighborhood_id, id, name) SELECT id, 1, street_name FROM neighborhoods`,
+	},
 }
 
 func (s *Store) migrate(ctx context.Context) error {

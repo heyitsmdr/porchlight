@@ -1,12 +1,12 @@
 # Porchlight — Architecture
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 > This file describes how the repository and the running game are put together. Gameplay design lives in [game-design.md](game-design.md). Items marked **Proposed** are not yet agreed.
 
 ## Current state
 
-Four slices work end to end. The first is planting tomatoes that grow on the server. The second is a street of neighbors: each player signs in with a development identity, gets their own plot and house on one street, and sees the other players walk around, with porch lights on for whoever is online. The third is a money loop: coins, a wallet journal, an inventory of containers and item stacks, an NPC produce stand, and rent. The fourth is mail: letters with attached items between houses on the street, and letters from the town. A Go server ticks one neighborhood and saves it to SQLite, so plots, crops and positions survive a restart. The Unity client connects over WebSocket, draws the world from placeholder shapes and the first real models built in Blender (mailbox, porch lantern, street lamp), and sends intents. A client-side style test switches between day, dusk and night. Crops keep growing while the client is closed or the server is down.
+Four slices work end to end. The first is planting tomatoes that grow on the server. The second is a street of neighbors: each player signs in with a development identity, gets their own plot and house on one street, and sees the other players walk around, with porch lights on for whoever is online. The third is a money loop: coins, a wallet journal, an inventory of containers and item stacks, an NPC produce stand, and rent. The fourth is mail: letters with attached items between houses on the street, and letters from the town. A Go server ticks one neighborhood and saves it to SQLite, so plots, crops and positions survive a restart. The neighborhood is laid out on a map made as a Unity scene (Elm Street), whose gameplay data the server reads from `maps/`. The Unity client connects over WebSocket, loads that map scene, builds the plots on it from placeholder shapes and the first real models built in Blender (mailbox, porch lantern, street lamp), and sends intents. A client-side style test switches between day, dusk and night. Crops keep growing while the client is closed or the server is down.
 
 ```
 Porchlight/
@@ -21,20 +21,25 @@ Porchlight/
 │       ├── Plugins/Google.Protobuf/   Protobuf runtime DLL from NuGet
 │       └── Porchlight/                Project-authored assets, one assembly (Porchlight.Client)
 │           ├── Art/Resources/         Models exported from art/ (Models/*.fbx) and Palette.png
+│           ├── Art/Materials/         Palette.mat (models in scenes) and flat ground materials
+│           ├── Editor/                Editor-only assembly (Porchlight.Editor): the map exporter
 │           ├── Generated/             C# generated from proto/; do not edit
-│           ├── Scenes/Prototype.unity The slice's scene; GameBootstrap builds the rest at runtime
+│           ├── Scenes/Boot.unity      Starts the game; GameBootstrap builds the player, UI and views
+│           ├── Scenes/ElmStreet.unity The first neighborhood map
 │           ├── UI/Resources/UI/       UI Toolkit theme (.tss) and stylesheet (.uss)
-│           └── Scripts/               Networking/, World/, Controls/, Economy/, Mail/, UI/, DevTools/, bootstrap and HUD
+│           └── Scripts/               Networking/, World/, Maps/, Controls/, Economy/, Mail/, UI/, DevTools/, bootstrap and HUD
 ├── server/                Go module github.com/heyitsmdr/porchlight/server
 │   ├── cmd/neighborhood/  Local development server: one neighborhood, saved to SQLite
 │   ├── cmd/devbot/        A scripted neighbor for testing with one client
 │   └── internal/
 │       ├── auth/          Signs players in from the credential in Join
 │       ├── gateway/       WebSocket endpoint, one Protobuf message per WebSocket message
+│       ├── maps/          Loads and checks map files exported from the neighborhood scenes
 │       ├── pb/            Go generated from proto/; do not edit
-│       ├── sim/           Plots, crops, street layout, residents, items, wallets, shops, rent, mail and the tick loop
+│       ├── sim/           Plots, crops, residents, items, wallets, shops, rent, mail and the tick loop
 │       └── store/         SQL storage: accounts, neighborhood snapshots, holdings, wallet journal, mail, migrations
 ├── proto/porchlight/v1/   The client/server message schema
+├── maps/                  Neighborhood maps exported from Unity (<Scene>.json), read by the server
 ├── art/                   Blender model scripts, .blend sources and previews; see art/README.md
 │   └── brand/             Logo, icon and banner SVGs, render.py, and the PNGs and favicon.ico in export/
 ├── tools/gen-proto.ps1    Regenerates pb/ and Generated/ from proto/
@@ -47,12 +52,12 @@ Porchlight/
 
 How the slice works:
 
-- The client connects to `ws://127.0.0.1:7777/ws` and sends `Join` with a name and a credential. The `auth` package checks the credential and returns the player's account. The neighborhood then gives a new player the first vacant plot and replies with `Welcome`: every plot with its layout, the street, who is online, and the server clock. A full neighborhood replies with an `Error`.
+- The client connects to `ws://127.0.0.1:7777/ws` and sends `Join` with a name and a credential. The `auth` package checks the credential and returns the player's account. The neighborhood then gives a new player the first vacant plot and replies with `Welcome`: the map's name and version, the street names, every plot with its address and state, the walkable area, who is online, and the server clock. A full neighborhood replies with an `Error`.
 - **Identity, for now:** the client makes a random development token once per profile and keeps it in PlayerPrefs. The first `Join` with a new token creates an account. The server stores only a SHA-256 hash of the token. One session per player: signing in again replaces the old session. `Join.credential` is a `oneof`, so password and Steam sign-in can be added as new cases.
 - Player actions are intents (`PlantSeed`, `Harvest`, `Move`). The server applies its rules and broadcasts the result (`TileUpdate`, `PlayerMoved`), or replies with an `Error`. Planting and harvesting only work on the player's own plot. The client changes nothing until the server answers, apart from its own character's movement.
 - **Movement:** the client moves its own character at once and sends `Move` up to 10 times a second. The server clamps moves to the walkable area and enforces a speed limit with a small allowance, so uneven network timing isn't punished. A refused move comes back to the sender as a `PlayerMoved` with their own ID, and the client snaps back. Other clients smooth remote characters towards the reported positions.
 - **Presence:** `PlayerJoined` and `PlayerLeft` tell everyone who is online. Each house's porch light is on while its owner is online.
-- **Layout** is decided by the server (`sim/layout.go`). One street runs along x. Odd house numbers are on the north side and even ones on the south side, facing each other in pairs. Each lot holds, from the street outward, a front yard, the house, and the garden. Plots carry their lot, house and garden positions, so the client only draws them.
+- **Maps:** a neighborhood's layout comes from its map, a Unity scene. See *Neighborhood maps* below.
 - A crop's stage is worked out from its planting time and the clock, so it grows the same whether or not anyone is connected. Each tick, the server broadcasts tiles whose stage changed.
 - The client smooths crop size between stages using the server's planting and ripening times, but never shows a crop as ripe before the server says so.
 - The neighborhood's state is owned by a single goroutine. Connections talk to it through channels, and a client that falls behind is dropped and can reconnect.
@@ -165,10 +170,22 @@ flowchart LR
   - `Economy/InventoryWindow.cs` lists containers in three groups: Carried (the backpack), Nearby (containers the player can reach now) and Elsewhere (shown but read-only). The grouping uses `Holdings.CanReach`, the client's copy of the server's reach rule; the server still checks every move. The item table has search, sorting by name, quantity and weight, an amount field (digits only), Stack all, Split and Sell (backpack, at a shop). Dragging a row onto a container moves it there; onto a stack of the same type merges it. A shed or other storage needs containers with a location on the server, and `CanReach` checking distance to that location, before it can appear under Nearby.
   - `HudView.cs` builds the pieces always on screen in the HUD layer: the rail, the address and street top left, time, coins and rent top right, a connection line, toasts for server notices, errors and new mail, and a controls hint. It replaced the IMGUI `StatusOverlay`. `UI/Rail.cs` is the launcher, floating off the left edge; its hover label sits outside it in the HUD layer, because the frosted rail clips its own content: features add a `RailEntry` (label, icon, hotkey, open state, toggle, badge), or `Rail.For(window, icon)` for a window on the shared shell. `UI/Icon.cs` draws line icons with `Painter2D` from a small subset of SVG path data on a 24-unit grid, in the element's text colour, so no image assets are needed.
   - Snapping, resizing and the other windows (wallet, shop, context menu) come next. The game's own fonts are not set yet; the UI uses the default theme's font.
-- **Street lamps:** placed by the client between neighbouring houses, alternating sides. Once the power grid exists, they belong to the town and the server owns them.
-- **Loading models:** the client loads models from a `Resources` folder through `Art.Spawn`, because it builds the world in code with no scene references. Move to Addressables once there are enough assets for load times or build size to matter.
+- **Street lamps:** placed in the map scene, lit by `LampProp`. Once the power grid exists, they belong to the town and the server owns them.
+- **Loading models:** the client loads the models it builds at run time (houses' lanterns and mailboxes) from a `Resources` folder through `Art.Spawn`. Models placed in map scenes are ordinary prefab instances of the FBX, which import with `Art/Materials/Palette.mat` so they look right in the Editor; at run time `Art.UsePalette` gives them the shared runtime material. Move to Addressables once there are enough assets for load times or build size to matter.
 - **Blender MCP:** a Blender MCP server, so Claude can work in a running Blender alongside the scripts. The likely choice is the community `blender-mcp` add-on, which needs review before it is installed.
 - **Robot programs:** the server parses, validates and runs robot programs. The client sends a program as blocks or text and gets back the parsed rules or errors, so the scripting language is implemented once, in Go. Blocks and rules travel in the shared schema format.
+
+## Neighborhood maps
+
+Each kind of neighborhood is a map: a Unity scene made in the Editor. Many neighborhoods can use one map. The first is `Scenes/ElmStreet.unity`, laid out like the street the server used to generate.
+
+- **In the scene:** a `NeighborhoodMap` component (its street IDs and the names new neighborhoods give them, and the walkable area), a `PlotMarker` for every plot, `ShopMarker`s, `StreetSign`s and scenery: ground, streets, lamps (`LampProp`), each plot's lawn and path. The scene's name is the map's name. Components live in `Scripts/Maps/`.
+- **Plot markers:** a marker's address (street ID and house number) is what ties it to the plot saved on the server. Its origin is the middle of the house's front wall and its +Z points out the front door. It sets the house footprint, the garden size in tiles, the gap behind the house and the front yard depth, and draws all of it as a gizmo so there is room for what gets built. The door spot (where the owner appears and uses their mailbox and storage) is halfway down the front yard; the mailbox stands beside the path. Scenery that belongs to the plot sits under the marker and moves with it.
+- **Export:** saving a map scene runs `Editor/MapExporter.cs`, which checks the map (addresses unique and on known streets, gardens and walkable area not empty) and writes `maps/<Scene>.json`: the walkable area, streets, each plot's address, door and mailbox spots and garden size, and shops. Porchlight > Export Neighborhood Maps does the same. The file is sorted and rounded to the millimetre so it only changes when the map does; it is committed with the scene. `maps/*.json` is kept with LF line endings.
+- **Server:** `internal/maps` loads and validates the file, and hashes it (with LF line endings) as the map's version. The `-maps` flag names the folder (default `../maps`) and `-map` the map for a new neighborhood (default `ElmStreet`). A saved neighborhood keeps the map it was created on, in `neighborhoods.map`. Street names are per neighborhood, in the `streets` table, starting from the map's defaults. Plots are saved with their street and house number. On load each saved plot finds its marker by address, so a plot can move in the scene without losing anything. A saved address the map no longer has stops the server with an error, so nobody loses their home to a map edit; addresses the map gained are added as vacant plots; crops outside a garden that shrank are dropped with a warning. The produce stand stands where the map's `produce-stand` shop marker is; the server still decides what it trades.
+- **Client:** `Scenes/Boot.unity` signs in. On `Welcome`, `NeighborhoodView` loads the named map scene additively (it must be in Build Settings), finds each plot's marker by address and builds the house, garden tiles and label under it, then replays any updates that arrived while loading. It writes the neighborhood's street names onto `StreetSign`s. It also rebuilds the map file from the loaded scene and warns if its hash differs from `Welcome.map_version`, which means the scene and the server's file disagree. The server still sends each plot's door spot, which `Holdings` uses for its storage reach.
+- **Mail** addresses a house number and a street ID; zero means the sender's own street.
+- **Proposed:** the server finds a neighborhood of the kind a new player picks, across neighborhood servers; maps hold up to 50 plots, with plots expansion hasn't opened shown as empty lots; walkable areas grow from one rectangle into shapes with obstacles; per-map lighting and post-processing come from the map scene instead of `TimeOfDay` alone; map scenes load through Addressables once there are several.
 
 ## Repository layout
 

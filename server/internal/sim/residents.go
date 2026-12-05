@@ -29,8 +29,7 @@ func (n *Neighborhood) resident(playerID string, home *Plot) *Resident {
 	if r := n.residents[playerID]; r != nil {
 		return r
 	}
-	l := n.LayoutOf(home)
-	r := &Resident{PlayerID: playerID, X: l.DoorX, Z: l.DoorZ, Heading: l.DoorHeading}
+	r := &Resident{PlayerID: playerID, X: home.Door.X, Z: home.Door.Z, Heading: home.Door.Heading}
 	n.residents[playerID] = r
 	n.dirty = true
 	return r

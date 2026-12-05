@@ -68,3 +68,6 @@
 # Lighting data Unity writes as binary
 LightingData.asset filter=lfs diff=lfs merge=lfs -text
 *.terrainlayer  text merge=unityyamlmerge eol=lf
+
+# Neighborhood maps exported from Unity; the server hashes them, so keep LF.
+maps/*.json    text eol=lf

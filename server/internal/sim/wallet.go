@@ -111,7 +111,7 @@ func (n *Neighborhood) sendWallet(w *Wallet, e *JournalEntry) {
 	n.send(s, &pb.ServerMessage{Msg: &pb.ServerMessage_WalletUpdate{WalletUpdate: u}})
 }
 
-func (n *Neighborhood) treasuryName() string { return n.streetName + " town treasury" }
+func (n *Neighborhood) treasuryName() string { return n.townName() + " town treasury" }
 
 // chargeRent collects rent that has come due. It runs every tick, for
 // every resident whether or not they are online.
@@ -169,7 +169,7 @@ func (n *Neighborhood) settle(p Player) {
 	inv.Add(backpack, seedOf("tomato"), startingSeeds)
 	n.post(w, JournalEntry{
 		Kind: EntryStartingFunds, Amount: startingCoins,
-		Description: "Welcome to " + n.streetName, Counterparty: n.streetName + " welcome committee",
+		Description: "Welcome to " + n.townName(), Counterparty: n.townName() + " welcome committee",
 	})
 	if home := n.homeOf(p.ID); home != nil {
 		n.townLetter(p.ID, LetterWelcome, fmt.Sprintf(

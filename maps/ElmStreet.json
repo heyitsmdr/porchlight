@@ -1,0 +1,169 @@
+{
+    "format": 1,
+    "name": "ElmStreet",
+    "bounds": {
+        "x": -26.0,
+        "z": -17.5,
+        "width": 56.0,
+        "depth": 35.0
+    },
+    "streets": [
+        {
+            "id": 1,
+            "name": "Elm Street"
+        }
+    ],
+    "plots": [
+        {
+            "street": 1,
+            "house": 1,
+            "door": {
+                "x": -18.0,
+                "z": 3.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": -17.1,
+                "z": 2.8,
+                "heading": 180.0
+            },
+            "garden": {
+                "width": 8,
+                "height": 6
+            }
+        },
+        {
+            "street": 1,
+            "house": 2,
+            "door": {
+                "x": -18.0,
+                "z": -3.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": -18.9,
+                "z": -2.8,
+                "heading": 0.0
+            },
+            "garden": {
+                "width": 8,
+                "height": 6
+            }
+        },
+        {
+            "street": 1,
+            "house": 3,
+            "door": {
+                "x": -6.0,
+                "z": 3.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": -5.1,
+                "z": 2.8,
+                "heading": 180.0
+            },
+            "garden": {
+                "width": 8,
+                "height": 6
+            }
+        },
+        {
+            "street": 1,
+            "house": 4,
+            "door": {
+                "x": -6.0,
+                "z": -3.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": -6.9,
+                "z": -2.8,
+                "heading": 0.0
+            },
+            "garden": {
+                "width": 8,
+                "height": 6
+            }
+        },
+        {
+            "street": 1,
+            "house": 5,
+            "door": {
+                "x": 6.0,
+                "z": 3.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": 6.9,
+                "z": 2.8,
+                "heading": 180.0
+            },
+            "garden": {
+                "width": 8,
+                "height": 6
+            }
+        },
+        {
+            "street": 1,
+            "house": 6,
+            "door": {
+                "x": 6.0,
+                "z": -3.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": 5.1,
+                "z": -2.8,
+                "heading": 0.0
+            },
+            "garden": {
+                "width": 8,
+                "height": 6
+            }
+        },
+        {
+            "street": 1,
+            "house": 7,
+            "door": {
+                "x": 18.0,
+                "z": 3.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": 18.9,
+                "z": 2.8,
+                "heading": 180.0
+            },
+            "garden": {
+                "width": 8,
+                "height": 6
+            }
+        },
+        {
+            "street": 1,
+            "house": 8,
+            "door": {
+                "x": 18.0,
+                "z": -3.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": 17.1,
+                "z": -2.8,
+                "heading": 0.0
+            },
+            "garden": {
+                "width": 8,
+                "height": 6
+            }
+        }
+    ],
+    "shops": [
+        {
+            "id": "produce-stand",
+            "x": 28.0,
+            "z": 0.0
+        }
+    ]
+}

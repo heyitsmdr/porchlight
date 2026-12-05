@@ -5,6 +5,7 @@ package sim
 import (
 	"errors"
 	"fmt"
+	"github.com/heyitsmdr/porchlight/server/internal/maps"
 	"time"
 )
 
@@ -95,7 +96,11 @@ var (
 // Plot is a player's piece of land: a grid of soil tiles.
 type Plot struct {
 	ID     int // stable within its neighborhood, starting at 1
+	Street int // street ID on the map
 	Number int // house number on the street
+
+	// Door is where the owner appears and uses their storage and mailbox, from the map.
+	Door maps.Spot
 
 	// OwnerID is the player who lives here, empty while the plot is vacant.
 	OwnerID   string

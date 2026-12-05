@@ -151,8 +151,8 @@ namespace Porchlight.Client
             var home = neighborhood != null ? neighborhood.Home : null;
             address.text = home != null ? home.Address : client.PlayerName;
             var online = neighborhood != null ? neighborhood.OnlineCount : 0;
-            breadcrumb.text = connected && !string.IsNullOrEmpty(client.StreetName)
-                ? $"{client.PlayerName}  ·  {client.StreetName}  ·  {online} online"
+            breadcrumb.text = connected && home != null
+                ? $"{client.PlayerName}  ·  {home.StreetName}  ·  {online} online"
                 : "Not signed in";
 
             time.text = timeOfDay.Hour.HasValue

@@ -30,9 +30,18 @@ namespace Porchlight.Client.World
             var go = Object.Instantiate(prefab, parent, false);
             go.name = name;
             go.transform.SetLocalPositionAndRotation(localPosition, localRotation);
+            UsePalette(go);
+            return go;
+        }
+
+        /// <summary>
+        /// Gives every renderer under a model the shared palette material:
+        /// for models placed in a map scene rather than spawned.
+        /// </summary>
+        public static void UsePalette(GameObject go)
+        {
             var material = PaletteMaterial();
             foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = material;
-            return go;
         }
 
         /// <summary>

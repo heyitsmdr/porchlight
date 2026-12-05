@@ -1,6 +1,5 @@
-using Porchlight.Protocol;
+using Porchlight.Client.Maps;
 using UnityEngine;
-using Rect = Porchlight.Protocol.Rect;
 
 namespace Porchlight.Client.World
 {
@@ -44,31 +43,36 @@ namespace Porchlight.Client.World
         bool flagUp, doorOpen;
         float flagT, doorT;   // 0 = down/closed, 1 = up/open
 
-        /// <summary>The front of the house: where the label and door are.</summary>
+        /// <summary>The front of the house, from its plot marker: where the label and door are.</summary>
         public Vector3 Front { get; private set; }
 
         /// <summary>The mailbox beside the front path: the model, or placeholder shapes.</summary>
         public GameObject Mailbox { get; private set; }
 
-        public static HouseView Create(Transform parent, Rect rect, StreetSide side)
+        /// <summary>
+        /// Builds a house under <paramref name="parent"/>, which sits on a
+        /// plot marker: the front wall is centred on the parent's origin and
+        /// faces its +Z, toward the street. <paramref name="size"/> is the
+        /// footprint's width and depth.
+        /// </summary>
+        public static HouseView Create(Transform parent, Vector2 size)
         {
             var go = new GameObject("House");
             go.transform.SetParent(parent, false);
             var view = go.AddComponent<HouseView>();
 
-            var center = new Vector3(rect.X + rect.Width * 0.5f, 0f, rect.Z + rect.Depth * 0.5f);
-            // The front faces the street: -z for houses north of it, +z for south.
-            var toStreet = side == StreetSide.South ? Vector3.forward : Vector3.back;
-            view.Front = center + toStreet * (rect.Depth * 0.5f);
+            var toStreet = Vector3.forward;
+            var center = new Vector3(0f, 0f, -size.y * 0.5f);
+            view.Front = Vector3.zero;
 
-            view.walls = Shapes.Box(go.transform, "Walls", center, new Vector3(rect.Width, WallHeight, rect.Depth), VacantWalls)
+            view.walls = Shapes.Box(go.transform, "Walls", center, new Vector3(size.x, WallHeight, size.y), VacantWalls)
                 .GetComponent<Renderer>();
             Shapes.Box(go.transform, "Roof", center + Vector3.up * WallHeight,
-                new Vector3(rect.Width + 0.4f, 0.5f, rect.Depth + 0.4f), Roof);
+                new Vector3(size.x + 0.4f, 0.5f, size.y + 0.4f), Roof);
             Shapes.Box(go.transform, "Door", view.Front + toStreet * 0.03f, new Vector3(0.8f, 1.6f, 0.06f), Door);
 
             // Front windows either side of the door. They glow warm after dark while someone lives here.
-            var windowOffset = Mathf.Min(1.65f, rect.Width * 0.5f - 0.6f);
+            var windowOffset = Mathf.Min(1.65f, size.x * 0.5f - 0.6f);
             if (windowOffset > 1.35f)
             {
                 view.windows = new Renderer[2];
@@ -104,7 +108,7 @@ namespace Porchlight.Client.World
             // A mailbox on a post beside the front path. Its flag goes up
             // while there is unread mail, and its door opens while the owner
             // is using it.
-            var boxPos = view.Front + toStreet * 1.2f + Vector3.left * 0.9f;
+            var boxPos = PlotMarker.MailboxLocal; // the map exports this spot for the server
             var mailbox = Art.Spawn("Mailbox", go.transform, boxPos, Quaternion.LookRotation(toStreet));
             if (mailbox != null)
             {

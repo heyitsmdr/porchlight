@@ -27,9 +27,6 @@ type ShopOffer struct {
 const (
 	standID    = "produce-stand"
 	standReach = 3.0
-	// standArea is extra walkable ground past the east end of the street,
-	// where the produce stand sits.
-	standArea = 4.0
 )
 
 // Prototype prices, in coins.
@@ -47,20 +44,28 @@ var (
 	ErrNotInBackpack = errors.New("you can only sell from your backpack")
 )
 
-// placeShops puts the produce stand past the east end of the street.
+// placeShops opens the shops the map places. The map says where a shop
+// stands; the server decides what it trades.
 func (n *Neighborhood) placeShops() {
-	s := n.Street()
-	n.shops = []*Shop{{
-		ID:    standID,
-		Name:  n.streetName + " produce stand",
-		X:     s.maxX() + boundsPad + standArea/2,
-		Z:     0,
-		Reach: standReach,
-		Offers: []ShopOffer{
-			{TypeID: seedOf("tomato"), SellPrice: seedPrice},
-			{TypeID: "tomato", BuyPrice: tomatoPrice},
-		},
-	}}
+	n.shops = nil
+	for _, ms := range n.mapData.Shops {
+		switch ms.ID {
+		case standID:
+			n.shops = append(n.shops, &Shop{
+				ID:    standID,
+				Name:  n.townName() + " produce stand",
+				X:     ms.X,
+				Z:     ms.Z,
+				Reach: standReach,
+				Offers: []ShopOffer{
+					{TypeID: seedOf("tomato"), SellPrice: seedPrice},
+					{TypeID: "tomato", BuyPrice: tomatoPrice},
+				},
+			})
+		default:
+			n.log.Warn("the map places a shop the server doesn't know", "map", n.mapData.Name, "shop", ms.ID)
+		}
+	}
 }
 
 func (n *Neighborhood) shop(id string) *Shop {

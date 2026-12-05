@@ -33,8 +33,7 @@ func (n *Neighborhood) reach(playerID string, c *Container) error {
 	if home == nil || r == nil {
 		return ErrStorageOutOfReach
 	}
-	l := n.LayoutOf(home)
-	if !near(r, l.DoorX, l.DoorZ, storageReach) {
+	if !near(r, home.Door.X, home.Door.Z, storageReach) {
 		return ErrStorageOutOfReach
 	}
 	return nil

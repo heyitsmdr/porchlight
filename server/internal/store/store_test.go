@@ -50,12 +50,12 @@ func TestNeighborhoodRoundTrip(t *testing.T) {
 	alice, _ := s.DevSignIn(ctx, "token-a", "Alice")
 	planted := time.UnixMilli(1_800_000_000_000)
 	snap := &sim.Snapshot{
-		ID: "dev", StreetName: "Elm Street", PlotWidth: 4, PlotHeight: 3,
+		ID: "dev", Map: "ElmStreet", Streets: map[int]string{1: "Elm Street", 2: "Oak Lane"},
 		Plots: []sim.PlotSnapshot{
-			{ID: 1, Number: 1, OwnerID: alice.ID, Crops: []sim.CropSnapshot{
+			{ID: 1, Street: 1, Number: 1, OwnerID: alice.ID, Crops: []sim.CropSnapshot{
 				{X: 2, Y: 1, Kind: "tomato", PlantedAt: planted, RipeAt: planted.Add(time.Minute)},
 			}},
-			{ID: 2, Number: 2},
+			{ID: 2, Street: 2, Number: 4},
 		},
 		Residents: []sim.ResidentSnapshot{{PlayerID: alice.ID, X: 1.5, Z: -2.25, Heading: 90}},
 	}
@@ -78,7 +78,8 @@ func TestNeighborhoodRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
-	if got.StreetName != "Elm Street" || got.PlotWidth != 4 || len(got.Plots) != 2 {
+	if got.Map != "ElmStreet" || got.Streets[2] != "Oak Lane" || len(got.Streets) != 2 || len(got.Plots) != 2 ||
+		got.Plots[1].Street != 2 || got.Plots[1].Number != 4 {
 		t.Fatalf("bad neighborhood: %+v", got)
 	}
 	p := got.Plots[0]
@@ -109,7 +110,7 @@ func TestHoldingsAndJournal(t *testing.T) {
 			TypeID: "tomato", Quantity: 1, UnitPrice: amount}
 	}
 	snap := &sim.Snapshot{
-		ID: "dev", StreetName: "Elm Street", PlotWidth: 2, PlotHeight: 2,
+		ID: "dev", Map: "ElmStreet", Streets: map[int]string{1: "Elm Street"},
 		Plots:    []sim.PlotSnapshot{{ID: 1, Number: 1, OwnerID: alice.ID}, {ID: 2, Number: 2}},
 		Treasury: 40,
 		Wallets:  []sim.Wallet{{PlayerID: alice.ID, Balance: 15, RentOwed: 3, NextRentAt: at}},
@@ -175,7 +176,7 @@ func TestMailRoundTrip(t *testing.T) {
 	at := time.UnixMilli(1_800_000_000_000)
 
 	snap := &sim.Snapshot{
-		ID: "dev", StreetName: "Elm Street", PlotWidth: 2, PlotHeight: 2,
+		ID: "dev", Map: "ElmStreet", Streets: map[int]string{1: "Elm Street"},
 		Plots: []sim.PlotSnapshot{{ID: 1, Number: 1, OwnerID: alice.ID}, {ID: 2, Number: 2, OwnerID: bob.ID}},
 		Letters: []sim.Letter{
 			{ID: 5, Kind: sim.LetterWelcome, FromName: "Elm Street town hall", ToID: bob.ID,

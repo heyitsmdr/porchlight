@@ -10,9 +10,10 @@ using UnityEngine;
 namespace Porchlight.Client
 {
     /// <summary>
-    /// Builds the prototype at runtime from placeholder shapes, so the scene
-    /// only needs this component, a camera and a light. Replace pieces with
-    /// prefabs as real art arrives.
+    /// Starts the game from the boot scene, which only needs this component,
+    /// a camera and a light. It connects to the server and builds the
+    /// player, UI and views in code. The neighborhood itself is a map scene
+    /// that NeighborhoodView loads once the server says which map to use.
     /// </summary>
     public sealed class GameBootstrap : MonoBehaviour
     {
@@ -71,14 +72,14 @@ namespace Porchlight.Client
 
             player.AddComponent<PlayerMover>().Bind(overhead);
 
-            // On first sign-in, look across the street at the front of the player's own house.
-            void FaceHome(Protocol.Welcome welcome)
+            // On first sign-in, look at the front of the player's own house, from the street.
+            void FaceHome()
             {
-                client.WelcomeReceived -= FaceHome;
-                var home = welcome.Plots[welcome.HomePlotId - 1];
-                overhead.Face(home.Side == Protocol.StreetSide.South ? 180f : 0f);
+                neighborhood.Built -= FaceHome;
+                var home = neighborhood.Home;
+                if (home != null) overhead.Face(home.Marker.Heading + 180f);
             }
-            client.WelcomeReceived += FaceHome;
+            neighborhood.Built += FaceHome;
 
             gameObject.AddComponent<WorldInteraction>().Bind(cam, gestures, client, holdings);
             var inventory = gameObject.AddComponent<InventoryWindow>();

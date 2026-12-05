@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/heyitsmdr/porchlight/server/internal/maps"
 	"github.com/heyitsmdr/porchlight/server/internal/pb"
 )
 
@@ -42,12 +43,11 @@ type intent struct {
 // Neighborhood runs one neighborhood's simulation. All state is owned by
 // the Run goroutine; everything else talks to it through channels.
 type Neighborhood struct {
-	id         string
-	streetName string
-	plotWidth  int
-	plotHeight int
-	plots      []*Plot // plots[i].ID == i+1
-	shops      []*Shop
+	id      string
+	mapData *maps.Map      // the map this neighborhood is laid out on
+	streets map[int]string // street ID to this neighborhood's name for it
+	plots   []*Plot        // plots[i].ID == i+1
+	shops   []*Shop
 
 	tick      time.Duration
 	saveEvery time.Duration
@@ -98,13 +98,12 @@ type Neighborhood struct {
 
 // Config sets up a neighborhood.
 type Config struct {
-	ID         string // defaults to "dev"
-	StreetName string // defaults to "Elm Street"
-	PlotCount  int    // number of plots on the street
-	PlotWidth  int
-	PlotHeight int
-	GrowTimes  map[string]time.Duration
-	Tick       time.Duration
+	ID string // defaults to "dev"
+	// Map is the neighborhood's map: its plots, addresses, walkable area
+	// and shops. Required. A new neighborhood takes its street names from it.
+	Map       *maps.Map
+	GrowTimes map[string]time.Duration
+	Tick      time.Duration
 
 	// Save, if set, is called with a snapshot every SaveEvery while state
 	// has changed, and once more when Run returns. It runs on its own
@@ -132,9 +131,6 @@ func (cfg *Config) defaults() {
 	if cfg.ID == "" {
 		cfg.ID = "dev"
 	}
-	if cfg.StreetName == "" {
-		cfg.StreetName = "Elm Street"
-	}
 	if cfg.SaveEvery <= 0 {
 		cfg.SaveEvery = 10 * time.Second
 	}
@@ -155,14 +151,13 @@ func (cfg *Config) defaults() {
 	}
 }
 
-// NewNeighborhood makes a fresh neighborhood of vacant plots. Call Run to start it.
+// NewNeighborhood makes a fresh neighborhood with a vacant plot for every
+// plot on its map. Call Run to start it.
 func NewNeighborhood(cfg Config) *Neighborhood {
 	cfg.defaults()
-	n := newNeighborhood(cfg, cfg.ID, cfg.StreetName, cfg.PlotWidth, cfg.PlotHeight)
-	for i := 0; i < cfg.PlotCount; i++ {
-		p := NewPlot(cfg.PlotWidth, cfg.PlotHeight, cfg.GrowTimes)
-		p.ID, p.Number = i+1, i+1
-		n.plots = append(n.plots, p)
+	n := newNeighborhood(cfg, cfg.ID)
+	for _, mp := range cfg.Map.Plots {
+		n.addPlot(mp, cfg.GrowTimes)
 	}
 	n.placeShops()
 	n.nextObjectID, n.nextJournalID = cfg.LastObjectID, cfg.LastJournalID
@@ -170,27 +165,61 @@ func NewNeighborhood(cfg Config) *Neighborhood {
 	return n
 }
 
-// Restore rebuilds a neighborhood from a saved snapshot. The snapshot's
-// identity and plot sizes win over cfg; cfg supplies the rules and timing.
+// Restore rebuilds a neighborhood from a saved snapshot. cfg.Map must be
+// the map the snapshot names; cfg supplies the rules and timing.
+//
+// Saved plots find their place on the map by address (street and house
+// number), so plots can move in the map's scene without losing anything.
+// A saved address the map no longer has is an error, so nobody loses
+// their home to a map edit. Plots the map gained are added, vacant.
 func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 	cfg.defaults()
-	n := newNeighborhood(cfg, s.ID, s.StreetName, s.PlotWidth, s.PlotHeight)
+	if s.Map != cfg.Map.Name {
+		return nil, fmt.Errorf("neighborhood %s uses map %q, but map %q was loaded", s.ID, s.Map, cfg.Map.Name)
+	}
+	n := newNeighborhood(cfg, s.ID)
+	for id, name := range s.Streets {
+		n.streets[id] = name
+	}
+	onMap := map[address]maps.Plot{}
+	for _, mp := range cfg.Map.Plots {
+		onMap[address{mp.Street, mp.House}] = mp
+	}
 	now := cfg.Now()
 	for i, ps := range s.Plots {
 		if ps.ID != i+1 {
 			return nil, fmt.Errorf("plot %d is stored at position %d; plot IDs must run 1..n", ps.ID, i+1)
 		}
-		p := NewPlot(s.PlotWidth, s.PlotHeight, cfg.GrowTimes)
-		p.ID, p.Number, p.OwnerID, p.OwnerName = ps.ID, ps.Number, ps.OwnerID, ps.OwnerName
+		at := address{ps.Street, ps.Number}
+		mp, ok := onMap[at]
+		if !ok {
+			return nil, fmt.Errorf("neighborhood %s has house %d on street %d, but map %s doesn't; put the plot back in the scene and re-export",
+				s.ID, ps.Number, ps.Street, cfg.Map.Name)
+		}
+		delete(onMap, at)
+		p := n.addPlot(mp, cfg.GrowTimes)
+		if p.ID != ps.ID {
+			return nil, fmt.Errorf("plot %d restored as %d", ps.ID, p.ID)
+		}
+		p.OwnerID, p.OwnerName = ps.OwnerID, ps.OwnerName
 		for _, c := range ps.Crops {
 			t, err := p.Tile(c.X, c.Y)
 			if err != nil {
-				return nil, fmt.Errorf("plot %d crop at %d,%d: %w", ps.ID, c.X, c.Y, err)
+				// The map made this garden smaller.
+				n.log.Warn("dropped a crop outside the garden", "neighborhood", s.ID, "address", n.address(p), "x", c.X, "y", c.Y)
+				n.dirty = true
+				continue
 			}
 			t.Crop = &Crop{Kind: c.Kind, PlantedAt: c.PlantedAt, RipeAt: c.RipeAt}
 			t.reported = t.Crop.StageAt(now)
 		}
-		n.plots = append(n.plots, p)
+	}
+	for _, mp := range cfg.Map.Plots {
+		if _, added := onMap[address{mp.Street, mp.House}]; added {
+			p := n.addPlot(mp, cfg.GrowTimes)
+			n.log.Info("added a plot from the map", "neighborhood", s.ID, "address", n.address(p))
+			n.dirty = true
+		}
 	}
 	for _, rs := range s.Residents {
 		if n.homeOf(rs.PlayerID) == nil {
@@ -209,12 +238,26 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 	return n, nil
 }
 
-func newNeighborhood(cfg Config, id, street string, w, h int) *Neighborhood {
+// address is where a plot is on its map: a street ID and a house number.
+type address struct{ street, house int }
+
+// addPlot adds a vacant plot for a plot on the map, with the next ID.
+func (n *Neighborhood) addPlot(mp maps.Plot, growTimes map[string]time.Duration) *Plot {
+	p := NewPlot(mp.Garden.Width, mp.Garden.Height, growTimes)
+	p.ID, p.Street, p.Number, p.Door = len(n.plots)+1, mp.Street, mp.House, mp.Door
+	n.plots = append(n.plots, p)
+	return p
+}
+
+func newNeighborhood(cfg Config, id string) *Neighborhood {
+	streets := make(map[int]string, len(cfg.Map.Streets))
+	for _, s := range cfg.Map.Streets {
+		streets[s.ID] = s.Name
+	}
 	return &Neighborhood{
 		id:          id,
-		streetName:  street,
-		plotWidth:   w,
-		plotHeight:  h,
+		mapData:     cfg.Map,
+		streets:     streets,
 		tick:        cfg.Tick,
 		saveEvery:   cfg.SaveEvery,
 		save:        cfg.Save,
@@ -373,10 +416,13 @@ func (n *Neighborhood) join(s *Session) {
 		ServerTimeMs: now.UnixMilli(),
 		PlayerId:     s.Player.ID,
 		HomePlotId:   int32(home.ID),
-		StreetName:   n.streetName,
 		Plots:        make([]*pb.Plot, len(n.plots)),
-		Street:       rectToProto(n.Street()),
 		Bounds:       rectToProto(n.Bounds()),
+		Map:          n.mapData.Name,
+		MapVersion:   n.mapData.Version,
+	}
+	for _, st := range n.mapData.Streets {
+		w.Streets = append(w.Streets, &pb.Street{Id: int32(st.ID), Name: n.streetName(st.ID)})
 	}
 	for i, p := range n.plots {
 		w.Plots[i] = n.plotToProto(p, now)
@@ -427,7 +473,27 @@ func (n *Neighborhood) plot(id int32) *Plot {
 }
 
 func (n *Neighborhood) address(p *Plot) string {
-	return fmt.Sprintf("%d %s", p.Number, n.streetName)
+	return fmt.Sprintf("%d %s", p.Number, n.streetName(p.Street))
+}
+
+// streetName is this neighborhood's name for a street on its map.
+func (n *Neighborhood) streetName(id int) string {
+	if name := n.streets[id]; name != "" {
+		return name
+	}
+	return fmt.Sprintf("Street %d", id)
+}
+
+// townName names the neighborhood in letters and journals (the town
+// hall, the treasury): for now, after its first street.
+func (n *Neighborhood) townName() string {
+	first := 0
+	for _, s := range n.mapData.Streets {
+		if first == 0 || s.ID < first {
+			first = s.ID
+		}
+	}
+	return n.streetName(first)
 }
 
 // Join registers a new session for a signed-in player. It returns nil if

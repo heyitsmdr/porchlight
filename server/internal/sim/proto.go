@@ -8,14 +8,8 @@ import (
 
 func (n *Neighborhood) plotToProto(p *Plot, now time.Time) *pb.Plot {
 	out := plotToProto(p, now)
-	l := n.LayoutOf(p)
-	out.Side = pb.StreetSide_STREET_SIDE_NORTH
-	if l.Side == South {
-		out.Side = pb.StreetSide_STREET_SIDE_SOUTH
-	}
-	out.Lot, out.House = rectToProto(l.Lot), rectToProto(l.House)
-	out.GardenX, out.GardenZ = float32(l.GardenX), float32(l.GardenZ)
-	out.DoorX, out.DoorZ, out.StorageReach = float32(l.DoorX), float32(l.DoorZ), storageReach
+	out.StreetId = int32(p.Street)
+	out.DoorX, out.DoorZ, out.StorageReach = float32(p.Door.X), float32(p.Door.Z), storageReach
 	return out
 }
 
