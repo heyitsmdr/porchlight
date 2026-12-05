@@ -153,6 +153,35 @@ def sphere(radius, swatch, rings=6, sides=10):
     return _paint(bm, swatch)
 
 
+def ellipsoid(radii, swatch, rings=10, sides=16):
+    """A smooth, squashed ball centred on the origin, with radii (x, y, z):
+    heads, hands, hair."""
+    return squash(sphere(1.0, swatch, rings=rings, sides=sides), radii)
+
+
+def squash(bm, scale):
+    """Scale a shape by (x, y, z) about the origin, for example to make a
+    round cylinder oval. Returns the same BMesh."""
+    bmesh.ops.scale(bm, vec=Vector(scale), verts=bm.verts)
+    return bm
+
+
+def cut(bm, point, normal, swatch):
+    """Cut a shape with a plane and keep the side `normal` points to. The
+    opening is closed with a flat face painted `swatch`, so a cut shell
+    (a hairline, the edge of a jacket) shows its thickness. Returns the
+    same BMesh."""
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5,
+                           plane_co=Vector(point), plane_no=Vector(normal).normalized(),
+                           clear_inner=True)
+    edges = [e for e in bm.edges if e.is_boundary]
+    if edges:
+        made = bmesh.ops.holes_fill(bm, edges=edges, sides=0)["faces"]
+        _paint_faces(bm, made, swatch)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def prism(profile, depth, swatch, front_swatch=None, round=0.0, segments=2):
     """Extrude a closed 2D profile, given as (x, z) points counter-clockwise
     seen from the front, along +Y from y=0 to y=depth. `front_swatch`
@@ -285,7 +314,11 @@ def render_previews(name, poses=None, size=640):
     """Render preview PNGs into art/previews/: a close three-quarter view
     and the game's overhead angle (55 degrees down). `poses` maps a suffix
     to a function that poses the model; each pose is undone afterwards by
-    its returned callable."""
+    its returned callable. Each shot is framed on the meshes that render
+    (hide_render off), so a pose can show or hide parts or add a lineup.
+    A pose function with a `resolution` attribute, (width, height), renders
+    at that size instead of size x size, and one with a `views` attribute
+    replaces the camera angles (a dict like the one below)."""
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.display.shading.light = "STUDIO"
@@ -294,14 +327,7 @@ def render_previews(name, poses=None, size=640):
     scene.display.shading.show_cavity = True
     scene.display.shading.cavity_type = "WORLD"
     scene.render.film_transparent = True
-    scene.render.resolution_x = scene.render.resolution_y = size
     scene.render.image_settings.file_format = "PNG"
-
-    meshes = [o for o in scene.objects if o.type == "MESH"]
-    lo = Vector((min(v[i] for o in meshes for v in _world_bounds(o)) for i in range(3)))
-    hi = Vector((max(v[i] for o in meshes for v in _world_bounds(o)) for i in range(3)))
-    center = (lo + hi) / 2
-    radius = (hi - lo).length / 2
 
     cam_data = bpy.data.cameras.new("PreviewCamera")
     cam_data.lens = 50
@@ -319,8 +345,24 @@ def render_previews(name, poses=None, size=640):
     all_poses.update(poses or {})
     for pose_suffix, pose in all_poses.items():
         undo = pose() if pose else None
-        for view_suffix, (yaw, pitch) in views.items():
-            distance = radius / math.tan(cam_data.angle / 2) * 1.1
+        width, height = getattr(pose, "resolution", None) or (size, size)
+        scene.render.resolution_x, scene.render.resolution_y = width, height
+        meshes = [o for o in scene.objects if o.type == "MESH" and not o.hide_render]
+        lo = Vector((min(v[i] for o in meshes for v in _world_bounds(o)) for i in range(3)))
+        hi = Vector((max(v[i] for o in meshes for v in _world_bounds(o)) for i in range(3)))
+        center = (lo + hi) / 2
+        extent = hi - lo
+        for view_suffix, (yaw, pitch) in (getattr(pose, "views", None) or views).items():
+            if width == height:
+                radius = extent.length / 2
+                distance = radius / math.tan(cam_data.angle / 2) * 1.1
+            else:
+                # Wide shots: fit the width across and the height up the frame separately.
+                fov_x = cam_data.angle if width > height else 2 * math.atan(math.tan(cam_data.angle / 2) * width / height)
+                fov_y = 2 * math.atan(math.tan(fov_x / 2) * height / width)
+                half_w = Vector((extent.x, extent.y)).length / 2
+                half_h = Vector((extent.z, min(extent.x, extent.y))).length / 2
+                distance = max(half_w / math.tan(fov_x / 2), half_h / math.tan(fov_y / 2)) * 1.1
             to_camera = Vector((0, -1, 0))            # from the model toward its front
             to_camera.rotate(_euler((pitch, 0, 0)))   # negative pitch tilts it upward
             to_camera.rotate(_euler((0, 0, yaw)))
@@ -336,6 +378,30 @@ def render_previews(name, poses=None, size=640):
     bpy.data.objects.remove(cam)
     bpy.data.cameras.remove(cam_data)
     return written
+
+
+def tinted_material(name, overrides):
+    """A copy of the palette material whose palette has some swatches
+    recoloured, for previewing a character's appearance. Preview only: in
+    the game the client makes each character's palette. Remove the
+    material and its image with remove_tinted_material."""
+    size, px = palette.pixels(overrides=overrides)
+    img = bpy.data.images.new(f"Palette_{name}", size, size, alpha=False)
+    img.pixels.foreach_set(px)
+    mat = palette_material().copy()
+    mat.name = f"Palette_{name}"
+    for node in mat.node_tree.nodes:
+        if node.type == "TEX_IMAGE" and node.image and node.image.name.startswith("Palette")                 and not node.image.name.startswith("PaletteEmission"):
+            node.image = img
+    return mat
+
+
+def remove_tinted_material(mat):
+    images = [n.image for n in mat.node_tree.nodes
+              if n.type == "TEX_IMAGE" and n.image and n.image.users <= 1 and n.image.name.startswith("Palette_")]
+    bpy.data.materials.remove(mat)
+    for img in images:
+        bpy.data.images.remove(img)
 
 
 def _world_bounds(obj):

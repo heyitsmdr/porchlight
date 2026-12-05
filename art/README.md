@@ -17,7 +17,7 @@ art/
 
 Exports go to `client/Assets/Porchlight/Art/Resources/`: `Models/<Name>.fbx` and the shared `Palette.png` and `PaletteEmission.png`. The client loads them with `Art.Spawn` (`Scripts/World/Art.cs`).
 
-Models so far: `Mailbox`, `PorchLantern`, `StreetLamp`.
+Models so far: `Mailbox`, `PorchLantern`, `StreetLamp`, `Character`.
 
 ## Building
 
@@ -44,6 +44,12 @@ Each model script sets `OWNER`:
 - Colour comes only from palette swatches: every face's UVs sit on one swatch of `Palette.png`, so all models share one material and one texture. Changing a colour in `palette.py` and rebuilding recolours every model that uses it. Add new colours at the end of the list.
 - Swatches listed in `palette.EMISSIVE` glow. Their glow colour goes into `PaletteEmission.png`, and the client sets each model's brightness with `Art.SetGlow`, for example turning lamp glass up at night and off when the lamp is off.
 - Parts that move in the game (a mailbox flag, a door) are separate objects with their origin on the pivot. Everything else is joined into one mesh.
+- Swatches listed in `palette.TINTS` (skin, hair, top, top accent, bottom, shoes) are the colours a player picks for their character. The client gives each character its own copy of the palette with those swatches replaced. Other models should not use them.
+- A model script can return poses for the previews. A pose may show or hide objects with `hide_render`, and may set `resolution` and `views` on its function for a wide shot; previews are framed on what renders.
+
+## The character
+
+`models/character.py` builds the player character with every customizable part as its own object, named `<Slot>_<Style>`: `Body` (always shown), `Face_*`, `Brows_*`, `Hair_*`, `Top_*`, `Bottom_*` and `Shoes_*`. All parts share an origin at the feet, and only the default look is visible in the `.blend`. The build prints each part's triangle count. Besides the usual previews it renders `Character_lineup.png` and `Character_lineup_overhead.png`: six example looks side by side, each with its own tinted palette. Add a part by writing a builder for it, and a look to `LOOKS` to see it in the lineup.
 
 ## Brand
 

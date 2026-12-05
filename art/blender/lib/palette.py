@@ -35,6 +35,17 @@ COLORS = [
     ("shadow_inside", ( 38,  33,  35)),   # the dark inside of boxes, seen through open doors
     ("glass_warm",    (255, 214, 140)),   # lamp glass; glows
     ("stone",         (182, 172, 158)),
+    # Character tints: each player's appearance replaces these (see TINTS).
+    ("skin",          (232, 190, 156)),
+    ("hair",          ( 92,  62,  44)),
+    ("top",           (214, 162,  74)),
+    ("top_accent",    (236, 222, 196)),
+    ("bottom",        ( 82,  98, 124)),
+    ("shoes",         (176,  82,  64)),
+    # Fixed character colours.
+    ("eye",           ( 40,  32,  34)),
+    ("mouth",         (150,  78,  72)),
+    ("sole_dark",     ( 54,  46,  44)),
 ]
 
 # Swatches that glow: name -> emission colour, sRGB 0-255. Brightness is
@@ -43,9 +54,16 @@ EMISSIVE = {
     "glass_warm": (255, 186, 96),
 }
 
+# Swatches a character's appearance recolours. Character models paint the
+# parts players can recolour with these, and the client gives each
+# character its own copy of the palette with these swatches replaced. The
+# colours above are the defaults the previews and other models see.
+TINTS = ("skin", "hair", "top", "top_accent", "bottom", "shoes")
+
 assert len(COLORS) <= GRID * GRID, "palette is full: raise GRID"
 _INDEX = {name: i for i, (name, _) in enumerate(COLORS)}
 assert all(name in _INDEX for name in EMISSIVE), "EMISSIVE names a colour that isn't in COLORS"
+assert all(name in _INDEX for name in TINTS), "TINTS names a colour that isn't in COLORS"
 
 
 def index(name):
@@ -64,9 +82,12 @@ def uv(name):
     return (u, v)
 
 
-def pixels(emission=False):
+def pixels(emission=False, overrides=None):
     """RGBA float pixels for the palette image (or its emission image),
-    bottom row first, as bpy.types.Image expects."""
+    bottom row first, as bpy.types.Image expects. `overrides` maps swatch
+    names to other colours, as a character's appearance does with TINTS."""
+    for name in overrides or {}:
+        index(name)
     size = GRID * SWATCH
     out = [0.0] * (size * size * 4)
     for o in range(3, len(out), 4):
@@ -76,6 +97,8 @@ def pixels(emission=False):
             rgb = EMISSIVE.get(name)
             if rgb is None:
                 continue
+        elif overrides and name in overrides:
+            rgb = overrides[name]
         col, row = i % GRID, i // GRID
         r, g, b = (c / 255.0 for c in rgb)
         for py in range(SWATCH):

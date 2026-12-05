@@ -402,12 +402,32 @@ The game moves from placeholder shapes to real models over time. Models are buil
 - Colour stays mostly flat, from one shared palette, so a palette change recolours every model that uses it. Lighting adds the depth: soft shadows, an ambient gradient from the sky, and gentle colour grading.
 - Light sources glow: windows, lamps and porch lights are emissive and bloom slightly, so even far away a lit street reads at a glance.
 - Dusk is the signature moment. The sky warms, ambient light drops, and lights come on one by one, which also ties into the grid's evening peak.
-- Characters are simple and rounded, with big heads and small bodies.
+- Characters follow the same soft, rounded style. Their proportions and customization are in *Characters and appearance*.
 - Models read clearly from the overhead camera: strong silhouettes and clear colours over fine detail.
 - Moving parts show state, like the mailbox flag swinging up for unread mail.
 - Still to settle: the palette, scale and grid for modular pieces such as house parts, and polygon and texture budgets with 50 households in view.
 - The prototype has a style test of all this: a reworked, chunkier mailbox, a porch lantern and street lamps, front windows that glow while someone lives there, and day, dusk and night looks (press T). Street lamps come on at dusk. It is a test to react to, not a final look.
 - A placeholder logo: a lit porch lantern on a night sky, used as the app icon, with a wordmark and a banner of a street at dusk. The wordmark uses Georgia Bold until the game has its own font, ideally a rounded one that matches the models. The files are in `art/brand/`.
+
+## Characters and appearance
+
+Each player has one character, seen by the whole street. Players change how it looks by picking parts and colours. The first character model is a test to react to; it is not in the game yet.
+
+**Decided**
+
+- Characters are stylized people about 1.6 m tall, with a big round head about a quarter of their height. This is taller and more human than a chibi toy, so clothes show, while the head still reads from the overhead camera.
+- Faces have simple modelled features: small dark eyes with a highlight, a nose, a small mouth and eyebrows. Eye shape and brows are customization options.
+
+**Proposed**
+
+- A character is built from parts, one per slot: face, brows, hair, top, bottom and shoes. Bald and no brows are options. Short sleeves, shorts and skirts show skin below them, so no part has to hide another.
+- Six colours are each player's to pick: skin, hair (the brows match it), top, a top accent (the shirt under a cardigan), bottom and shoes. Skin comes from a range of preset tones; clothes and hair from wider palettes, including a few unnatural hair colours.
+- The first set of parts: two faces (round eyes, tall oval eyes), two brows (soft, arched), five hair styles (short, bob, long, bun, curls), three tops (tee, sweater, cardigan), three bottoms (trousers, shorts, skirt) and two pairs of shoes (sneakers, boots). Previews are in `art/previews/Character*.png`.
+- One body shape for everyone for now. Height and build options can come later.
+- Hats, glasses and other accessories come later. Hats need hair styles that fit under them.
+- Appearance is saved on the server and sent to everyone on the street, like a player's position. New players pick a look before they first step out of their house.
+- Clothes could later be items: bought at a shop, crafted from cloth, or mailed as gifts, so the wardrobe ties into the economy.
+- Houses need taller doors: the placeholder door is 1.6 m, the same height as a character.
 
 ## User interface
 
@@ -477,4 +497,5 @@ The biggest open question is how deep the house itself goes. The rest are choice
 - [ ] Pick the first production chain to prototype end to end.
 - [ ] The list of skills, and which of them have certificates.
 - [ ] Rethink pricing across the economy once more systems use money. The prototype prices are placeholders until then.
-- [ ] Finish the art direction: palette, proportions, scale and polygon budgets. The overall style is settled (see *Art direction*).
+- [ ] Finish the art direction: palette, scale and polygon budgets. The overall style and character proportions are settled (see *Art direction* and *Characters and appearance*).
+- [ ] React to the first character model, then decide how it animates (a skinned rig or rigid parts) and build the in-game slice: appearance on the server, neighbours drawn with it, and a simple customization window.
