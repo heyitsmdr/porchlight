@@ -12,7 +12,6 @@ namespace Porchlight.Client.World
     /// </summary>
     public sealed class ResidentsView : MonoBehaviour
     {
-        static readonly Color AvatarColor = new Color(0.45f, 0.7f, 0.95f);
         const float FollowSharpness = 12f;
 
         NeighborhoodClient client;
@@ -57,14 +56,7 @@ namespace Porchlight.Client.World
 
             var root = new GameObject($"Neighbor {player.Name}");
             root.transform.SetParent(transform, false);
-            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Body";
-            Destroy(body.GetComponent<Collider>()); // don't block clicks on tiles
-            body.transform.SetParent(root.transform, false);
-            body.transform.localPosition = Vector3.up * 0.9f;
-            body.transform.localScale = new Vector3(0.6f, 0.9f, 0.6f);
-            Shapes.SetColor(body.GetComponent<Renderer>(), AvatarColor);
-            Shapes.Box(root.transform, "Nose", new Vector3(0f, 1.3f, 0.3f), new Vector3(0.15f, 0.15f, 0.2f), AvatarColor * 0.7f);
+            CharacterView.Create(root.transform);
             Label.Create(root.transform, Vector3.up * 2.1f, 0.05f).text = player.Name;
 
             var a = new Avatar

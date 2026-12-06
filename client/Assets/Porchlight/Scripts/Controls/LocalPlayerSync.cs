@@ -15,7 +15,7 @@ namespace Porchlight.Client.Controls
         const float SendInterval = 0.1f;
         const float MinDistance = 0.02f;
         const float MinTurn = 2f;
-        const float Height = 1f; // the placeholder capsule's centre sits this far above the ground
+        const float Height = 0f; // the character's origin is at its feet
 
         NeighborhoodClient client;
         bool placed;

@@ -45,14 +45,9 @@ namespace Porchlight.Client
             var mailbox = gameObject.AddComponent<Mailbox>();
             mailbox.Bind(client);
 
-            var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            player.name = "Player";
-            Destroy(player.GetComponent<Collider>()); // don't block clicks on tiles
-            player.transform.position = new Vector3(0f, 1f, -5f);
-            player.transform.localScale = new Vector3(0.6f, 0.9f, 0.6f);
-            SetColor(player, new Color(0.95f, 0.8f, 0.45f));
-            Shapes.Box(player.transform, "Nose", new Vector3(0f, 0.3f, 0.5f), new Vector3(0.25f, 0.17f, 0.33f),
-                new Color(0.75f, 0.6f, 0.3f));
+            var player = new GameObject("Player"); // stands on the ground; movement changes only x and z
+            player.transform.position = new Vector3(0f, 0f, -5f);
+            CharacterView.Create(player.transform);
             player.AddComponent<LocalPlayerSync>().Bind(client);
 
             var cam = Camera.main;
@@ -99,15 +94,6 @@ namespace Porchlight.Client
                 IsOpen = () => wallet.IsOpen, Toggle = wallet.Toggle,
             });
             hud.Rail.Add(Rail.For(mail.Window, "mail", () => mailbox.UnreadCount));
-        }
-
-        static void SetColor(GameObject go, Color color)
-        {
-            var r = go.GetComponent<Renderer>();
-            var block = new MaterialPropertyBlock();
-            r.GetPropertyBlock(block);
-            block.SetColor("_BaseColor", color);
-            r.SetPropertyBlock(block);
         }
     }
 }

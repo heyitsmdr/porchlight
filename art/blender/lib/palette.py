@@ -13,45 +13,53 @@ Swatches are laid out in a GRID x GRID image, SWATCH pixels each, in the
 order listed. Append new colours at the end so existing ones keep their
 place; reordering moves every model's UVs.
 
-The palette is warm and soft (see docs/game-design.md, Art direction):
-colour stays mostly flat and lighting adds the depth.
+The palette aims at the Two Point Museum look (see docs/game-design.md,
+Art direction): bright, saturated but warm colours, never pure black.
+
+Each swatch is a soft vertical gradient, light at the top and darker at
+the bottom (SHADE_TOP, SHADE_BOTTOM). Models pick a point on it per vertex
+by height (kit.py), so every part is a little darker at its foot, like a
+painted toy. Emission swatches stay flat.
 """
 
 GRID = 8          # swatches per row and per column
-SWATCH = 16       # pixels per swatch side; 16 keeps colours clean down to small mip levels
+SWATCH = 32       # pixels per swatch side: room for a smooth gradient, clean down to small mip levels
+SHADE_TOP = 1.06     # brightness at the top of a swatch's gradient
+SHADE_BOTTOM = 0.78  # and at the bottom
+INSET = 4         # pixels kept clear at a swatch's top and bottom, so filtering never reaches a neighbour
 
 # name -> sRGB colour, 0-255. Order matters (see above).
 COLORS = [
-    ("wood",          (168, 114,  76)),
-    ("wood_dark",     (122,  82,  56)),
-    ("wood_light",    (210, 166, 116)),
-    ("mailbox",       ( 92, 128, 156)),   # dusty blue
-    ("mailbox_dark",  ( 70,  99, 126)),
-    ("iron",          ( 58,  56,  60)),   # lamp posts, lantern frames
-    ("metal_dark",    ( 74,  70,  72)),
-    ("flag_red",      (226,  88,  64)),
-    ("cream",         (246, 230, 198)),
-    ("brass",         (216, 172,  88)),
-    ("shadow_inside", ( 38,  33,  35)),   # the dark inside of boxes, seen through open doors
-    ("glass_warm",    (255, 214, 140)),   # lamp glass; glows
-    ("stone",         (182, 172, 158)),
+    ("wood",          (200, 128,  74)),
+    ("wood_dark",     (150,  90,  56)),
+    ("wood_light",    (236, 184, 120)),
+    ("mailbox",       ( 54, 148, 176)),   # bright teal blue
+    ("mailbox_dark",  ( 36, 112, 140)),
+    ("iron",          ( 54,  70,  92)),   # lamp posts, lantern frames: deep slate blue, not black
+    ("metal_dark",    ( 78,  88, 104)),
+    ("flag_red",      (240,  76,  58)),
+    ("cream",         (255, 240, 208)),
+    ("brass",         (250, 196,  76)),
+    ("shadow_inside", ( 40,  34,  44)),   # the dark inside of boxes, seen through open doors
+    ("glass_warm",    (255, 222, 150)),   # lamp glass; glows
+    ("stone",         (222, 206, 180)),
     # Character tints: each player's appearance replaces these (see TINTS).
-    ("skin",          (232, 190, 156)),
-    ("hair",          ( 92,  62,  44)),
-    ("top",           (214, 162,  74)),
-    ("top_accent",    (236, 222, 196)),
-    ("bottom",        ( 82,  98, 124)),
-    ("shoes",         (176,  82,  64)),
+    ("skin",          (244, 196, 160)),
+    ("hair",          (110,  66,  42)),
+    ("top",           (240, 170,  60)),
+    ("top_accent",    (250, 236, 206)),
+    ("bottom",        ( 70, 110, 170)),
+    ("shoes",         (214,  84,  64)),
     # Fixed character colours.
-    ("eye",           ( 40,  32,  34)),
-    ("mouth",         (150,  78,  72)),
-    ("sole_dark",     ( 54,  46,  44)),
+    ("eye",           ( 36,  30,  40)),
+    ("mouth",         (170,  76,  74)),
+    ("sole_dark",     ( 60,  50,  52)),
 ]
 
 # Swatches that glow: name -> emission colour, sRGB 0-255. Brightness is
 # set in the client, so these only give the colour of the glow.
 EMISSIVE = {
-    "glass_warm": (255, 186, 96),
+    "glass_warm": (255, 190, 100),
 }
 
 # Swatches a character's appearance recolours. Character models paint the
@@ -73,13 +81,35 @@ def index(name):
         raise KeyError(f"unknown palette colour {name!r}; add it to art/blender/lib/palette.py") from None
 
 
-def uv(name):
-    """The UV coordinate at the centre of a swatch (origin bottom-left, as in Blender)."""
+def uv(name, t=0.5):
+    """The UV coordinate of a swatch (origin bottom-left, as in Blender):
+    the centre of its column, at height `t` on its gradient (0 the dark
+    bottom, 1 the light top)."""
     i = index(name)
-    col, row = i % GRID, i // GRID
-    u = (col + 0.5) / GRID
-    v = 1.0 - (row + 0.5) / GRID   # row 0 is the top row of the image
-    return (u, v)
+    return ((i % GRID + 0.5) / GRID, v_at(i // GRID, t))
+
+
+def v_at(row, t):
+    """The V coordinate at height `t` (0 to 1) on the gradient of a swatch row."""
+    size = GRID * SWATCH
+    bottom = 1.0 - (row + 1) / GRID + INSET / size   # row 0 is the top row of the image
+    top = 1.0 - row / GRID - INSET / size
+    return bottom + (top - bottom) * min(max(t, 0.0), 1.0)
+
+
+def row_of(v):
+    """The swatch row a V coordinate falls in."""
+    return min(GRID - 1, max(0, int((1.0 - v) * GRID)))
+
+
+def _shade(rgb, t):
+    """A colour at height t on its gradient: darker toward the bottom, and a
+    touch lighter toward white at the top."""
+    k = SHADE_BOTTOM + (SHADE_TOP - SHADE_BOTTOM) * t
+    if k <= 1.0:
+        return tuple(c * k for c in rgb)
+    lift = k - 1.0
+    return tuple(c + (1.0 - c) * lift for c in rgb)
 
 
 def pixels(emission=False, overrides=None):
@@ -100,8 +130,11 @@ def pixels(emission=False, overrides=None):
         elif overrides and name in overrides:
             rgb = overrides[name]
         col, row = i % GRID, i // GRID
-        r, g, b = (c / 255.0 for c in rgb)
+        base = tuple(c / 255.0 for c in rgb)
         for py in range(SWATCH):
+            # py counts down from the swatch's top; t runs 0 (bottom) to 1 (top).
+            t = 1.0 - min(max((py + 0.5 - INSET) / (SWATCH - 2 * INSET), 0.0), 1.0)
+            r, g, b = base if emission else _shade(base, t)
             y = size - 1 - (row * SWATCH + py)      # flip: image rows count from the bottom
             for px in range(SWATCH):
                 x = col * SWATCH + px

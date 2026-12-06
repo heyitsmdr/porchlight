@@ -11,8 +11,9 @@ Conventions (see art/README.md):
 - Parts that move in the game (a mailbox flag, a door) are separate objects
   with their origin on the pivot. Everything else is joined into one mesh,
   so each model is as few draw calls as possible.
-- The house style is soft and chunky: rounded edges (the `round` argument
-  of the shapes) and smooth shading, with colour from palette swatches.
+- The house style aims at Two Point Museum: chunky, rounded shapes (the
+  `round` argument of the shapes), smooth shading, and colour from palette
+  swatches with a soft gradient, darker at the foot of each part.
 """
 
 import math
@@ -77,12 +78,14 @@ def palette_material():
     glow = nodes.new("ShaderNodeTexImage")
     glow.image = bpy.data.images.load(EMISSION_PNG, check_existing=True)
     glow.interpolation = "Closest"
+    glow.extension = "EXTEND"
     glow.location = (-300, -50)
     links.new(glow.outputs["Color"], bsdf.inputs["Emission Color"])
     bsdf.inputs["Emission Strength"].default_value = 2.0
     tex = nodes.new("ShaderNodeTexImage")   # added last so it is the active one Workbench shows
     tex.image = bpy.data.images.load(PALETTE_PNG, check_existing=True)
-    tex.interpolation = "Closest"
+    tex.interpolation = "Linear"           # smooth along each swatch's gradient; U sits mid-column
+    tex.extension = "EXTEND"
     tex.location = (-300, 300)
     links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     nodes.active = tex
@@ -234,9 +237,14 @@ class Builder:
         self.name = name
         self.bm = bmesh.new()
 
-    def add(self, shape, location=(0, 0, 0), rotation=(0, 0, 0)):
+    def add(self, shape, location=(0, 0, 0), rotation=(0, 0, 0), shade=True):
+        """Place a shape and add it. With `shade`, each vertex picks a point
+        on its swatch's gradient by height, so the part is lighter at the
+        top and darker at its foot (see _shade)."""
         m = Matrix.Translation(location) @ Matrix.LocRotScale(None, _euler(rotation), None)
         shape.transform(m)
+        if shade:
+            _shade(shape)
         tmp = bpy.data.meshes.new("tmp")
         shape.to_mesh(tmp)
         shape.free()
@@ -271,6 +279,26 @@ class Builder:
             mod.weight = 50
             mod.keep_sharp = True
         return obj
+
+
+SHADE_SPAN = 0.6   # metres: parts shorter than this get only part of the gradient
+
+
+def _shade(bm):
+    """Set each loop's V along its swatch's gradient by the vertex's height
+    within the shape. Short parts use a narrower band of the gradient, so a
+    thin board or a small knob is not dark at the bottom and pale on top."""
+    if not bm.verts:
+        return
+    zs = [v.co.z for v in bm.verts]
+    lo, hi = min(zs), max(zs)
+    mid, span = (lo + hi) / 2, max(hi - lo, SHADE_SPAN)
+    layer = bm.loops.layers.uv.verify()
+    for face in bm.faces:
+        for loop in face.loops:
+            u, v = loop[layer].uv
+            t = 0.5 + (loop.vert.co.z - mid) / span
+            loop[layer].uv = (u, palette.v_at(palette.row_of(v), t))
 
 
 def _euler(rotation_degrees):
@@ -320,14 +348,16 @@ def render_previews(name, poses=None, size=640):
     at that size instead of size x size, and one with a `views` attribute
     replaces the camera angles (a dict like the one below)."""
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_WORKBENCH"
-    scene.display.shading.light = "STUDIO"
-    scene.display.shading.color_type = "TEXTURE"
-    scene.display.shading.show_shadows = True
-    scene.display.shading.show_cavity = True
-    scene.display.shading.cavity_type = "WORLD"
+    # EEVEE with a warm sun and a soft sky, roughly as URP lights the game,
+    # so previews show the palette's real brightness and gradients.
+    engines = {e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
+    scene.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in engines else "BLENDER_EEVEE_NEXT"
     scene.render.film_transparent = True
     scene.render.image_settings.file_format = "PNG"
+    # Show palette colours as they are; Blender's default (AgX) dulls and darkens them.
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    remove_lighting = _preview_lighting(scene)
 
     cam_data = bpy.data.cameras.new("PreviewCamera")
     cam_data.lens = 50
@@ -377,7 +407,37 @@ def render_previews(name, poses=None, size=640):
 
     bpy.data.objects.remove(cam)
     bpy.data.cameras.remove(cam_data)
+    remove_lighting()
     return written
+
+
+def _preview_lighting(scene):
+    """A sky-blue world for soft fill and a warm sun from the front left.
+    Returns a callable that removes them."""
+    old_world = scene.world
+    world = bpy.data.worlds.new("PreviewSky")
+    scene.world = world
+    try:
+        world.use_nodes = True     # deprecated and always on from Blender 5.0
+    except AttributeError:
+        pass
+    bg = world.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (0.75, 0.82, 0.95, 1.0)
+    bg.inputs["Strength"].default_value = 0.9
+    light = bpy.data.lights.new("PreviewSun", "SUN")
+    light.energy = 3.2
+    light.color = (1.0, 0.95, 0.86)
+    light.angle = math.radians(8)
+    sun = bpy.data.objects.new("PreviewSun", light)
+    sun.rotation_euler = (math.radians(50), 0, math.radians(30))
+    scene.collection.objects.link(sun)
+
+    def remove():
+        bpy.data.objects.remove(sun)
+        bpy.data.lights.remove(light)
+        scene.world = old_world
+        bpy.data.worlds.remove(world)
+    return remove
 
 
 def tinted_material(name, overrides):
