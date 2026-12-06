@@ -1,7 +1,8 @@
 # Nightly Windows build of the Unity client, uploaded to a Steam branch.
 #
-# Runs every night, and on demand from the Actions tab. A scheduled run is
-# skipped when main hasn't changed since the last successful run.
+# Runs every night at 09:17 UTC, and on demand from the Actions tab. A
+# scheduled run is skipped when main hasn't changed since the last successful
+# run.
 #
 # Secrets and variables are set in GitHub under Settings > Secrets and
 # variables > Actions. See "Nightly builds" in docs/architecture.md.
