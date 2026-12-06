@@ -1,6 +1,6 @@
 # Porchlight — Design Document
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 > This file is the source of truth for Porchlight's design. An earlier online draft exists but is no longer maintained.
 
@@ -473,6 +473,7 @@ The UI is a set of windows over the world, built from shared parts so each new s
 - Selected objects in the world get corner brackets and a label.
 - Context menus use the same look, with the object's name as a header and the double-click action marked.
 - Glance mode reuses the same parts at a smaller size: a header bar, a small view of the street, and the feed.
+- The game opens on a main menu over a small porch at night, lit by one porch lantern, with moths around the lamp and fireflies in the yard. The title and buttons sit on the left: Enter, Settings (greyed out until there is a settings window) and Exit. Enter walks the camera toward the door as the screen fades, then the game connects and starts.
 
 ## Units
 

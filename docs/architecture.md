@@ -1,6 +1,6 @@
 # Porchlight — Architecture
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 > This file describes how the repository and the running game are put together. Gameplay design lives in [game-design.md](game-design.md). Items marked **Proposed** are not yet agreed.
 
@@ -27,7 +27,7 @@ Porchlight/
 │           ├── Scenes/Boot.unity      Starts the game; GameBootstrap builds the player, UI and views
 │           ├── Scenes/ElmStreet.unity The first neighborhood map
 │           ├── UI/Resources/UI/       UI Toolkit theme (.tss) and stylesheet (.uss)
-│           └── Scripts/               Networking/, World/, Maps/, Controls/, Economy/, Mail/, UI/, DevTools/, bootstrap and HUD
+│           └── Scripts/               Networking/, World/, Maps/, Controls/, Economy/, Mail/, Menu/, UI/, DevTools/, bootstrap and HUD
 ├── server/                Go module github.com/heyitsmdr/porchlight/server
 │   ├── cmd/neighborhood/  Local development server: one neighborhood, saved to SQLite
 │   ├── cmd/devbot/        A scripted neighbor for testing with one client
@@ -52,6 +52,7 @@ Porchlight/
 
 How the slice works:
 
+- **Main menu** (client, `Menu/`): `GameBootstrap` makes the UI and the time-of-day look first, then shows `MainMenu` over `PorchScene`, a porch built in code from placeholder shapes and the lantern and mailbox models, set at night. Nothing connects until Enter: the menu fades out, the porch is destroyed, the camera is put back, and `GameBootstrap.StartGame` builds the rest. `-skip-menu` on the command line goes straight into the game, for extra test clients.
 - The client connects to `ws://127.0.0.1:7777/ws` and sends `Join` with a name and a credential. The `auth` package checks the credential and returns the player's account. The neighborhood then gives a new player the first vacant plot and replies with `Welcome`: the map's name and version, the street names, every plot with its address and state, the walkable area, who is online, and the server clock. A full neighborhood replies with an `Error`.
 - **Identity, for now:** the client makes a random development token once per profile and keeps it in PlayerPrefs. The first `Join` with a new token creates an account. The server stores only a SHA-256 hash of the token. One session per player: signing in again replaces the old session. `Join.credential` is a `oneof`, so password and Steam sign-in can be added as new cases.
 - Player actions are intents (`PlantSeed`, `Harvest`, `TillSoil`, `RemoveSoil`, `Move`). The server applies its rules and broadcasts the result (`TileUpdate`, `PlayerMoved`), or replies with an `Error`. Planting, harvesting and tilling only work on the player's own plot. The client changes nothing until the server answers, apart from its own character's movement.

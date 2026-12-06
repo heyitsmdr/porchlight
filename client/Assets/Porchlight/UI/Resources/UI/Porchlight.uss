@@ -1064,3 +1064,102 @@
     -unity-font-style: bold;
     color: #EDE9F5;
 }
+
+/* ---- Main menu ---- */
+
+/* The porch lantern's colour, for the menu's main button. */
+.pl-sys--porch {
+    --pl-sys: #F2A93B;
+    --pl-sys-dark: #C47F17;
+    --pl-sys-soft: #FDEBCB;
+    --pl-sys-ink: #3A2405;
+}
+
+/* Over a dark night scene, so the text is light. The column sits on the
+   left third, leaving the lantern on the right in view. */
+.pl-menu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: center;
+    padding-left: 9%;
+    transition-property: opacity, translate;
+    transition-duration: 0.9s, 0.9s;
+    transition-timing-function: ease-out, ease-out;
+}
+
+.pl-menu--hidden {
+    opacity: 0;
+    translate: -16px 0;
+}
+
+.pl-menu--leaving {
+    opacity: 0;
+    transition-duration: 0.4s, 0.4s;
+    transition-timing-function: ease-in, ease-in;
+}
+
+.pl-menu__column {
+    width: 280px;
+    align-items: stretch;
+}
+
+.pl-root .pl-menu__title {
+    font-size: 72px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
+    color: #FFE6BD;
+    -unity-text-align: middle-left;
+    margin-bottom: -6px;
+}
+
+.pl-root .pl-menu__tagline {
+    font-size: 17px;
+    color: #C9B9DB;
+    margin-left: 4px;
+    margin-bottom: 30px;
+}
+
+.pl-root .pl-menu__btn {
+    height: 50px;
+    margin: 0 0 12px 0;
+    border-bottom-width: 5px;
+    border-radius: 15px;
+    font-size: 20px;
+}
+
+.pl-root .pl-menu__btn:active {
+    border-bottom-width: 1px;
+    translate: 0 4px;
+}
+
+.pl-root .pl-menu__btn:disabled {
+    opacity: 0.35;
+}
+
+.pl-root .pl-menu__version {
+    position: absolute;
+    left: 9%;
+    bottom: 28px;
+    font-size: 12px;
+    color: #8C7FA3;
+}
+
+/* Full-screen dark used to cross from the menu into the game. */
+.pl-menu-fade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #0B0A14;
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 0.9s;
+    transition-timing-function: ease-in-out;
+}
+
+.pl-menu-fade--clear {
+    opacity: 0;
+}

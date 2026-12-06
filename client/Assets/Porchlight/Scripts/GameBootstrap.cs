@@ -2,6 +2,7 @@ using Porchlight.Client.Controls;
 using Porchlight.Client.DevTools;
 using Porchlight.Client.Economy;
 using Porchlight.Client.Mail;
+using Porchlight.Client.Menu;
 using Porchlight.Client.Networking;
 using Porchlight.Client.UI;
 using Porchlight.Client.World;
@@ -11,9 +12,11 @@ namespace Porchlight.Client
 {
     /// <summary>
     /// Starts the game from the boot scene, which only needs this component,
-    /// a camera and a light. It connects to the server and builds the
-    /// player, UI and views in code. The neighborhood itself is a map scene
-    /// that NeighborhoodView loads once the server says which map to use.
+    /// a camera and a light. It shows the main menu first; pressing Enter
+    /// connects to the server and builds the player, UI and views in code.
+    /// The neighborhood itself is a map scene that NeighborhoodView loads
+    /// once the server says which map to use. <c>-skip-menu</c> on the
+    /// command line goes straight into the game.
     /// </summary>
     public sealed class GameBootstrap : MonoBehaviour
     {
@@ -22,18 +25,56 @@ namespace Porchlight.Client
         [Tooltip("Which saved development identity to sign in as. Override with -profile on the command line.")]
         [SerializeField] string profile = "default";
 
+        TimeOfDay timeOfDay;
+
         void Awake()
         {
             // The world keeps running when the window loses focus (glance mode later).
             Application.runInBackground = true;
 
+            UiRoot.Create(transform); // before anything registers a window
+
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                cam = new GameObject("Main Camera").AddComponent<Camera>();
+                cam.tag = "MainCamera";
+            }
+            timeOfDay = gameObject.AddComponent<TimeOfDay>();
+            timeOfDay.Bind(cam);
+
+            if (SkipMenu())
+            {
+                StartGame(cam);
+                return;
+            }
+
+            // The menu is a porch at night; T does nothing until the game starts.
+            timeOfDay.SetHour(22f, instant: true);
+            timeOfDay.enabled = false;
+            MainMenu.Show(gameObject, cam, () =>
+            {
+                timeOfDay.enabled = true;
+                timeOfDay.Set(TimeOfDay.Phase.Day, instant: true);
+                StartGame(cam);
+            });
+        }
+
+        static bool SkipMenu()
+        {
+            foreach (var arg in System.Environment.GetCommandLineArgs())
+                if (string.Equals(arg, "-skip-menu", System.StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        void StartGame(Camera cam)
+        {
             var url = DevIdentity.CommandLine("-server") ?? serverUrl;
             var who = DevIdentity.CommandLine("-profile") ?? profile;
             var name = DevIdentity.CommandLine("-name") ?? playerName;
             var client = gameObject.AddComponent<NeighborhoodClient>();
             client.Configure(url, name, DevIdentity.Token(who));
 
-            UiRoot.Create(transform); // before anything registers a window
             var gestures = gameObject.AddComponent<PointerGestures>();
 
             var neighborhood = new GameObject("Neighborhood").AddComponent<NeighborhoodView>();
@@ -50,14 +91,6 @@ namespace Porchlight.Client
             CharacterView.Create(player.transform);
             player.AddComponent<LocalPlayerSync>().Bind(client);
 
-            var cam = Camera.main;
-            if (cam == null)
-            {
-                cam = new GameObject("Main Camera").AddComponent<Camera>();
-                cam.tag = "MainCamera";
-            }
-            var timeOfDay = gameObject.AddComponent<TimeOfDay>();
-            timeOfDay.Bind(cam);
             gameObject.AddComponent<DevConsole>();
             AdminCommands.Register(timeOfDay);
 
