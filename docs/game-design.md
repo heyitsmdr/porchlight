@@ -406,14 +406,18 @@ The game moves from placeholder shapes to real models over time. Models are buil
 - Models are made in Blender. The scripts that build them and the `.blend` files both live in the repo, so changes to a model or to the art direction are tracked with the rest of the game.
 - The mailbox is the first real model.
 - Low-poly models with a warm palette and good lighting.
-- The look is soft, rounded and toy-like, close in spirit to HomeGrown (ThinMatrix), which is the main reference. It is a reference for the feel, not a look to copy.
-- Darker and moodier than HomeGrown, which is very bright. The game leans on light sources rather than bright, flat ambient light.
+- Two Point Museum (Two Point Studios) is the direct inspiration for Porchlight's art direction. Porchlight aims for the same style: its colour schemes, shapes, lighting and overall look and feel. The style is the target; the models, characters and designs are Porchlight's own. HomeGrown (ThinMatrix) was the first reference and is replaced by Two Point Museum.
+- What that means in practice: chunky, rounded, slightly caricatured shapes with clean silhouettes; bright, saturated but warm colour; simple, clean surfaces rather than realistic textures; soft lighting that spreads around the scene, with bright areas near light sources and darker corners; props and characters exaggerated so they read and look funny from the overhead camera.
+- The game leans on light sources rather than bright, flat ambient light, especially at night.
 - The game has a day and night cycle. At night the light comes from porch lights, windows, street lamps and other light sources, and night is where they matter most.
 
 **Proposed**
 
 - Rounded, bevelled shapes with smooth shading instead of hard facets. Chunky proportions, with props and characters a little oversized so they read from the overhead camera. The first mailbox is faceted and slim, so it gets reworked once the style is set.
-- Colour stays mostly flat, from one shared palette, so a palette change recolours every model that uses it. Lighting adds the depth: soft shadows, an ambient gradient from the sky, and gentle colour grading.
+- Colour stays mostly flat, from one shared palette, so a palette change recolours every model that uses it. Lighting adds the depth: soft shadows, an ambient gradient from the sky, and gentle colour grading. Two Point Museum's surfaces have a little more to them than flat colour (soft gradients and simple painted detail), so this may need per-model textures.
+- A hybrid way of making models: scripts for modular kit pieces and simple props (house parts, fences, mailboxes), a freelance stylized 3D artist for characters and a few hero props that set the style, and AI 3D generators (such as Tripo) only for concepts and blockouts, not for shipped models.
+- Commission 2D concept art or a short style sheet before building many more models, so there is a fixed target to match.
+- Check the character proportions against Two Point Museum's, whose people are stubbier and more caricatured than the current test character.
 - Light sources glow: windows, lamps and porch lights are emissive and bloom slightly, so even far away a lit street reads at a glance.
 - Dusk is the signature moment. The sky warms, ambient light drops, and lights come on one by one, which also ties into the grid's evening peak.
 - Characters follow the same soft, rounded style. Their proportions and customization are in *Characters and appearance*.
@@ -511,5 +515,6 @@ The biggest open question is how deep the house itself goes. The rest are choice
 - [ ] Pick the first production chain to prototype end to end.
 - [ ] The list of skills, and which of them have certificates.
 - [ ] Rethink pricing across the economy once more systems use money. The prototype prices are placeholders until then.
-- [ ] Finish the art direction: palette, scale and polygon budgets. The overall style and character proportions are settled (see *Art direction* and *Characters and appearance*).
+- [ ] Finish the art direction: palette, scale and polygon budgets. The overall style is settled: Two Point Museum is the target (see *Art direction*). Character proportions may need revisiting to match it.
+- [ ] Decide how models are made beyond scripts: freelance artist, AI tools, or both (see *Art direction*, Proposed).
 - [ ] React to the first character model, then decide how it animates (a skinned rig or rigid parts) and build the in-game slice: appearance on the server, neighbours drawn with it, and a simple customization window.
