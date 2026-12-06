@@ -87,6 +87,12 @@ namespace Porchlight.Client.UI
 
             Content = new VisualElement();
             Content.AddToClassList("pl-window__content");
+            // The drop shadow is drawn by this empty box behind everything,
+            // not by the window itself: a filter renders its element through
+            // an offscreen texture, which would soften the window's text.
+            var shadow = new VisualElement { pickingMode = PickingMode.Ignore };
+            shadow.AddToClassList("pl-window__shadow");
+            Add(shadow);
             Add(header);
             Add(Content);
 

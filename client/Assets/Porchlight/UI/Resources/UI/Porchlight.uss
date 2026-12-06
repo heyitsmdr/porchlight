@@ -148,12 +148,10 @@
 
 .pl-window {
     position: absolute;
-    background-color: var(--pl-panel);
-    border-width: 0;
-    border-bottom-width: 6px;
-    border-color: var(--pl-edge);
-    border-radius: var(--pl-radius-panel);
-    overflow: hidden;
+    /* The window's body (panel, edge and drop shadow) is drawn by
+       .pl-window__shadow behind the header and content; this keeps room
+       for its 6px edge. */
+    padding-bottom: 6px;
     /* Opening: a quick fade and a springy pop with a little overshoot. */
     transform-origin: center;
     transition-property: opacity, scale, translate;
@@ -171,7 +169,25 @@
     transition-timing-function: ease-in, ease-in, ease-in;
 }
 
-.pl-window--focused {
+/* The body behind the window. It carries the drop shadow, which lifts the
+   window off the game. The filter is here, on an empty box, and not on
+   .pl-window: a filter renders its element through an offscreen texture,
+   which would soften the window's text. */
+.pl-window__shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--pl-panel);
+    border-width: 0;
+    border-bottom-width: 6px;
+    border-color: var(--pl-edge);
+    border-radius: var(--pl-radius-panel);
+    filter: drop-shadow(0 10px 22px rgba(24, 16, 40, 0.55));
+}
+
+.pl-window--focused .pl-window__shadow {
     border-color: #C2B6DA;
 }
 
@@ -183,6 +199,15 @@
     padding-left: 10px;
     padding-right: 10px;
     background-color: var(--pl-sys);
+    border-top-left-radius: var(--pl-radius-panel);
+    border-top-right-radius: var(--pl-radius-panel);
+}
+
+/* Collapsed, the header is the whole window and rounds its bottom too,
+   to sit inside the edge's curve. */
+.pl-window--collapsed .pl-window__header {
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
 }
 
 .pl-window__icon {
@@ -246,6 +271,9 @@
 .pl-window__content {
     flex-grow: 1;
     min-height: 0;
+    overflow: hidden;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
 }
 
 .pl-window--collapsed .pl-window__content {
