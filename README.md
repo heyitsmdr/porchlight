@@ -8,7 +8,7 @@ The game can be played actively, or passively in a small glance window on a seco
 
 ## Status
 
-Prototype. A Go server simulates one neighborhood: a street of plots with houses, laid out on Elm Street, the first neighborhood map, made as a Unity scene. Each player signs in with a development identity and gets their own plot, a grid of 1 m cells where they can put soil wherever there's room, then plant and harvest tomatoes that grow in real time on the server. Neighbors see each other walk around, and a house's porch light is on while its owner is online. A first money loop works: players start with coins and seeds, buy seeds and sell tomatoes at a produce stand, pay rent on a timer, and manage items in a backpack and house storage. Every coin in or out is recorded in a wallet journal. Neighbors can mail each other letters with items attached from the mailbox by their front door, and the town mails a welcome letter and rent warnings. State is saved to SQLite and survives restarts. The world mostly uses placeholder shapes. The mailbox, porch lantern and street lamp are the first models built with the Blender pipeline in `art/`, and a style test switches between day, dusk and night. A first customizable character model is built in Blender for review but not yet used in the game. The game opens on a main menu over a porch at night.
+Prototype. A Go server simulates one neighborhood: a street of plots with houses, laid out on Elm Street, the first neighborhood map, made as a Unity scene. Each player signs in with a development identity and gets their own plot, a grid of 1 m cells where they can put soil wherever there's room, then plant and harvest tomatoes that grow in real time on the server. Neighbors see each other walk around, and a house's porch light is on while its owner is online. A first money loop works: players start with coins and seeds, buy seeds and sell tomatoes at a produce stand, pay rent on a timer, and manage items in a backpack and house storage. Every coin in or out is recorded in a wallet journal. Neighbors can mail each other letters with items attached from the mailbox by their front door, and the town mails a welcome letter and rent warnings. State is saved to SQLite and survives restarts. The world mostly uses placeholder shapes. The mailbox, porch lantern and street lamp are the first models built with the Blender pipeline in `art/`, and a style test switches between day, dusk and night. A first customizable character model is built in Blender for review but not yet used in the game. The game opens on a main menu over a porch at night, with quiet lo-fi music.
 
 ## Technology
 
@@ -18,6 +18,7 @@ Prototype. A Go server simulates one neighborhood: a street of plots with houses
 - **Protocol:** Protocol Buffers over WebSocket. The schema lives in `proto/`, and both sides' code is generated from it.
 - **Builds:** a nightly GitHub Actions workflow builds the Windows client and uploads it to a private Steam branch.
 - **Art:** Blender, driven by Python scripts kept in `art/`, exporting FBX models into the Unity project.
+- **Music:** made with [Suno](https://suno.com) and kept as WAV files in the Unity project (Git LFS).
 
 See [docs/architecture.md](docs/architecture.md) for details and open technical decisions.
 

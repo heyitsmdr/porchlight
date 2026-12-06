@@ -76,6 +76,7 @@ namespace Porchlight.Client.UI
             WindowLayer = Layer(root, "windows");
             OverlayLayer = Layer(root, "overlay");
             WindowManager.Attach(WindowLayer);
+            UiSounds.Attach(gameObject, root);
         }
 
         static VisualElement Layer(VisualElement root, string name)

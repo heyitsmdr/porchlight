@@ -52,6 +52,9 @@ namespace Porchlight.Client.Menu
         Renderer[] fireflies;
         Material fireflyMaterial;
         float push;   // 0 at rest, 1 when the camera has eased in toward the door
+        AudioSource buzz;
+        LanternFlicker.Burst burst;   // the stutter playing now, or null
+        float nextBurst;              // Time.time of the next stutter
 
         public static PorchScene Create(Camera camera)
         {
@@ -146,6 +149,14 @@ namespace Porchlight.Client.Menu
             lamp.intensity = LampBrightness;
             lamp.shadows = LightShadows.None;
 
+            // Now and then the bulb stutters, with a faint buzz and ticks to match.
+            buzz = light.AddComponent<AudioSource>();
+            buzz.playOnAwake = false;
+            buzz.spatialBlend = 0.5f;
+            buzz.volume = 0.15f;
+            if (FindAnyObjectByType<AudioListener>() == null) view.gameObject.AddComponent<AudioListener>();
+            nextBurst = Time.time + Random.Range(2.5f, 4f);
+
             // A few moths circling the lantern, and fireflies out in the yard.
             moths = new Transform[3];
             mothSeeds = new Vector3[moths.Length];
@@ -193,6 +204,18 @@ namespace Porchlight.Client.Menu
 
             // The lantern breathes a little, like a warm bulb on old wiring.
             var flicker = 1f + 0.05f * (Mathf.PerlinNoise(time * 2.3f, 0f) - 0.5f) + 0.02f * Mathf.Sin(time * 11f);
+            if (burst == null && time >= nextBurst && push <= 0f)
+            {
+                burst = LanternFlicker.Burst.Make(time);
+                if (buzz.clip != null) Destroy(buzz.clip);
+                buzz.clip = burst.Sound();
+                buzz.Play();
+            }
+            if (burst != null)
+            {
+                flicker *= burst.Brightness(time);
+                if (burst.Over(time)) { burst = null; nextBurst = time + Random.Range(7f, 15f); }
+            }
             lamp.intensity = LampBrightness * flicker;
             foreach (var r in lanternGlass) Art.SetGlow(r, LampGlow * flicker);
 
@@ -237,6 +260,7 @@ namespace Porchlight.Client.Menu
         void OnDestroy()
         {
             if (fireflyMaterial != null) Destroy(fireflyMaterial);
+            if (buzz != null && buzz.clip != null) Destroy(buzz.clip);
             if (view == null) return;
             view.transform.SetPositionAndRotation(savedPosition, savedRotation);
             view.fieldOfView = savedFov;

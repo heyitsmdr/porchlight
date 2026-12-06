@@ -11,16 +11,20 @@ namespace Porchlight.Client.Menu
     /// buttons over <see cref="PorchScene"/>. Enter fades to dark, removes
     /// the menu and its porch, and calls back to start the game. Settings
     /// is greyed out until there is a settings window. Exit quits (or
-    /// leaves Play mode in the Editor). Return also enters.
+    /// leaves Play mode in the Editor). Return also enters. The title
+    /// theme loops quietly underneath and fades out with the menu.
     /// </summary>
     public sealed class MainMenu : MonoBehaviour
     {
         const float FadeOutSeconds = 0.9f;  // matches .pl-menu-fade's transition
+        const float MusicVolume = 0.35f;
+        const float MusicFadeInSeconds = 4f;
 
         PorchScene porch;
         VisualElement root, fade;
         Button enter;
         Action onEnter;
+        AudioSource music;
         float leaving = -1f;   // seconds since Enter was pressed, or -1
 
         /// <summary>Shows the menu. <paramref name="enterGame"/> runs once, behind the fade, when the player presses Enter.</summary>
@@ -30,6 +34,7 @@ namespace Porchlight.Client.Menu
             menu.onEnter = enterGame;
             menu.porch = PorchScene.Create(camera);
             menu.Build();
+            menu.PlayMusic();
             return menu;
         }
 
@@ -72,6 +77,19 @@ namespace Porchlight.Client.Menu
             enter.schedule.Execute(() => enter.Focus()).StartingIn(60);
         }
 
+        // The title theme, looped quietly under the menu.
+        void PlayMusic()
+        {
+            var clip = Resources.Load<AudioClip>("Music/TitleTheme");
+            if (clip == null) return;
+            music = gameObject.AddComponent<AudioSource>();
+            music.clip = clip;
+            music.loop = true;
+            music.spatialBlend = 0f;
+            music.volume = 0f;
+            music.Play();
+        }
+
         static Button MenuButton(VisualElement parent, string text, Action click, bool primary = false)
         {
             var b = new Button(click) { text = text };
@@ -86,6 +104,7 @@ namespace Porchlight.Client.Menu
         {
             if (leaving < 0f)
             {
+                if (music != null) music.volume = Mathf.MoveTowards(music.volume, MusicVolume, MusicVolume / MusicFadeInSeconds * Time.deltaTime);
                 var kb = Keyboard.current;
                 if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) Enter();
                 return;
@@ -94,9 +113,11 @@ namespace Porchlight.Client.Menu
             // Walk toward the door while the screen goes dark, then hand over.
             leaving += Time.deltaTime;
             porch.Push = leaving / FadeOutSeconds;
+            if (music != null) music.volume = Mathf.Min(music.volume, MusicVolume * (1f - leaving / FadeOutSeconds));
             if (leaving < FadeOutSeconds) return;
 
             Destroy(porch.gameObject);
+            if (music != null) Destroy(music);
             root.RemoveFromHierarchy();
             onEnter?.Invoke();
             onEnter = null;
