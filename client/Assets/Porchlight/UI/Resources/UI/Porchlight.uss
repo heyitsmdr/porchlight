@@ -664,19 +664,19 @@
     color: var(--pl-strain);
 }
 
-/* The rail down the left edge. Its width matches Rail.Width in code. */
+/* The rail, attached to the left edge from top to bottom, with a line
+   down its inner side only. Its width matches Rail.Width in code. */
 .pl-rail {
     position: absolute;
-    left: 8px;
-    top: 8px;
-    bottom: 8px;
+    left: 0;
+    top: 0;
+    bottom: 0;
     width: 52px;
-    padding: 10px 0;
+    padding: 16px 0 10px 0;
     align-items: center;
     background-color: var(--pl-panel);
-    border-width: 1px;
+    border-right-width: 1px;
     border-color: var(--pl-line-strong);
-    border-radius: 12px;
 }
 
 /* Fixed panels with the blurred world behind them (Frosted.cs); the
@@ -771,7 +771,7 @@
 /* Top left: the player's address. */
 .pl-hud-place {
     position: absolute;
-    left: 78px;
+    left: 66px;
     top: 12px;
     flex-direction: row;
     align-items: center;

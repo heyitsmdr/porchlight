@@ -18,7 +18,7 @@ namespace Porchlight.Client.UI
     }
 
     /// <summary>
-    /// The launcher down the left edge of the screen: a button per window,
+    /// The launcher attached to the left edge of the screen: a button per window,
     /// with a hover label and hotkey, a mark while the window is open and a
     /// badge for things waiting. Its width is kept clear of windows.
     /// </summary>
@@ -26,8 +26,8 @@ namespace Porchlight.Client.UI
     {
         public const float Width = 52f;
 
-        /// <summary>Space windows keep clear on the left: the rail, its margin from the edge and a gap.</summary>
-        public const float Inset = Width + 8f + 8f;
+        /// <summary>Space windows keep clear on the left: the rail, which is attached to the screen's edge, and a gap.</summary>
+        public const float Inset = Width + 8f;
 
         readonly VisualElement buttons;
         readonly Label tipLabel, tipKey;

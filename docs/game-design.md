@@ -464,7 +464,7 @@ The UI is a set of windows over the world, built from shared parts so each new s
 - One warm amber accent, the colour of a porch light. Other colours carry meaning only: green for gains, blue for water, red-orange for strain.
 - Condensed capitals for labels and window titles, a plain sans for body text, and figures in tabular numerals so columns line up.
 - Every window uses one shell: a header with icon, title, context, collapse and close; optional tabs; a content area; an optional footer. Windows can be dragged, collapsed, resized and snapped, and the focused window gets an amber top line. Layouts are saved.
-- A rail down the left edge opens and closes windows, with a hover label and hotkey for each, badges for unread items and a mark on open windows.
+- A rail attached to the left edge of the screen, top to bottom, opens and closes windows, with a hover label and hotkey for each, badges for unread items and a mark on open windows.
 - Fixed HUD pieces: address and breadcrumb top left; time, weather, solar, water, grid load and coins top right; a Nearby list and event feed on the right; the selected object bottom centre, with its actions as hotkeyed buttons; toasts bottom right.
 - Built so far in the game: the rail (inventory, wallet, mail, with an unread badge on mail), the address top left, the time and coins with the rent countdown top right (click the coins for the wallet), toasts for notices and errors, and a line while the server can't be reached. Solar, water and grid load join the top bar when those systems exist.
 - Selected objects in the world get corner brackets and a label, like EVE's targeting brackets.
