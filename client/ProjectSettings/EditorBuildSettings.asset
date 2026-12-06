@@ -11,5 +11,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Porchlight/Scenes/ElmStreet.unity
     guid: 328e2bec44bc65946af6768d603a13a4
+  - enabled: 1
+    path: Assets/Porchlight/Scenes/MainMenu.unity
+    guid: 8abd71b9c33c86e4cb18eb0140942306
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -1,25 +1,31 @@
 using System;
+using System.Collections;
 using Porchlight.Client.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace Porchlight.Client.Menu
 {
     /// <summary>
     /// The main menu, shown before the game connects: the title and three
-    /// buttons over <see cref="PorchScene"/>. Enter fades to dark, removes
-    /// the menu and its porch, and calls back to start the game. Settings
+    /// buttons over the porch in the <c>MainMenu</c> scene, which it loads
+    /// additively. Enter fades to dark, unloads the scene, removes the menu,
+    /// and calls back to start the game. Settings
     /// is greyed out until there is a settings window. Exit quits (or
     /// leaves Play mode in the Editor). Return also enters. The title
     /// theme loops quietly underneath and fades out with the menu.
     /// </summary>
     public sealed class MainMenu : MonoBehaviour
     {
+        const string SceneName = "MainMenu";
         const float FadeOutSeconds = 0.9f;  // matches .pl-menu-fade's transition
         const float MusicVolume = 0.35f;
         const float MusicFadeInSeconds = 4f;
 
+        Camera view;
+        Scene scene;
         PorchScene porch;
         VisualElement root, fade;
         Button enter;
@@ -32,10 +38,21 @@ namespace Porchlight.Client.Menu
         {
             var menu = host.AddComponent<MainMenu>();
             menu.onEnter = enterGame;
-            menu.porch = PorchScene.Create(camera);
-            menu.Build();
-            menu.PlayMusic();
+            menu.view = camera;
+            menu.StartCoroutine(menu.Open());
             return menu;
+        }
+
+        IEnumerator Open()
+        {
+            yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Additive);
+            scene = SceneManager.GetSceneByName(SceneName);
+            foreach (var go in scene.GetRootGameObjects())
+                if (go.TryGetComponent(out porch)) break;
+            if (porch != null) porch.Bind(view);
+            else Debug.LogWarning($"No PorchScene on a root object of the {SceneName} scene");
+            Build();
+            PlayMusic();
         }
 
         void Build()
@@ -102,6 +119,7 @@ namespace Porchlight.Client.Menu
 
         void Update()
         {
+            if (root == null) return; // still loading
             if (leaving < 0f)
             {
                 if (music != null) music.volume = Mathf.MoveTowards(music.volume, MusicVolume, MusicVolume / MusicFadeInSeconds * Time.deltaTime);
@@ -112,11 +130,11 @@ namespace Porchlight.Client.Menu
 
             // Walk toward the door while the screen goes dark, then hand over.
             leaving += Time.deltaTime;
-            porch.Push = leaving / FadeOutSeconds;
+            if (porch != null) porch.Push = leaving / FadeOutSeconds;
             if (music != null) music.volume = Mathf.Min(music.volume, MusicVolume * (1f - leaving / FadeOutSeconds));
             if (leaving < FadeOutSeconds) return;
 
-            Destroy(porch.gameObject);
+            if (scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
             if (music != null) Destroy(music);
             root.RemoveFromHierarchy();
             onEnter?.Invoke();
@@ -130,7 +148,7 @@ namespace Porchlight.Client.Menu
 
         void Enter()
         {
-            if (leaving >= 0f) return;
+            if (leaving >= 0f || root == null) return;
             leaving = 0f;
             root.AddToClassList("pl-menu--leaving");
             root.SetEnabled(false);
