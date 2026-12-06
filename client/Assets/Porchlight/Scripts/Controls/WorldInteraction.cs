@@ -11,7 +11,8 @@ namespace Porchlight.Client.Controls
     /// <summary>
     /// Pointing at things in the world. Double-click is the default way to
     /// use anything; right-click tap opens its menu. Two kinds of target:
-    /// - garden tiles: hover and left click highlight them, and their actions
+    /// - plot cells: soil tiles, and the bare ground of a plot (a cursor shows
+    ///   the cell). Hover and left click highlight them, and their actions
     ///   are sent to the server as intents; nothing changes until it replies;
     /// - <see cref="Interactable"/> objects such as the mailbox, which supply
     ///   their own main action and menu and show their own hover effect.
@@ -31,16 +32,20 @@ namespace Porchlight.Client.Controls
         TileView hoveredTile;
         TileView selectedTile;
         Interactable hoveredThing;
+        PlotView hoveredGround;     // a plot whose bare ground is under the pointer
+        Vector2Int hoveredCell;
 
-        // The open menu belongs to one tile or one interactable.
+        // The open menu belongs to one tile, one bare cell or one interactable.
         TileView menuTile;
         Interactable menuThing;
+        PlotView menuGround;
+        Vector2Int menuCell;
         Rect menuRect;
 
         bool focusMenu;   // bring the menu window to the front on the next OnGUI
         readonly List<MenuOption> menuItems = new List<MenuOption>();
 
-        bool MenuOpen => menuTile != null || menuThing != null;
+        bool MenuOpen => menuTile != null || menuThing != null || menuGround != null;
 
         public void Bind(Camera camera, PointerGestures pointerGestures, NeighborhoodClient neighborhoodClient, Holdings playerHoldings)
         {
@@ -61,9 +66,12 @@ namespace Porchlight.Client.Controls
             var overMenu = MenuOpen && menuRect.Contains(pointer);
             TileView tile = null;
             Interactable thing = null;
-            if (!overMenu && !gestures.CameraDragging && !gestures.OverUi) Pick(out tile, out thing);
+            PlotView ground = null;
+            var cell = Vector2Int.zero;
+            if (!overMenu && !gestures.CameraDragging && !gestures.OverUi) Pick(out tile, out thing, out ground, out cell);
             SetHoveredTile(tile);
             SetHoveredThing(thing);
+            SetHoveredGround(ground, cell);
 
             if (overMenu) return; // IMGUI handles clicks on the menu
 
@@ -71,6 +79,7 @@ namespace Porchlight.Client.Controls
             {
                 if (thing != null) OpenMenu(null, thing, pointer);
                 else if (tile != null) OpenMenu(tile, null, pointer);
+                else if (ground != null) OpenGroundMenu(ground, cell, pointer);
                 else CloseMenu();
             }
             else if (gestures.LeftClick)
@@ -80,19 +89,35 @@ namespace Porchlight.Client.Controls
                 if (!gestures.LeftDoubleClick) return;
                 if (thing != null) thing.Primary?.Invoke();
                 else if (tile != null && MainAction(tile) is { } main) client.Send(main);
+                else if (ground != null && GroundAction(ground, cell) is { } till) client.Send(till);
             }
         }
 
-        /// <summary>What is under the pointer: an interactable object, or a garden tile.</summary>
-        void Pick(out TileView tile, out Interactable thing)
+        /// <summary>What is under the pointer: an interactable object, a soil tile, or a plot's bare ground and its cell.</summary>
+        void Pick(out TileView tile, out Interactable thing, out PlotView ground, out Vector2Int cell)
         {
             tile = null;
             thing = null;
+            ground = null;
+            cell = Vector2Int.zero;
             var ray = view.ScreenPointToRay(gestures.Position);
             if (!Physics.Raycast(ray, out var hit, 200f)) return;
             thing = hit.collider.GetComponentInParent<Interactable>();
             if (thing != null && !thing.isActiveAndEnabled) thing = null;
-            if (thing == null) tile = hit.collider.GetComponent<TileView>();
+            if (thing != null) return;
+            tile = hit.collider.GetComponent<TileView>();
+            if (tile != null) return;
+            var lot = hit.collider.GetComponent<PlotGround>();
+            if (lot != null && lot.TryCell(hit.point, out cell)) ground = lot.Plot;
+        }
+
+        void SetHoveredGround(PlotView plot, Vector2Int cell)
+        {
+            if (hoveredGround == plot && hoveredCell == cell) return;
+            if (hoveredGround != null && hoveredGround != plot) hoveredGround.ShowCursor(null);
+            hoveredGround = plot;
+            hoveredCell = cell;
+            if (plot != null) plot.ShowCursor(cell);
         }
 
         void SetHoveredThing(Interactable thing)
@@ -145,7 +170,33 @@ namespace Porchlight.Client.Controls
             Harvest = new Protocol.Harvest { PlotId = tile.Plot.Id, X = tile.X, Y = tile.Y },
         };
 
+        static ClientMessage Till(PlotView plot, Vector2Int cell) => new ClientMessage
+        {
+            TillSoil = new TillSoil { PlotId = plot.Id, X = cell.x, Y = cell.y },
+        };
+
+        static ClientMessage RemoveSoil(TileView tile) => new ClientMessage
+        {
+            RemoveSoil = new Protocol.RemoveSoil { PlotId = tile.Plot.Id, X = tile.X, Y = tile.Y },
+        };
+
+        /// <summary>Double-clicking bare ground on your own plot tills it.</summary>
+        static ClientMessage GroundAction(PlotView plot, Vector2Int cell) =>
+            plot.IsHome && !plot.Blocked(cell.x, cell.y) ? Till(plot, cell) : null;
+
         System.Action Send(ClientMessage intent) => () => client.Send(intent);
+
+        void BuildGroundMenu(PlotView plot, Vector2Int cell)
+        {
+            if (!plot.IsHome)
+            {
+                menuItems.Add(new MenuOption(string.IsNullOrEmpty(plot.OwnerName) ? "A vacant plot" : $"{plot.OwnerName}'s plot"));
+                return;
+            }
+            if (plot.HouseCellsContain(cell)) menuItems.Add(new MenuOption("Your house stands here"));
+            else if (plot.Blocked(cell.x, cell.y)) menuItems.Add(new MenuOption("Keep the front walk clear"));
+            else menuItems.Add(new MenuOption("Till soil", Send(Till(plot, cell))));
+        }
 
         void BuildTileMenu(TileView tile)
         {
@@ -162,6 +213,7 @@ namespace Porchlight.Client.Controls
                 menuItems.Add(seeds > 0
                     ? new MenuOption($"Plant tomato ({seeds} seeds)", Send(Plant(tile, "tomato")))
                     : new MenuOption("No tomato seeds: buy some at the produce stand"));
+                menuItems.Add(new MenuOption("Remove soil", Send(RemoveSoil(tile))));
             }
             else if (crop.Stage == CropStage.Ripe)
             {
@@ -182,14 +234,25 @@ namespace Porchlight.Client.Controls
             menuItems.Clear();
             if (menuThing != null) menuThing.BuildMenu?.Invoke(menuItems);
             else if (menuTile != null) BuildTileMenu(menuTile);
+            else if (menuGround != null) BuildGroundMenu(menuGround, menuCell);
         }
 
-        string MenuTitle => menuThing != null ? menuThing.Title : $"{menuTile.Plot.Address}, tile {menuTile.X},{menuTile.Y}";
+        string MenuTitle =>
+            menuThing != null ? menuThing.Title :
+            menuTile != null ? $"{menuTile.Plot.Address}, cell {menuTile.X},{menuTile.Y}" :
+            $"{menuGround.Address}, cell {menuCell.x},{menuCell.y}";
 
-        void OpenMenu(TileView tile, Interactable thing, Vector2 gui)
+        void OpenGroundMenu(PlotView plot, Vector2Int cell, Vector2 gui)
+        {
+            OpenMenu(null, null, gui, plot, cell);
+        }
+
+        void OpenMenu(TileView tile, Interactable thing, Vector2 gui, PlotView ground = null, Vector2Int cell = default)
         {
             menuTile = tile;
             menuThing = thing;
+            menuGround = ground;
+            menuCell = cell;
             BuildMenu();
             var height = RowHeight * (menuItems.Count + 1) + 8f;
             menuRect = new Rect(
@@ -203,6 +266,7 @@ namespace Porchlight.Client.Controls
         {
             menuTile = null;
             menuThing = null;
+            menuGround = null;
         }
 
         void OnGUI()

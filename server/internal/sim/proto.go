@@ -10,6 +10,7 @@ func (n *Neighborhood) plotToProto(p *Plot, now time.Time) *pb.Plot {
 	out := plotToProto(p, now)
 	out.StreetId = int32(p.Street)
 	out.HouseSize, out.MaxHouseSize = string(p.HouseSize), string(p.MaxHouse)
+	out.FrontYard = int32(p.Site.FrontYard)
 	out.DoorX, out.DoorZ, out.StorageReach = float32(p.Door.X), float32(p.Door.Z), storageReach
 	return out
 }
@@ -25,15 +26,16 @@ func plotToProto(p *Plot, now time.Time) *pb.Plot {
 		MailFlagUp:  p.mailFlagUp,
 		MailboxOpen: p.mailboxOpen,
 	}
-	out.Tiles = make([]*pb.Tile, len(p.Tiles))
 	for i := range p.Tiles {
-		out.Tiles[i] = tileToProto(&p.Tiles[i], now)
+		if p.Tiles[i].Soil {
+			out.Tiles = append(out.Tiles, tileToProto(&p.Tiles[i], now))
+		}
 	}
 	return out
 }
 
 func tileToProto(t *Tile, now time.Time) *pb.Tile {
-	out := &pb.Tile{X: int32(t.X), Y: int32(t.Y)}
+	out := &pb.Tile{X: int32(t.X), Y: int32(t.Y), Soil: t.Soil}
 	if t.Crop != nil {
 		out.Crop = &pb.Crop{
 			Kind:        t.Crop.Kind,

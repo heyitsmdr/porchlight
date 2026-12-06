@@ -15,7 +15,7 @@ namespace Porchlight.Client.Maps
     /// </summary>
     public static class MapData
     {
-        public const int Format = 2;
+        public const int Format = 3;
 
         [Serializable] public sealed class File
         {
@@ -30,13 +30,16 @@ namespace Porchlight.Client.Maps
         [Serializable] public sealed class Area { public double x, z, width, depth; }
         [Serializable] public sealed class StreetEntry { public int id; public string name; }
         [Serializable] public sealed class Spot { public double x, z, heading; }
-        [Serializable] public sealed class Garden { public int width, height; }
+        [Serializable] public sealed class Size { public int width, depth; }
+        [Serializable] public sealed class Cells { public int x, y, width, depth; }
 
         [Serializable] public sealed class PlotEntry
         {
             public int street, house;
             public Spot door, mailbox;
-            public Garden garden;
+            public Size lot;          // the plot's grid in cells
+            public int frontYard;     // rows of cells in front of the house
+            public Cells soil;        // the soil bed a new plot starts with
             public string maxHouse;   // the biggest house size class allowed: S, M, L or XL
         }
 
@@ -61,7 +64,9 @@ namespace Porchlight.Client.Maps
                     house = p.house,
                     door = SpotOf(p.DoorWorld, p.Heading),
                     mailbox = SpotOf(p.MailboxWorld, p.Heading),
-                    garden = new Garden { width = p.gardenSize.x, height = p.gardenSize.y },
+                    lot = new Size { width = p.lotSize.x, depth = p.lotSize.y },
+                    frontYard = p.frontYard,
+                    soil = new Cells { x = p.startingSoil.x, y = p.startingSoil.y, width = p.startingSoil.width, depth = p.startingSoil.height },
                     maxHouse = p.maxHouse.ToString(),
                 });
             }
@@ -108,7 +113,7 @@ namespace Porchlight.Client.Maps
             {
                 if (!streets.Contains(p.street)) problems.Add($"{p.name}: street {p.street} isn't in the map's street list.");
                 if (p.house <= 0) problems.Add($"{p.name}: house numbers start at 1.");
-                if (p.gardenSize.x <= 0 || p.gardenSize.y <= 0) problems.Add($"{p.name}: the garden is empty.");
+                problems.AddRange(GridProblems(p));
                 if (seen.TryGetValue((p.street, p.house), out var other))
                     problems.Add($"{p.name} and {other.name} are both house {p.house} on street {p.street}.");
                 else
@@ -116,6 +121,28 @@ namespace Porchlight.Client.Maps
             }
             return problems;
         }
+
+        // The same checks as maps.Plot.validateGrid on the server.
+        static IEnumerable<string> GridProblems(PlotMarker p)
+        {
+            var lot = new RectInt(0, 0, p.lotSize.x, p.lotSize.y);
+            if (p.lotSize.x <= 0 || p.lotSize.y <= 0 || p.lotSize.x % 2 != 0)
+            {
+                yield return $"{p.name}: the lot is {p.lotSize.x} by {p.lotSize.y} cells; it needs an even width.";
+                yield break;
+            }
+            if (p.frontYard < 1) yield return $"{p.name}: the front yard needs at least one row.";
+            var house = p.HouseCells(p.maxHouse);
+            if (!Inside(house, lot)) yield return $"{p.name}: a size {p.maxHouse} house doesn't fit on the lot.";
+            var soil = p.startingSoil;
+            if (soil.width <= 0 || soil.height <= 0 || !Inside(soil, lot))
+                yield return $"{p.name}: the starting soil bed is empty or off the lot.";
+            else if (soil.Overlaps(house) || soil.Overlaps(p.WalkCells))
+                yield return $"{p.name}: the starting soil bed is under the house or the front walk.";
+        }
+
+        static bool Inside(RectInt r, RectInt lot) =>
+            r.xMin >= lot.xMin && r.yMin >= lot.yMin && r.xMax <= lot.xMax && r.yMax <= lot.yMax;
 
         static Spot SpotOf(Vector3 at, float heading) =>
             new Spot { x = R(at.x), z = R(at.z), heading = R(Mathf.Repeat(heading, 360f)) };

@@ -258,9 +258,13 @@ MonoBehaviour:
   street: 1
   house: 5
   maxHouse: 1
-  gardenSize: {x: 8, y: 6}
-  gardenGap: 1.5
+  lotSize: {x: 12, y: 14}
   frontYard: 2
+  startingSoil:
+    x: 2
+    y: 7
+    width: 8
+    height: 6
 --- !u!1 &174180385
 GameObject:
   m_ObjectHideFlags: 0
@@ -310,9 +314,13 @@ MonoBehaviour:
   street: 1
   house: 7
   maxHouse: 1
-  gardenSize: {x: 8, y: 6}
-  gardenGap: 1.5
+  lotSize: {x: 12, y: 14}
   frontYard: 2
+  startingSoil:
+    x: 2
+    y: 7
+    width: 8
+    height: 6
 --- !u!1 &265663973
 GameObject:
   m_ObjectHideFlags: 0
@@ -552,8 +560,8 @@ Transform:
   m_GameObject: {fileID: 404324943}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
-  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5}
+  m_LocalScale: {x: 12, y: 0.05, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 862495337}
@@ -777,8 +785,8 @@ Transform:
   m_GameObject: {fileID: 569583465}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
-  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5}
+  m_LocalScale: {x: 12, y: 0.05, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1248391636}
@@ -889,9 +897,13 @@ MonoBehaviour:
   street: 1
   house: 2
   maxHouse: 1
-  gardenSize: {x: 8, y: 6}
-  gardenGap: 1.5
+  lotSize: {x: 12, y: 14}
   frontYard: 2
+  startingSoil:
+    x: 2
+    y: 7
+    width: 8
+    height: 6
 --- !u!1 &639305824
 GameObject:
   m_ObjectHideFlags: 0
@@ -1009,8 +1021,8 @@ Transform:
   m_GameObject: {fileID: 726663501}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
-  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5}
+  m_LocalScale: {x: 12, y: 0.05, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1230422345}
@@ -1121,9 +1133,13 @@ MonoBehaviour:
   street: 1
   house: 1
   maxHouse: 1
-  gardenSize: {x: 8, y: 6}
-  gardenGap: 1.5
+  lotSize: {x: 12, y: 14}
   frontYard: 2
+  startingSoil:
+    x: 2
+    y: 7
+    width: 8
+    height: 6
 --- !u!1 &812270046
 GameObject:
   m_ObjectHideFlags: 0
@@ -1151,8 +1167,8 @@ Transform:
   m_GameObject: {fileID: 812270046}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
-  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5}
+  m_LocalScale: {x: 12, y: 0.05, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 135979222}
@@ -1263,9 +1279,13 @@ MonoBehaviour:
   street: 1
   house: 3
   maxHouse: 1
-  gardenSize: {x: 8, y: 6}
-  gardenGap: 1.5
+  lotSize: {x: 12, y: 14}
   frontYard: 2
+  startingSoil:
+    x: 2
+    y: 7
+    width: 8
+    height: 6
 --- !u!1 &878892827
 GameObject:
   m_ObjectHideFlags: 0
@@ -1549,8 +1569,8 @@ Transform:
   m_GameObject: {fileID: 1128469029}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
-  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5}
+  m_LocalScale: {x: 12, y: 0.05, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 773568902}
@@ -1639,8 +1659,8 @@ Transform:
   m_GameObject: {fileID: 1130697382}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
-  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5}
+  m_LocalScale: {x: 12, y: 0.05, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 174180386}
@@ -1837,9 +1857,13 @@ MonoBehaviour:
   street: 1
   house: 4
   maxHouse: 1
-  gardenSize: {x: 8, y: 6}
-  gardenGap: 1.5
+  lotSize: {x: 12, y: 14}
   frontYard: 2
+  startingSoil:
+    x: 2
+    y: 7
+    width: 8
+    height: 6
 --- !u!1 &1248391635
 GameObject:
   m_ObjectHideFlags: 0
@@ -1889,9 +1913,13 @@ MonoBehaviour:
   street: 1
   house: 6
   maxHouse: 1
-  gardenSize: {x: 8, y: 6}
-  gardenGap: 1.5
+  lotSize: {x: 12, y: 14}
   frontYard: 2
+  startingSoil:
+    x: 2
+    y: 7
+    width: 8
+    height: 6
 --- !u!1 &1280010700
 GameObject:
   m_ObjectHideFlags: 0
@@ -2301,9 +2329,13 @@ MonoBehaviour:
   street: 1
   house: 8
   maxHouse: 1
-  gardenSize: {x: 8, y: 6}
-  gardenGap: 1.5
+  lotSize: {x: 12, y: 14}
   frontYard: 2
+  startingSoil:
+    x: 2
+    y: 7
+    width: 8
+    height: 6
 --- !u!1 &1758227644
 GameObject:
   m_ObjectHideFlags: 0
@@ -2666,8 +2698,8 @@ Transform:
   m_GameObject: {fileID: 1979938510}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
-  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5}
+  m_LocalScale: {x: 12, y: 0.05, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 576494012}
@@ -2756,8 +2788,8 @@ Transform:
   m_GameObject: {fileID: 2025209716}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.025, z: -5.25}
-  m_LocalScale: {x: 12, y: 0.05, z: 14.5}
+  m_LocalPosition: {x: 0, y: -0.025, z: -5}
+  m_LocalScale: {x: 12, y: 0.05, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1525597979}

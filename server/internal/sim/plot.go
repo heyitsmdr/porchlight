@@ -64,10 +64,12 @@ func (c *Crop) StageAt(now time.Time) Stage {
 	}
 }
 
-// Tile is one square of soil on a plot.
+// Tile is one cell of a plot's grid, 1 m square. Soil is placed on cells;
+// crops grow only in soil.
 type Tile struct {
 	X, Y int
-	Crop *Crop // nil when empty
+	Soil bool
+	Crop *Crop // nil when nothing is planted; only ever set on soil
 
 	// reported is the stage clients were last told about, so Advance only
 	// reports tiles whose stage actually changed.
@@ -84,8 +86,12 @@ func (t *Tile) Stage(now time.Time) Stage {
 
 // Errors returned for intents the rules reject.
 var (
-	ErrOutOfBounds    = errors.New("that tile is outside the plot")
+	ErrOutOfBounds    = errors.New("that cell is outside the plot")
 	ErrOccupied       = errors.New("something is already planted there")
+	ErrNoSoil         = errors.New("there's no soil there; till it first")
+	ErrAlreadySoil    = errors.New("that cell is already soil")
+	ErrInTheWay       = errors.New("the house or the front walk is in the way")
+	ErrHouseBlocked   = errors.New("clear the cells the bigger house would cover first")
 	ErrUnknownCrop    = errors.New("unknown crop")
 	ErrNothingPlanted = errors.New("nothing is planted there")
 	ErrNotRipe        = errors.New("that crop isn't ripe yet")
@@ -94,7 +100,8 @@ var (
 	ErrHouseTooBig    = errors.New("the plot doesn't have room for a house that size")
 )
 
-// Plot is a player's piece of land: a grid of soil tiles.
+// Plot is a player's piece of land: a grid of 1 m cells (see maps.Plot for
+// how the grid is laid out), with the house on some and soil on others.
 type Plot struct {
 	ID     int // stable within its neighborhood, starting at 1
 	Street int // street ID on the map
@@ -102,6 +109,8 @@ type Plot struct {
 
 	// Door is where the owner appears and uses their storage and mailbox, from the map.
 	Door maps.Spot
+	// Site is the plot's entry on the map: its grid, front yard and starting soil.
+	Site maps.Plot
 
 	// HouseSize is the size class of the house on the plot. It never goes
 	// past MaxHouse, the biggest the map gives the plot room for.
@@ -111,8 +120,8 @@ type Plot struct {
 	OwnerID   string
 	OwnerName string
 
-	Width, Height int
-	Tiles         []Tile // row-major: index = y*Width + x
+	Width, Height int    // the grid in cells: across, and from the street back
+	Tiles         []Tile // every cell, row-major: index = y*Width + x
 
 	// GrowTimes maps crop kinds to how long they take to ripen.
 	GrowTimes map[string]time.Duration
@@ -122,7 +131,7 @@ type Plot struct {
 	mailFlagUp, mailboxOpen bool
 }
 
-// NewPlot makes an empty plot.
+// NewPlot makes an empty plot: a grid of cells with no soil.
 func NewPlot(width, height int, growTimes map[string]time.Duration) *Plot {
 	p := &Plot{Width: width, Height: height, GrowTimes: growTimes}
 	p.Tiles = make([]Tile, width*height)
@@ -142,11 +151,64 @@ func (p *Plot) Tile(x, y int) (*Tile, error) {
 	return &p.Tiles[y*p.Width+x], nil
 }
 
-// Plant puts a crop in an empty tile.
+// Blocked reports whether the cell x, y is under the house (at its
+// current size) or on the front walk, where nothing can be placed.
+func (p *Plot) Blocked(x, y int) bool {
+	if p.Site.Lot.Width == 0 {
+		return false // a bare plot from NewPlot, with no map entry
+	}
+	return p.Site.HouseCells(p.HouseSize).Contains(x, y) || p.Site.WalkCells().Contains(x, y)
+}
+
+// Till puts soil on a free cell.
+func (p *Plot) Till(x, y int) (*Tile, error) {
+	t, err := p.Tile(x, y)
+	if err != nil {
+		return nil, err
+	}
+	if t.Soil {
+		return nil, ErrAlreadySoil
+	}
+	if p.Blocked(x, y) {
+		return nil, ErrInTheWay
+	}
+	t.Soil = true
+	return t, nil
+}
+
+// RemoveSoil takes the soil off a cell. Nothing may be planted in it.
+func (p *Plot) RemoveSoil(x, y int) (*Tile, error) {
+	t, err := p.Tile(x, y)
+	if err != nil {
+		return nil, err
+	}
+	if !t.Soil {
+		return nil, ErrNoSoil
+	}
+	if t.Crop != nil {
+		return nil, ErrOccupied
+	}
+	t.Soil = false
+	return t, nil
+}
+
+// TillCells puts soil on every free cell of c, for a new plot's starting bed.
+func (p *Plot) TillCells(c maps.Cells) {
+	for y := c.Y; y < c.Y+c.Depth; y++ {
+		for x := c.X; x < c.X+c.Width; x++ {
+			_, _ = p.Till(x, y)
+		}
+	}
+}
+
+// Plant puts a crop in soil with nothing growing.
 func (p *Plot) Plant(x, y int, kind string, now time.Time) (*Tile, error) {
 	t, err := p.Tile(x, y)
 	if err != nil {
 		return nil, err
+	}
+	if !t.Soil {
+		return nil, ErrNoSoil
 	}
 	if t.Crop != nil {
 		return nil, ErrOccupied

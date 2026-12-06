@@ -179,6 +179,20 @@ var migrations = [][]string{
 		// The size class of each plot's house. Every house so far is small.
 		`ALTER TABLE plots ADD COLUMN house_size TEXT NOT NULL DEFAULT 'S'`,
 	},
+	7: {
+		// Plots became a grid of cells with soil placed on some. grid is 0
+		// for plots saved before, whose crops count from their garden's
+		// corner; the server moves them onto the grid when it loads them.
+		`ALTER TABLE plots ADD COLUMN grid INTEGER NOT NULL DEFAULT 0`,
+		`CREATE TABLE soil (
+			neighborhood_id TEXT NOT NULL,
+			plot_id         INTEGER NOT NULL,
+			x               INTEGER NOT NULL,
+			y               INTEGER NOT NULL,
+			PRIMARY KEY (neighborhood_id, plot_id, x, y),
+			FOREIGN KEY (neighborhood_id, plot_id) REFERENCES plots(neighborhood_id, id)
+		)`,
+	},
 }
 
 func (s *Store) migrate(ctx context.Context) error {

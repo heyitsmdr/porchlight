@@ -51,7 +51,12 @@ Each level has its own way in and its own elected government, from a mayor up to
 - New players start on an empty plot with a small house.
 - Players can move up to bigger houses later, so the house on a plot can change size. Every plot must have room for the biggest house it allows.
 - Houses come in size classes, such as S, M, L and XL, where XL is a mansion. Each plot allows houses up to a size class, and the plot's info says so ("Supports houses up to XL"). A player who can afford a mansion needs a plot that allows one, so a bigger house can mean moving to a bigger plot.
-- The prototype's size classes and footprints (width by depth): S 4 × 3 m, M 6 × 4 m, L 8 × 5 m, XL 11 × 7 m. Every Elm Street plot allows houses up to M, and every house starts at S. Each plot's label shows its cap. Buying a bigger house isn't in the game yet.
+- The prototype's size classes and footprints (width by depth): S 4 × 3 m, M 6 × 4 m, L 8 × 5 m, XL 12 × 7 m. Every Elm Street plot allows houses up to M, and every house starts at S. Each plot's label shows its cap. Buying a bigger house isn't in the game yet.
+- The whole plot is a grid of 1 m cells, from the front yard to the back. Players place things on their own plot by the grid: beside the house, in front, behind it. A placement system for this comes later; how it works (blueprints or something else) isn't settled.
+- The house takes only the cells of its current size, so the space beside a small house is free to use. Growing the house needs the cells it will cover cleared first. The plot still keeps room for the biggest house it allows.
+- Soil is one of the things placed on the grid, one cell each, so players can put soil wherever they want. Until the placement system exists, players till soil on any free cell of their plot and remove bare soil the same way.
+- New plots start with the soil bed behind the house that plots had before the grid (8 × 6 on Elm Street), so existing gardens and crops stay where they are. Players can change it from there.
+- The front walk from the street to the door stays clear.
 - A neighborhood holds up to 50 plots. It starts partly built, around 30 plots, and the mayor's expansion contracts grow it toward the cap.
 - Once neighborhoods are full, the zone official founds a new one.
 - Every neighborhood has a town center, train station, airport and resource sites such as a quarry and a forest, all overseen by a mayor.
@@ -65,7 +70,7 @@ Each level has its own way in and its own elected government, from a mayor up to
 - The mayor names new streets, or residents vote on the name.
 - The post office forwards mail for a while after a player moves.
 - NPC townsfolk fill the town center, shops and station so the neighborhood never feels empty.
-- Streets have odd house numbers on one side and even numbers on the other, with houses facing each other in pairs. Each lot has a front yard, the house, then the garden behind it. The prototype street works this way.
+- Streets have odd house numbers on one side and even numbers on the other, with houses facing each other in pairs. Each lot has a front yard, the house, then space behind it, where new plots start with a soil bed. The prototype street works this way.
 - Only a plot's owner can plant and harvest on it for now. Neighbors help through gigs later.
 - Plots that expansion hasn't opened yet show as empty lots.
 

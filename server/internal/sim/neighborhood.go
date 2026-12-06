@@ -2,6 +2,7 @@ package sim
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -157,7 +158,8 @@ func NewNeighborhood(cfg Config) *Neighborhood {
 	cfg.defaults()
 	n := newNeighborhood(cfg, cfg.ID)
 	for _, mp := range cfg.Map.Plots {
-		n.addPlot(mp, cfg.GrowTimes)
+		p := n.addPlot(mp, cfg.GrowTimes)
+		p.TillCells(mp.Soil)
 	}
 	n.placeShops()
 	n.nextObjectID, n.nextJournalID = cfg.LastObjectID, cfg.LastJournalID
@@ -172,7 +174,12 @@ func NewNeighborhood(cfg Config) *Neighborhood {
 // number), so plots can move in the map's scene without losing anything.
 // A saved address the map no longer has is an error, so nobody loses
 // their home to a map edit, and so is a house bigger than its plot now
-// allows. Plots the map gained are added, vacant.
+// allows. Plots the map gained are added, vacant, with their starting soil.
+//
+// Plots saved before plots had a grid (Grid false) kept only a garden; it
+// becomes the map's starting soil bed, and its crops move onto the grid
+// with it. Soil or crops a map edit left under the house, on the front
+// walk or off the lot are dropped with a warning.
 func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 	cfg.defaults()
 	if s.Map != cfg.Map.Name {
@@ -210,11 +217,21 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 			}
 			p.HouseSize = ps.HouseSize
 		}
-		for _, c := range ps.Crops {
+		soil, crops := ps.Soil, ps.Crops
+		if !ps.Grid {
+			soil, crops = gardenOnGrid(mp.Soil, crops)
+			n.dirty = true
+		}
+		for _, c := range soil {
+			if _, err := p.Till(c.X, c.Y); err != nil && !errors.Is(err, ErrAlreadySoil) {
+				n.log.Warn("dropped soil the map no longer has room for", "neighborhood", s.ID, "address", n.address(p), "x", c.X, "y", c.Y, "why", err)
+				n.dirty = true
+			}
+		}
+		for _, c := range crops {
 			t, err := p.Tile(c.X, c.Y)
-			if err != nil {
-				// The map made this garden smaller.
-				n.log.Warn("dropped a crop outside the garden", "neighborhood", s.ID, "address", n.address(p), "x", c.X, "y", c.Y)
+			if err != nil || !t.Soil {
+				n.log.Warn("dropped a crop with no soil under it", "neighborhood", s.ID, "address", n.address(p), "x", c.X, "y", c.Y)
 				n.dirty = true
 				continue
 			}
@@ -225,6 +242,7 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 	for _, mp := range cfg.Map.Plots {
 		if _, added := onMap[address{mp.Street, mp.House}]; added {
 			p := n.addPlot(mp, cfg.GrowTimes)
+			p.TillCells(mp.Soil)
 			n.log.Info("added a plot from the map", "neighborhood", s.ID, "address", n.address(p))
 			n.dirty = true
 		}
@@ -250,9 +268,31 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 type address struct{ street, house int }
 
 // addPlot adds a vacant plot for a plot on the map, with the next ID.
+// gardenOnGrid moves a garden saved before plots had a grid onto the
+// grid: the garden becomes the soil bed, and garden tile x, y becomes
+// cell bed.X+x, bed.Y+y.
+func gardenOnGrid(bed maps.Cells, crops []CropSnapshot) ([]Cell, []CropSnapshot) {
+	var soil []Cell
+	for y := 0; y < bed.Depth; y++ {
+		for x := 0; x < bed.Width; x++ {
+			soil = append(soil, Cell{X: bed.X + x, Y: bed.Y + y})
+		}
+	}
+	moved := make([]CropSnapshot, len(crops))
+	for i, c := range crops {
+		c.X, c.Y = c.X+bed.X, c.Y+bed.Y
+		if c.X-bed.X >= bed.Width || c.Y-bed.Y >= bed.Depth {
+			c.X, c.Y = -1, -1 // outside the old garden: dropped on restore
+		}
+		moved[i] = c
+	}
+	return soil, moved
+}
+
+// addPlot adds a plot from the map with a bare grid; callers put its soil down.
 func (n *Neighborhood) addPlot(mp maps.Plot, growTimes map[string]time.Duration) *Plot {
-	p := NewPlot(mp.Garden.Width, mp.Garden.Height, growTimes)
-	p.ID, p.Street, p.Number, p.Door = len(n.plots)+1, mp.Street, mp.House, mp.Door
+	p := NewPlot(mp.Lot.Width, mp.Lot.Depth, growTimes)
+	p.ID, p.Street, p.Number, p.Door, p.Site = len(n.plots)+1, mp.Street, mp.House, mp.Door, mp
 	p.HouseSize, p.MaxHouse = maps.HouseS, mp.MaxHouse
 	n.plots = append(n.plots, p)
 	return p
@@ -267,6 +307,12 @@ func (n *Neighborhood) setHouseSize(p *Plot, size maps.HouseSize) error {
 	}
 	if p.HouseSize == size {
 		return nil
+	}
+	cells := p.Site.HouseCells(size)
+	for i := range p.Tiles {
+		if t := &p.Tiles[i]; t.Soil && cells.Contains(t.X, t.Y) {
+			return ErrHouseBlocked
+		}
 	}
 	p.HouseSize = size
 	n.dirty = true
@@ -562,6 +608,10 @@ func (n *Neighborhood) handle(in intent) {
 		err = n.plant(player, m.PlantSeed, now)
 	case *pb.ClientMessage_Harvest:
 		err = n.harvest(player, m.Harvest, now)
+	case *pb.ClientMessage_TillSoil:
+		err = n.tillSoil(player, m.TillSoil, now)
+	case *pb.ClientMessage_RemoveSoil:
+		err = n.removeSoil(player, m.RemoveSoil, now)
 	case *pb.ClientMessage_Move:
 		r := n.residents[player.ID]
 		if r == nil {
@@ -622,6 +672,37 @@ func (n *Neighborhood) plant(player Player, m *pb.PlantSeed, now time.Time) erro
 	inv.Take(backpack, seed, 1)
 	n.dirty = true
 	n.log.Info("planted", "player", player.Name, "plot", p.ID, "x", t.X, "y", t.Y, "kind", t.Crop.Kind)
+	n.broadcastTile(p, t, now)
+	return nil
+}
+
+// tillSoil puts soil on a free cell of the player's own plot. It is free
+// for now: a stand-in until things are placed on plots by a placement system.
+func (n *Neighborhood) tillSoil(player Player, m *pb.TillSoil, now time.Time) error {
+	p, err := n.ownPlot(player.ID, m.PlotId)
+	if err != nil {
+		return err
+	}
+	t, err := p.Till(int(m.X), int(m.Y))
+	if err != nil {
+		return err
+	}
+	n.dirty = true
+	n.broadcastTile(p, t, now)
+	return nil
+}
+
+// removeSoil takes bare soil off a cell of the player's own plot.
+func (n *Neighborhood) removeSoil(player Player, m *pb.RemoveSoil, now time.Time) error {
+	p, err := n.ownPlot(player.ID, m.PlotId)
+	if err != nil {
+		return err
+	}
+	t, err := p.RemoveSoil(int(m.X), int(m.Y))
+	if err != nil {
+		return err
+	}
+	n.dirty = true
 	n.broadcastTile(p, t, now)
 	return nil
 }

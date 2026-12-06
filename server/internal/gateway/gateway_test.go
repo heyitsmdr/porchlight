@@ -156,15 +156,15 @@ func TestPlantGrowHarvest(t *testing.T) {
 	if w.PlayerId == "" || w.HomePlotId != 1 || len(w.Plots) != 2 {
 		t.Fatalf("bad welcome: %v", w)
 	}
-	if home := w.Plots[0]; home.OwnerName != "tester" || home.Width != 3 || len(home.Tiles) != 6 {
+	if home := w.Plots[0]; home.OwnerName != "tester" || home.Width != 12 || len(home.Tiles) != 6 {
 		t.Fatalf("bad home plot: %v", home)
 	}
 
-	c.send(plant(1, 2, 1))
+	c.send(plant(1, 6, 8))
 	var stages []pb.CropStage
 	for len(stages) == 0 || stages[len(stages)-1] != pb.CropStage_CROP_STAGE_RIPE {
 		u := c.recv().GetTileUpdate()
-		if u == nil || u.PlotId != 1 || u.Tile.X != 2 || u.Tile.Y != 1 || u.Tile.Crop == nil {
+		if u == nil || u.PlotId != 1 || u.Tile.X != 6 || u.Tile.Y != 8 || u.Tile.Crop == nil {
 			t.Fatalf("unexpected update: %v", u)
 		}
 		stages = append(stages, u.Tile.Crop.Stage)
@@ -173,13 +173,13 @@ func TestPlantGrowHarvest(t *testing.T) {
 		t.Errorf("first stage %v, want SEED", stages[0])
 	}
 
-	c.send(harvest(1, 2, 1))
+	c.send(harvest(1, 6, 8))
 	if u := c.recv().GetTileUpdate(); u == nil || u.Tile.Crop != nil {
 		t.Fatalf("want empty tile after harvest, got %v", u)
 	}
 
 	// Rejected intents come back as errors.
-	c.send(harvest(1, 2, 1))
+	c.send(harvest(1, 6, 8))
 	if e := c.recv().GetError(); e == nil {
 		t.Fatal("want an error for harvesting an empty tile")
 	}
@@ -213,12 +213,12 @@ func TestIdentityAndPersistence(t *testing.T) {
 		t.Fatalf("want Bob to come online, got %v", j)
 	}
 
-	b.send(plant(wa.HomePlotId, 0, 0))
+	b.send(plant(wa.HomePlotId, 4, 7))
 	if e := b.recv().GetError(); e == nil || e.Message != sim.ErrNotYourPlot.Error() {
 		t.Fatalf("want not-your-plot error, got %v", e)
 	}
 
-	a.send(plant(wa.HomePlotId, 1, 1))
+	a.send(plant(wa.HomePlotId, 5, 8))
 	if u := a.recv().GetTileUpdate(); u == nil || u.Tile.Crop == nil {
 		t.Fatalf("want planted tile, got %v", u)
 	}
@@ -246,7 +246,9 @@ func TestIdentityAndPersistence(t *testing.T) {
 	if home.OwnerName != "Alice B" {
 		t.Errorf("owner name %q, want the new name", home.OwnerName)
 	}
-	if home.Tiles[1*home.Width+1].Crop == nil {
+	// The plot's soil bed starts at cell 4, 7 (OneStreet), so cell 5, 8 is
+	// its second row and column; tiles list soil cells row by row.
+	if home.Tiles[1*3+1].X != 5 || home.Tiles[1*3+1].Crop == nil {
 		t.Error("Alice's crop didn't survive the restart")
 	}
 	// Her coins, seeds and wallet history did too.

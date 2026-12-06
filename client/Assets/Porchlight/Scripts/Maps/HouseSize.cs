@@ -20,16 +20,20 @@ namespace Porchlight.Client.Maps
     public static class HouseSizes
     {
         /// <summary>
-        /// The room a house of this class takes: width across the front and
-        /// depth back from the front wall, in metres.
+        /// The cells a house of this class covers: width across the front and
+        /// depth back from the front wall. Widths are even so houses centre on
+        /// a plot's grid. Keep in step with HouseSize.Footprint on the server.
         /// </summary>
-        public static Vector2 Footprint(HouseSize size) => size switch
+        public static Vector2Int FootprintCells(HouseSize size) => size switch
         {
-            HouseSize.S => new Vector2(4f, 3f),
-            HouseSize.M => new Vector2(6f, 4f),
-            HouseSize.L => new Vector2(8f, 5f),
-            _ => new Vector2(11f, 7f),
+            HouseSize.S => new Vector2Int(4, 3),
+            HouseSize.M => new Vector2Int(6, 4),
+            HouseSize.L => new Vector2Int(8, 5),
+            _ => new Vector2Int(12, 7),
         };
+
+        /// <summary>The same footprint in metres (cells are 1 m).</summary>
+        public static Vector2 Footprint(HouseSize size) => FootprintCells(size);
 
         /// <summary>A plain name for the class, for players.</summary>
         public static string Describe(HouseSize size) => size switch

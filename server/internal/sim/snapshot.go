@@ -55,8 +55,15 @@ type PlotSnapshot struct {
 	// OwnerName is filled in on load from the owner's account. It is not
 	// saved with the neighborhood.
 	OwnerName string
-	Crops     []CropSnapshot
+	// Grid is true for plots saved with a cell grid. Older plots had only a
+	// garden, whose tiles Crops counts from the garden's corner.
+	Grid  bool
+	Soil  []Cell // cells with soil
+	Crops []CropSnapshot
 }
+
+// Cell is one cell of a plot's grid.
+type Cell struct{ X, Y int }
 
 // CropSnapshot is one planted tile.
 type CropSnapshot struct {
@@ -80,8 +87,11 @@ func (n *Neighborhood) snapshot() *Snapshot {
 		s.Streets[id] = name
 	}
 	for i, p := range n.plots {
-		ps := PlotSnapshot{ID: p.ID, Street: p.Street, Number: p.Number, HouseSize: p.HouseSize, OwnerID: p.OwnerID, OwnerName: p.OwnerName}
+		ps := PlotSnapshot{ID: p.ID, Street: p.Street, Number: p.Number, HouseSize: p.HouseSize, OwnerID: p.OwnerID, OwnerName: p.OwnerName, Grid: true}
 		for _, t := range p.Tiles {
+			if t.Soil {
+				ps.Soil = append(ps.Soil, Cell{X: t.X, Y: t.Y})
+			}
 			if t.Crop != nil {
 				ps.Crops = append(ps.Crops, CropSnapshot{
 					X: t.X, Y: t.Y, Kind: t.Crop.Kind,

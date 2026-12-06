@@ -29,6 +29,8 @@ message ClientMessage {
     TakeLetterItems take_letter_items = 12;
     DeleteLetter delete_letter = 13;
     UseMailbox use_mailbox = 14;
+    TillSoil till_soil = 15;
+    RemoveSoil remove_soil = 16;
   }
 }
 
@@ -80,6 +82,21 @@ message Harvest {
   int32 x = 1;
   int32 y = 2;
   int32 plot_id = 3;
+}
+
+// Puts soil on a free cell of the player's own plot, or takes bare soil
+// off one. Free for now, until things are placed with a placement system.
+// Cells under the house or on the front walk can't take soil.
+message TillSoil {
+  int32 plot_id = 1;
+  int32 x = 2;
+  int32 y = 3;
+}
+
+message RemoveSoil {
+  int32 plot_id = 1;
+  int32 x = 2;
+  int32 y = 3;
 }
 
 // Where the player's character is, sent while it moves. The client moves its
@@ -397,9 +414,10 @@ message Player {
 }
 
 message Plot {
+  // The plot's grid in 1 m cells: across, and from the street back.
   int32 width = 1;
   int32 height = 2;
-  // Row-major: index = y * width + x.
+  // The cells with soil, and what grows in them. Other cells are bare.
   repeated Tile tiles = 3;
   // Stable within the neighborhood, starting at 1.
   int32 id = 4;
@@ -426,13 +444,19 @@ message Plot {
   // the plot allows, from the map.
   string house_size = 19;
   string max_house_size = 20;
+  // Rows of cells in front of the house. The house's cells and the front
+  // walk follow from it, the grid size and house_size (see maps.Plot).
+  int32 front_yard = 21;
 }
 
+// One cell of a plot's grid: x across, y from the street back.
 message Tile {
   int32 x = 1;
   int32 y = 2;
   // Unset when nothing is planted.
   Crop crop = 3;
+  // Whether the cell has soil. A TileUpdate with soil unset means it was removed.
+  bool soil = 4;
 }
 
 enum CropStage {

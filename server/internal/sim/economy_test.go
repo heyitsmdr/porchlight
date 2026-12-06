@@ -139,12 +139,12 @@ func TestStartingKitAndMoneyLoop(t *testing.T) {
 
 	// Plant, grow, harvest: the seed is used and the tomato lands in the backpack.
 	plot := int32(e.n.homeOf(id).ID)
-	e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_PlantSeed{PlantSeed: &pb.PlantSeed{PlotId: plot, CropKind: "tomato"}}})
+	e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_PlantSeed{PlantSeed: &pb.PlantSeed{PlotId: plot, X: 4, Y: 7, CropKind: "tomato"}}})
 	if inv.Count(bp, "tomato_seed") != startingSeeds+2 {
 		t.Fatalf("planting should use a seed, have %d", inv.Count(bp, "tomato_seed"))
 	}
 	e.now = e.now.Add(time.Minute)
-	e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_Harvest{Harvest: &pb.Harvest{PlotId: plot}}})
+	e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_Harvest{Harvest: &pb.Harvest{PlotId: plot, X: 4, Y: 7}}})
 	if inv.Count(bp, "tomato") != 1 {
 		t.Fatal("harvest should put a tomato in the backpack")
 	}
@@ -295,17 +295,41 @@ func TestFullBackpackLeavesCropGrowing(t *testing.T) {
 	s := e.join("Alice")
 	inv := e.n.inventories[s.Player.ID]
 	plot := int32(e.n.homeOf(s.Player.ID).ID)
-	e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_PlantSeed{PlantSeed: &pb.PlantSeed{PlotId: plot, CropKind: "tomato"}}})
+	e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_PlantSeed{PlantSeed: &pb.PlantSeed{PlotId: plot, X: 4, Y: 7, CropKind: "tomato"}}})
 	bp := inv.OfKind(Backpack)
 	free := (bp.Kind.CapacityG() - inv.Used(bp)) / ounces(6)
 	inv.Add(bp, "tomato", free)
 	e.now = e.now.Add(time.Minute)
 	e.drain(s)
-	e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_Harvest{Harvest: &pb.Harvest{PlotId: plot}}})
+	e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_Harvest{Harvest: &pb.Harvest{PlotId: plot, X: 4, Y: 7}}})
 	if msg := e.lastError(s); !strings.Contains(msg, "not enough room in your backpack") {
 		t.Fatalf("want a full-backpack error, got %q", msg)
 	}
-	if tile, _ := e.n.plot(plot).Tile(0, 0); tile.Crop == nil {
+	if tile, _ := e.n.plot(plot).Tile(4, 7); tile.Crop == nil {
 		t.Fatal("the crop should still be there")
+	}
+}
+
+func TestTillAndRemoveSoilIntents(t *testing.T) {
+	e := newEcon(t)
+	ann, bo := e.join("Ann"), e.join("Bo")
+	e.drain(ann)
+	e.drain(bo)
+	plot := int32(e.n.homeOf(ann.Player.ID).ID)
+	till := func(s *Session, x, y int32) {
+		e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_TillSoil{TillSoil: &pb.TillSoil{PlotId: plot, X: x, Y: y}}})
+	}
+	till(ann, 0, 3) // beside the house
+	if u := e.recv(bo).GetTileUpdate(); u == nil || u.PlotId != plot || u.Tile.X != 0 || u.Tile.Y != 3 || !u.Tile.Soil {
+		t.Fatalf("neighbors should see the new soil, got %v", u)
+	}
+	e.drain(ann)
+	till(bo, 1, 3)
+	if m := e.recv(bo).GetError(); m == nil {
+		t.Fatal("tilling someone else's plot should fail")
+	}
+	e.do(ann, &pb.ClientMessage{Msg: &pb.ClientMessage_RemoveSoil{RemoveSoil: &pb.RemoveSoil{PlotId: plot, X: 0, Y: 3}}})
+	if u := e.recv(bo).GetTileUpdate(); u == nil || u.Tile.Soil {
+		t.Fatalf("neighbors should see the soil go, got %v", u)
 	}
 }

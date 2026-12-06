@@ -20,7 +20,7 @@ import (
 )
 
 // Format is the version of the map file layout this package reads.
-const Format = 2
+const Format = 3
 
 // Map is one exported neighborhood map.
 type Map struct {
@@ -56,14 +56,66 @@ type Street struct {
 // Plot is one plot on the map. Its address, Street and House, is how a
 // neighborhood's saved plots find their place on the map, so the plot can
 // move in the scene without losing its residents.
+//
+// The whole plot is a grid of 1 m cells. Cell x runs across the plot, from
+// the house's left as you look out of its front door (so from the right as
+// you face it from the street); cell y runs from the street back. The house's front wall is FrontYard rows back, centred
+// across the plot.
 type Plot struct {
-	Street  int    `json:"street"`
-	House   int    `json:"house"`
-	Door    Spot   `json:"door"`    // where the owner appears, on the front path
-	Mailbox Spot   `json:"mailbox"` // the mailbox beside the path
-	Garden  Garden `json:"garden"`
+	Street  int  `json:"street"`
+	House   int  `json:"house"`
+	Door    Spot `json:"door"`    // where the owner appears, on the front walk
+	Mailbox Spot `json:"mailbox"` // the mailbox beside the walk
+	// Lot is the plot's grid in cells. Its width is even, so the house and
+	// the front walk sit centred on cell edges.
+	Lot       Size `json:"lot"`
+	FrontYard int  `json:"frontYard"` // rows of cells between the street edge and the house
+	// Soil is the soil bed a new plot starts with.
+	Soil Cells `json:"soil"`
 	// MaxHouse is the biggest house the plot has room for.
 	MaxHouse HouseSize `json:"maxHouse"`
+}
+
+// Size is a width and depth in cells.
+type Size struct {
+	Width int `json:"width"`
+	Depth int `json:"depth"`
+}
+
+// Cells is a rectangle of cells on a plot's grid: X and Y are its first
+// cell, Width and Depth how many it covers.
+type Cells struct {
+	X     int `json:"x"`
+	Y     int `json:"y"`
+	Width int `json:"width"`
+	Depth int `json:"depth"`
+}
+
+// Contains reports whether the cell x, y is inside c.
+func (c Cells) Contains(x, y int) bool {
+	return x >= c.X && y >= c.Y && x < c.X+c.Width && y < c.Y+c.Depth
+}
+
+// Overlaps reports whether c and o share a cell.
+func (c Cells) Overlaps(o Cells) bool {
+	return c.X < o.X+o.Width && o.X < c.X+c.Width && c.Y < o.Y+o.Depth && o.Y < c.Y+c.Depth
+}
+
+// Inside reports whether every cell of c is within a grid of size s.
+func (c Cells) Inside(s Size) bool {
+	return c.X >= 0 && c.Y >= 0 && c.Width > 0 && c.Depth > 0 && c.X+c.Width <= s.Width && c.Y+c.Depth <= s.Depth
+}
+
+// HouseCells are the cells a house of the given size covers on the plot.
+func (p Plot) HouseCells(size HouseSize) Cells {
+	f := size.Footprint()
+	return Cells{X: (p.Lot.Width - f.Width) / 2, Y: p.FrontYard, Width: f.Width, Depth: f.Depth}
+}
+
+// WalkCells are the front walk from the street to the door: two cells
+// wide, centred, through the front yard. They stay clear.
+func (p Plot) WalkCells() Cells {
+	return Cells{X: p.Lot.Width/2 - 1, Y: 0, Width: 2, Depth: p.FrontYard}
 }
 
 // HouseSize is a house's size class. Each plot allows houses up to one.
@@ -93,6 +145,22 @@ func (h HouseSize) Rank() int {
 // Valid reports whether h is a known size class.
 func (h HouseSize) Valid() bool { return h.Rank() >= 0 }
 
+// Footprint is the room a house of this size takes, in cells: width
+// across the front and depth back from the front wall. Widths are even so
+// houses centre on the plot's grid. Keep in step with HouseSizes.Footprint
+// in the client.
+func (h HouseSize) Footprint() Size {
+	switch h {
+	case HouseS:
+		return Size{4, 3}
+	case HouseM:
+		return Size{6, 4}
+	case HouseL:
+		return Size{8, 5}
+	}
+	return Size{12, 7}
+}
+
 // Fits reports whether a house of size h is allowed where houses up to max are.
 func (h HouseSize) Fits(max HouseSize) bool { return h.Valid() && h.Rank() <= max.Rank() }
 
@@ -102,12 +170,6 @@ type Spot struct {
 	X       float64 `json:"x"`
 	Z       float64 `json:"z"`
 	Heading float64 `json:"heading"`
-}
-
-// Garden is the size of a plot's garden in tiles.
-type Garden struct {
-	Width  int `json:"width"`
-	Height int `json:"height"`
 }
 
 // Shop is where an NPC shop stands. Its ID says which shop it is; the
@@ -181,12 +243,31 @@ func (m *Map) Validate() error {
 			return fmt.Errorf("two plots are numbered %d on street %d", p.House, p.Street)
 		}
 		seen[key] = true
-		if p.Garden.Width <= 0 || p.Garden.Height <= 0 {
-			return fmt.Errorf("plot %d on street %d has no garden", p.House, p.Street)
+		if err := p.validateGrid(); err != nil {
+			return fmt.Errorf("plot %d on street %d: %w", p.House, p.Street, err)
 		}
-		if !p.MaxHouse.Valid() {
-			return fmt.Errorf("plot %d on street %d allows houses up to %q, which isn't a house size", p.House, p.Street, p.MaxHouse)
-		}
+	}
+	return nil
+}
+
+func (p Plot) validateGrid() error {
+	if !p.MaxHouse.Valid() {
+		return fmt.Errorf("allows houses up to %q, which isn't a house size", p.MaxHouse)
+	}
+	if p.Lot.Width <= 0 || p.Lot.Depth <= 0 || p.Lot.Width%2 != 0 {
+		return fmt.Errorf("the lot is %d by %d cells; it needs an even width", p.Lot.Width, p.Lot.Depth)
+	}
+	if p.FrontYard < 1 {
+		return errors.New("the front yard needs at least one row")
+	}
+	if !p.HouseCells(p.MaxHouse).Inside(p.Lot) {
+		return fmt.Errorf("a size %s house doesn't fit on the lot", p.MaxHouse)
+	}
+	if !p.Soil.Inside(p.Lot) {
+		return errors.New("the starting soil bed is empty or off the lot")
+	}
+	if p.Soil.Overlaps(p.HouseCells(p.MaxHouse)) || p.Soil.Overlaps(p.WalkCells()) {
+		return errors.New("the starting soil bed is under the house or the front walk")
 	}
 	return nil
 }
@@ -203,8 +284,10 @@ func (m *Map) Street(id int) *Street {
 
 // OneStreet makes a plain map of one straight street, for tests and tools:
 // plots alternate sides in pairs along x, odd numbers north (+z) and even
-// numbers south, with a produce stand past the east end. Every plot allows houses up to M.
-func OneStreet(name string, plots, gardenWidth, gardenHeight int) *Map {
+// numbers south, with a produce stand past the east end. Every plot is 12
+// cells wide, allows houses up to M, and starts with a soilWidth by
+// soilDepth bed one row behind the biggest house.
+func OneStreet(name string, plots, soilWidth, soilDepth int) *Map {
 	const lot = 12.0
 	m := &Map{Format: Format, Name: "OneStreet", Streets: []Street{{ID: 1, Name: name}}, Version: "test"}
 	pairs := (plots + 1) / 2
@@ -217,8 +300,10 @@ func OneStreet(name string, plots, gardenWidth, gardenHeight int) *Map {
 		mailbox := door
 		m.Plots = append(m.Plots, Plot{
 			Street: 1, House: i + 1, Door: door, Mailbox: mailbox,
-			Garden:   Garden{Width: gardenWidth, Height: gardenHeight},
-			MaxHouse: HouseM,
+			Lot:       Size{Width: 12, Depth: 8 + soilDepth},
+			FrontYard: 2,
+			Soil:      Cells{X: (12 - soilWidth) / 2, Y: 7, Width: soilWidth, Depth: soilDepth},
+			MaxHouse:  HouseM,
 		})
 	}
 	half := float64(pairs) * lot / 2

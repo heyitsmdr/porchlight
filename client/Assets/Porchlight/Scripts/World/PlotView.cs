@@ -8,13 +8,17 @@ namespace Porchlight.Client.World
 {
     /// <summary>
     /// Draws one plot from server state, on its marker in the map scene: the
-    /// house and porch light, the garden tiles and an address label. The map
-    /// decides where the plot is and the server decides what is on it; this
-    /// holds no game rules. The lawn and path are scenery in the map.
+    /// house and porch light, soil on the cells that have it, and an address
+    /// label. The map decides where the plot is and the server decides what
+    /// is on it; this holds no game rules. The lawn and path are scenery in
+    /// the map. An invisible ground collider over the lot lets the pointer
+    /// find any cell, and a cursor shows the one it is on.
     /// </summary>
     public sealed class PlotView : MonoBehaviour
     {
         public const float TileSize = 1f;
+        static readonly Color CursorFree = new Color(1f, 1f, 1f, 1f);
+        static readonly Color CursorBlocked = new Color(0.9f, 0.45f, 0.4f, 1f);
 
         NeighborhoodClient client;
         NeighborhoodView neighborhood;
@@ -22,10 +26,12 @@ namespace Porchlight.Client.World
         HouseView house;
         TextMesh label;
         bool ownerHome;
+        GameObject cursor;
 
         public int Id { get; private set; }
         public int StreetId { get; private set; }
         public int HouseNumber { get; private set; }
+        /// <summary>The plot's grid in cells: across, and from the street back.</summary>
         public int Width { get; private set; }
         public int Height { get; private set; }
         public string OwnerId { get; private set; }
@@ -58,15 +64,14 @@ namespace Porchlight.Client.World
 
             view.HouseSize = HouseSizes.Parse(plot.HouseSize);
             view.house = HouseView.Create(go.transform, HouseSizes.Footprint(view.HouseSize));
-            foreach (var tile in plot.Tiles)
-                view.tiles[(tile.X, tile.Y)] = TileView.Create(go.transform, view, tile.X, tile.Y, marker.GardenTileLocal(tile.X, tile.Y), client);
+            view.BuildGround();
 
             view.label = Label.Create(go.transform, view.house.Front + Vector3.up * 3.3f);
             view.Apply(plot);
             return view;
         }
 
-        /// <summary>Applies a full plot from the server: owner and every tile.</summary>
+        /// <summary>Applies a full plot from the server: owner, house and every soil cell.</summary>
         public void Apply(Plot plot)
         {
             StreetId = plot.StreetId;
@@ -79,13 +84,70 @@ namespace Porchlight.Client.World
             house.SetOccupied(!string.IsNullOrEmpty(OwnerId));
             house.SetMailFlag(plot.MailFlagUp);
             house.SetMailboxOpen(plot.MailboxOpen);
-            foreach (var tile in plot.Tiles) ApplyTile(tile);
+            // The plot lists every soil cell, so any other soil here has gone.
+            var listed = new HashSet<(int, int)>();
+            foreach (var tile in plot.Tiles)
+            {
+                listed.Add((tile.X, tile.Y));
+                ApplyTile(tile);
+            }
+            foreach (var key in new List<(int, int)>(tiles.Keys))
+                if (!listed.Contains(key)) ApplyTile(new Tile { X = key.Item1, Y = key.Item2 });
             RefreshLabel();
         }
 
+        /// <summary>Applies one cell from the server: soil appears, changes or goes.</summary>
         public void ApplyTile(Tile tile)
         {
-            if (tiles.TryGetValue((tile.X, tile.Y), out var view)) view.Apply(tile.Crop);
+            var key = (tile.X, tile.Y);
+            tiles.TryGetValue(key, out var view);
+            if (!tile.Soil)
+            {
+                if (view != null) Destroy(view.gameObject);
+                tiles.Remove(key);
+                return;
+            }
+            if (view == null)
+            {
+                view = TileView.Create(transform, this, tile.X, tile.Y, Marker.CellLocal(tile.X, tile.Y), client);
+                tiles[key] = view;
+            }
+            view.Apply(tile.Crop);
+        }
+
+        /// <summary>Whether a cell has soil.</summary>
+        public bool HasSoil(int x, int y) => tiles.ContainsKey((x, y));
+
+        /// <summary>Whether the house, at its current size, covers a cell.</summary>
+        public bool HouseCellsContain(Vector2Int cell) => Marker.HouseCells(HouseSize).Contains(cell);
+
+        /// <summary>Whether nothing can be placed on a cell: the house or the front walk is there.</summary>
+        public bool Blocked(int x, int y) => Marker.Blocked(x, y, HouseSize);
+
+        /// <summary>Shows the pointer's cell, or hides the cursor when null.</summary>
+        public void ShowCursor(Vector2Int? cell)
+        {
+            cursor.SetActive(cell.HasValue);
+            if (!cell.HasValue) return;
+            var c = cell.Value;
+            cursor.transform.localPosition = Marker.CellLocal(c.x, c.y) + Vector3.up * 0.01f;
+            Shapes.SetColor(cursor.GetComponent<Renderer>(), Blocked(c.x, c.y) ? CursorBlocked : CursorFree);
+        }
+
+        // An invisible slab over the whole lot, just above the lawn, so the
+        // pointer can find empty cells; soil tiles sit above it and win.
+        void BuildGround()
+        {
+            var lot = Marker.LotLocal;
+            var ground = new GameObject("Ground");
+            ground.transform.SetParent(transform, false);
+            ground.transform.localPosition = new Vector3(lot.center.x, 0f, lot.center.y);
+            var box = ground.AddComponent<BoxCollider>();
+            box.size = new Vector3(lot.width, 0.02f, lot.height);
+            ground.AddComponent<PlotGround>().Plot = this;
+
+            cursor = Shapes.Box(transform, "Cell cursor", Vector3.zero, new Vector3(TileSize * 0.96f, 0.01f, TileSize * 0.96f), CursorFree);
+            cursor.SetActive(false);
         }
 
         /// <summary>Whether the owner is online: their porch light is on.</summary>

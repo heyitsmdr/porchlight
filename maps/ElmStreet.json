@@ -1,5 +1,5 @@
 {
-    "format": 2,
+    "format": 3,
     "name": "ElmStreet",
     "bounds": {
         "x": -26.0,
@@ -27,9 +27,16 @@
                 "z": 2.8,
                 "heading": 180.0
             },
-            "garden": {
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 2,
+                "y": 7,
                 "width": 8,
-                "height": 6
+                "depth": 6
             },
             "maxHouse": "M"
         },
@@ -46,9 +53,16 @@
                 "z": -2.8,
                 "heading": 0.0
             },
-            "garden": {
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 2,
+                "y": 7,
                 "width": 8,
-                "height": 6
+                "depth": 6
             },
             "maxHouse": "M"
         },
@@ -65,9 +79,16 @@
                 "z": 2.8,
                 "heading": 180.0
             },
-            "garden": {
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 2,
+                "y": 7,
                 "width": 8,
-                "height": 6
+                "depth": 6
             },
             "maxHouse": "M"
         },
@@ -84,9 +105,16 @@
                 "z": -2.8,
                 "heading": 0.0
             },
-            "garden": {
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 2,
+                "y": 7,
                 "width": 8,
-                "height": 6
+                "depth": 6
             },
             "maxHouse": "M"
         },
@@ -103,9 +131,16 @@
                 "z": 2.8,
                 "heading": 180.0
             },
-            "garden": {
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 2,
+                "y": 7,
                 "width": 8,
-                "height": 6
+                "depth": 6
             },
             "maxHouse": "M"
         },
@@ -122,9 +157,16 @@
                 "z": -2.8,
                 "heading": 0.0
             },
-            "garden": {
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 2,
+                "y": 7,
                 "width": 8,
-                "height": 6
+                "depth": 6
             },
             "maxHouse": "M"
         },
@@ -141,9 +183,16 @@
                 "z": 2.8,
                 "heading": 180.0
             },
-            "garden": {
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 2,
+                "y": 7,
                 "width": 8,
-                "height": 6
+                "depth": 6
             },
             "maxHouse": "M"
         },
@@ -160,9 +209,16 @@
                 "z": -2.8,
                 "heading": 0.0
             },
-            "garden": {
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 2,
+                "y": 7,
                 "width": 8,
-                "height": 6
+                "depth": 6
             },
             "maxHouse": "M"
         }

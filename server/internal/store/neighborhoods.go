@@ -41,7 +41,7 @@ func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot,
 	}
 
 	rows, err = s.db.QueryContext(ctx,
-		`SELECT p.id, p.street, p.house_number, p.house_size, COALESCE(p.owner_id, ''), COALESCE(pl.name, '')
+		`SELECT p.id, p.street, p.house_number, p.house_size, p.grid, COALESCE(p.owner_id, ''), COALESCE(pl.name, '')
 		 FROM plots p LEFT JOIN players pl ON pl.id = p.owner_id
 		 WHERE p.neighborhood_id = ? ORDER BY p.id`, id)
 	if err != nil {
@@ -50,7 +50,7 @@ func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot,
 	byID := map[int]int{} // plot ID to index in snap.Plots
 	for rows.Next() {
 		var p sim.PlotSnapshot
-		if err := rows.Scan(&p.ID, &p.Street, &p.Number, &p.HouseSize, &p.OwnerID, &p.OwnerName); err != nil {
+		if err := rows.Scan(&p.ID, &p.Street, &p.Number, &p.HouseSize, &p.Grid, &p.OwnerID, &p.OwnerName); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -69,6 +69,29 @@ func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot,
 		return nil, err
 	}
 	if err := s.loadMail(ctx, snap); err != nil {
+		return nil, err
+	}
+
+	rows, err = s.db.QueryContext(ctx,
+		`SELECT plot_id, x, y FROM soil WHERE neighborhood_id = ? ORDER BY plot_id, y, x`, id)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var (
+			plotID int
+			c      sim.Cell
+		)
+		if err := rows.Scan(&plotID, &c.X, &c.Y); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		if i, ok := byID[plotID]; ok {
+			snap.Plots[i].Soil = append(snap.Plots[i].Soil, c)
+		}
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 
@@ -118,8 +141,11 @@ func (s *Store) SaveNeighborhood(ctx context.Context, snap *sim.Snapshot) error 
 				return err
 			}
 		}
-		// Crops reference plots, so clear them before touching plots.
+		// Crops and soil reference plots, so clear them before touching plots.
 		if _, err := tx.ExecContext(ctx, `DELETE FROM crops WHERE neighborhood_id = ?`, snap.ID); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM soil WHERE neighborhood_id = ?`, snap.ID); err != nil {
 			return err
 		}
 		for _, p := range snap.Plots {
@@ -132,14 +158,22 @@ func (s *Store) SaveNeighborhood(ctx context.Context, snap *sim.Snapshot) error 
 				houseSize = maps.HouseS
 			}
 			if _, err := tx.ExecContext(ctx,
-				`INSERT INTO plots (neighborhood_id, id, street, house_number, house_size, owner_id) VALUES (?, ?, ?, ?, ?, ?)
+				`INSERT INTO plots (neighborhood_id, id, street, house_number, house_size, grid, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?)
 				 ON CONFLICT (neighborhood_id, id) DO UPDATE SET
 				   street = excluded.street,
 				   house_number = excluded.house_number,
 				   house_size = excluded.house_size,
+				   grid = excluded.grid,
 				   owner_id = excluded.owner_id`,
-				snap.ID, p.ID, p.Street, p.Number, houseSize, owner); err != nil {
+				snap.ID, p.ID, p.Street, p.Number, houseSize, p.Grid, owner); err != nil {
 				return err
+			}
+			for _, c := range p.Soil {
+				if _, err := tx.ExecContext(ctx,
+					`INSERT INTO soil (neighborhood_id, plot_id, x, y) VALUES (?, ?, ?, ?)`,
+					snap.ID, p.ID, c.X, c.Y); err != nil {
+					return err
+				}
 			}
 			for _, c := range p.Crops {
 				if _, err := tx.ExecContext(ctx,
