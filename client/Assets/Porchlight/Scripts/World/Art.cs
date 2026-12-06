@@ -16,6 +16,7 @@ namespace Porchlight.Client.World
 
         static Material palette;
         static Material windowGlass;
+        static Material cellCursor;
         static MaterialPropertyBlock block;
 
         /// <summary>
@@ -66,6 +67,49 @@ namespace Porchlight.Client.World
             windowGlass.SetFloat("_Smoothness", 0.7f);
             EnableEmission(windowGlass, null);
             return windowGlass;
+        }
+
+        /// <summary>
+        /// A material for the cell cursor: unlit and see-through, with a soft
+        /// rounded square that fades out toward its edges. Tint it with
+        /// _BaseColor; its alpha sets how strong it is.
+        /// </summary>
+        public static Material CellCursor()
+        {
+            if (cellCursor != null) return cellCursor;
+            cellCursor = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Cell cursor" };
+            cellCursor.SetFloat("_Surface", 1f); // transparent
+            cellCursor.SetFloat("_Blend", 0f);   // alpha
+            cellCursor.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            cellCursor.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            cellCursor.SetFloat("_ZWrite", 0f);
+            cellCursor.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            cellCursor.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            cellCursor.SetTexture("_BaseMap", SoftSquare(64));
+            return cellCursor;
+        }
+
+        // A white rounded square whose alpha eases from full in the middle to
+        // nothing at the edges, so the cursor reads as a soft glow on the grass.
+        static Texture2D SoftSquare(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "Soft square", wrapMode = TextureWrapMode.Clamp };
+            const float corner = 0.28f, feather = 0.22f; // in half-widths
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                // Distance outside a rounded square, in half-widths from the centre.
+                var px = Mathf.Abs((x + 0.5f) / size * 2f - 1f);
+                var py = Mathf.Abs((y + 0.5f) / size * 2f - 1f);
+                var inner = 1f - corner - feather;
+                var dx = Mathf.Max(px - inner, 0f);
+                var dy = Mathf.Max(py - inner, 0f);
+                var d = Mathf.Sqrt(dx * dx + dy * dy) - corner;
+                var a = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(d / feather));
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+            tex.Apply();
+            return tex;
         }
 
         static Material PaletteMaterial()

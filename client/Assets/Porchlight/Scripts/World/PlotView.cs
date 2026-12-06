@@ -17,8 +17,9 @@ namespace Porchlight.Client.World
     public sealed class PlotView : MonoBehaviour
     {
         public const float TileSize = 1f;
-        static readonly Color CursorFree = new Color(1f, 1f, 1f, 1f);
-        static readonly Color CursorBlocked = new Color(0.9f, 0.45f, 0.4f, 1f);
+        // Soft, see-through tints: warm cream where you can build, muted red where you can't.
+        static readonly Color CursorFree = new Color(1f, 0.96f, 0.85f, 0.42f);
+        static readonly Color CursorBlocked = new Color(0.95f, 0.5f, 0.42f, 0.38f);
 
         NeighborhoodClient client;
         NeighborhoodView neighborhood;
@@ -130,7 +131,7 @@ namespace Porchlight.Client.World
             cursor.SetActive(cell.HasValue);
             if (!cell.HasValue) return;
             var c = cell.Value;
-            cursor.transform.localPosition = Marker.CellLocal(c.x, c.y) + Vector3.up * 0.01f;
+            cursor.transform.localPosition = Marker.CellLocal(c.x, c.y) + Vector3.up * 0.015f;
             Shapes.SetColor(cursor.GetComponent<Renderer>(), Blocked(c.x, c.y) ? CursorBlocked : CursorFree);
         }
 
@@ -146,7 +147,18 @@ namespace Porchlight.Client.World
             box.size = new Vector3(lot.width, 0.02f, lot.height);
             ground.AddComponent<PlotGround>().Plot = this;
 
-            cursor = Shapes.Box(transform, "Cell cursor", Vector3.zero, new Vector3(TileSize * 0.96f, 0.01f, TileSize * 0.96f), CursorFree);
+            // A flat quad lying on the ground, a touch bigger than the cell so its soft edge reaches the lines.
+            cursor = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            cursor.name = "Cell cursor";
+            Destroy(cursor.GetComponent<Collider>());
+            cursor.transform.SetParent(transform, false);
+            cursor.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            cursor.transform.localScale = Vector3.one * TileSize * 1.08f;
+            var r = cursor.GetComponent<Renderer>();
+            r.sharedMaterial = Art.CellCursor();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            Shapes.SetColor(r, CursorFree);
             cursor.SetActive(false);
         }
 
