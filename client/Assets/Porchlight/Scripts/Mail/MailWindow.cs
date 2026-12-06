@@ -67,6 +67,7 @@ namespace Porchlight.Client.Mail
             {
                 Id = "mail",
                 Title = "Mail",
+                Icon = "mail",
                 Hotkey = Key.M,
                 Position = new Vector2(340, 120),
                 Size = new Vector2(720, 460),

@@ -64,15 +64,12 @@ namespace Porchlight.Client
 
             Rail = new Rail();
             root.Add(Rail);
-            Frosted.Apply(Rail);
             root.Add(Rail.Tip);
             WindowManager.LeftInset = Rail.Inset;
 
             // Top left: where you live.
-            var place = Box("pl-hud-place");
-            var dot = Box("pl-hud-place__dot");
-            dot.pickingMode = PickingMode.Ignore;
-            place.Add(dot);
+            var place = Pill("home", "pl-pill__icon--home");
+            place.AddToClassList("pl-hud-place");
             var text = Box("");
             text.pickingMode = PickingMode.Ignore;
             address = Text("", "pl-hud-place__address");
@@ -86,21 +83,25 @@ namespace Porchlight.Client
 
             // Top right: time, then coins and rent (click for the wallet).
             var bar = Box("pl-hud-bar");
-            var clock = Box("pl-hud-bar__cell");
+            bar.pickingMode = PickingMode.Ignore;
+            var clock = Pill("clock", "pl-pill__icon--time");
+            var clockText = Box("");
             time = Text("", "pl-hud-bar__big");
             timeSub = Text("", "pl-hud-bar__sub");
-            clock.Add(time);
-            clock.Add(timeSub);
+            clockText.Add(time);
+            clockText.Add(timeSub);
+            clock.Add(clockText);
             bar.Add(clock);
-            bar.Add(Box("pl-hud-bar__divider"));
-            var money = Box("pl-hud-bar__cell");
-            money.AddToClassList("pl-hud-bar__cell--button");
-            money.AddToClassList("pl-hud-bar__cell--right");
+            var money = Pill("coin", "pl-pill__icon--coins");
+            money.AddToClassList("pl-pill--button");
             money.tooltip = "Wallet (J)";
+            var moneyText = Box("");
+            moneyText.pickingMode = PickingMode.Ignore;
             coins = Text("", "pl-hud-bar__big");
             rent = Text("", "pl-hud-bar__sub");
-            money.Add(coins);
-            money.Add(rent);
+            moneyText.Add(coins);
+            moneyText.Add(rent);
+            money.Add(moneyText);
             money.RegisterCallback<PointerDownEvent>(e =>
             {
                 if (e.button != 0) return;
@@ -109,7 +110,6 @@ namespace Porchlight.Client
             });
             bar.Add(money);
             root.Add(bar);
-            Frosted.Apply(bar);
 
             // Top centre, only while the server can't be reached.
             connection = Text("", "pl-hud-connection");
@@ -128,7 +128,6 @@ namespace Porchlight.Client
             dismiss.AddToClassList("pl-icon-btn");
             toast.Add(dismiss);
             root.Add(toast);
-            Frosted.Apply(toast);
 
             var hint = Text("WASD move  ·  hold right mouse to turn  ·  scroll to zoom  ·  right-click a tile for actions  ·  double-click to plant or harvest",
                 "pl-hud-hint");
@@ -192,6 +191,18 @@ namespace Porchlight.Client
             toastText.text = message;
             toast.EnableInClassList("pl-toast--error", error);
             toastUntil = Time.unscaledTime + seconds;
+        }
+
+        /// <summary>A white HUD pill starting with a round coloured icon.</summary>
+        static VisualElement Pill(string icon, string iconClass)
+        {
+            var pill = Box("pl-pill");
+            var tile = Box("pl-pill__icon");
+            tile.AddToClassList(iconClass);
+            tile.pickingMode = PickingMode.Ignore;
+            tile.Add(new Icon(icon, 22f, 2.4f));
+            pill.Add(tile);
+            return pill;
         }
 
         static VisualElement Box(string cls)

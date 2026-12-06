@@ -1,6 +1,6 @@
 # Porchlight — Design Document
 
-Last updated: 2026-12-05 · Mike DuRussel
+Last updated: 2026-12-05
 
 > This file is the source of truth for Porchlight's design. An earlier online draft exists but is no longer maintained.
 
@@ -451,23 +451,26 @@ Each player has one character, seen by the whole street. Players change how it l
 
 ## User interface
 
-The UI is a set of windows over the world, built from shared parts so each new system adds content rather than its own chrome. A first concept mockup has an active play screen, a component kit and a glance window: [Porchlight UI concept](https://claude.ai/artifact/GU2qj2YjAUxQp821L9DAnL).
+The UI is a set of windows over the world, built from shared parts so each new system adds content rather than its own chrome. The style is "Toybox": bright, chunky and friendly, in the spirit of Two Point Museum, but still able to hold dense windows with filters and tables. The direction was picked from three mockups: [Porchlight UI style directions](https://claude.ai/artifact/WAbLvnLLdG8TAsmmHPMz8u) (C · Toybox). An earlier dark, EVE-inspired concept is replaced: [Porchlight UI concept](https://claude.ai/artifact/GU2qj2YjAUxQp821L9DAnL).
 
 **Decided**
 
-- The UI takes its cues from EVE Online: snappy, modular, stylish and feature-rich, but kept minimal.
-- Dark panels with faint borders and soft rounded corners, frosted: windows, the rail and the top bar show a very slight blur of the world behind them, darkened. Plain transparency looks washed out over a bright daytime street. Buttons and fields are rounded too; sharp corners feel out of place in a cozy game.
+- The UI follows the Toybox direction: white panels with large rounded corners, a soft solid drop shadow under each panel, and dark plum text instead of black. It replaces the earlier dark, frosted EVE-style panels.
+- Each system has its own bright colour, used for its window header, its rail button and its main buttons: inventory teal, mail coral, wallet yellow, character purple. Several open windows can be told apart at a glance.
+- Buttons are chunky, with a darker bottom edge so they look pressable. Fields, chips and table rows are soft rounded shapes on a pale lavender tint rather than lines and borders.
+- HUD pieces (address, clock, coins) are white pills, each with a round coloured icon.
+- Rounded display type for titles and big figures, a rounded sans for body text, and tabular numerals so columns line up. The game uses Baloo 2 ExtraBold for titles, big figures and buttons, and Nunito for the rest. Both are free under the SIL Open Font License.
+- The world stays the colourful part of the screen; the UI is white and bright, not dark.
 
 **Proposed**
 
 - Mail and inventory are the first windows built on the shared window shell in the game.
-- One warm amber accent, the colour of a porch light. Other colours carry meaning only: green for gains, blue for water, red-orange for strain.
-- Condensed capitals for labels and window titles, a plain sans for body text, and figures in tabular numerals so columns line up.
-- Every window uses one shell: a header with icon, title, context, collapse and close; optional tabs; a content area; an optional footer. Windows can be dragged, collapsed, resized and snapped, and the focused window gets an amber top line. Layouts are saved.
-- A rail attached to the left edge of the screen, top to bottom, opens and closes windows, with a hover label and hotkey for each, badges for unread items and a mark on open windows.
+- Apart from system colours, colours carry meaning only: green for gains, blue for water, red-orange for strain and overdue rent.
+- Every window uses one shell: a coloured header with an icon tile, title, context, collapse and close; optional tabs or filter chips; a content area; an optional footer. Windows can be dragged, collapsed, resized and snapped. Layouts are saved.
+- A white rail attached to the left edge of the screen holds one round coloured button per window, with a hover label and hotkey for each, badges for unread items and a ring on open windows.
 - Fixed HUD pieces: address and breadcrumb top left; time, weather, solar, water, grid load and coins top right; a Nearby list and event feed on the right; the selected object bottom centre, with its actions as hotkeyed buttons; toasts bottom right.
 - Built so far in the game: the rail (inventory, wallet, mail, with an unread badge on mail), the address top left, the time and coins with the rent countdown top right (click the coins for the wallet), toasts for notices and errors, and a line while the server can't be reached. Solar, water and grid load join the top bar when those systems exist.
-- Selected objects in the world get corner brackets and a label, like EVE's targeting brackets.
+- Selected objects in the world get corner brackets and a label.
 - Context menus use the same look, with the object's name as a header and the double-click action marked.
 - Glance mode reuses the same parts at a smaller size: a header bar, a small view of the street, and the feed.
 

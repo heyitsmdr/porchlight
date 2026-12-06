@@ -11,6 +11,7 @@ namespace Porchlight.Client.UI
     {
         public string Label;
         public string Icon;               // a name from Icon.Paths
+        public string Theme;              // the system colour, a pl-sys--<theme> class in Porchlight.uss; null for the default
         public Key Hotkey = Key.None;     // shown in the hover label; the window or feature handles the key itself
         public Func<bool> IsOpen;         // marks the button while its window is open
         public Action Toggle;
@@ -18,13 +19,14 @@ namespace Porchlight.Client.UI
     }
 
     /// <summary>
-    /// The launcher attached to the left edge of the screen: a button per window,
-    /// with a hover label and hotkey, a mark while the window is open and a
-    /// badge for things waiting. Its width is kept clear of windows.
+    /// The launcher attached to the left edge of the screen: a round button
+    /// per window in that window's system colour, with a hover label and
+    /// hotkey, a ring while the window is open and a badge for things
+    /// waiting. Its width is kept clear of windows.
     /// </summary>
     public sealed class Rail : VisualElement
     {
-        public const float Width = 52f;
+        public const float Width = 64f;
 
         /// <summary>Space windows keep clear on the left: the rail, which is attached to the screen's edge, and a gap.</summary>
         public const float Inset = Width + 8f;
@@ -32,10 +34,7 @@ namespace Porchlight.Client.UI
         readonly VisualElement buttons;
         readonly Label tipLabel, tipKey;
 
-        /// <summary>
-        /// The hover label. The rail clips its content to its rounded shape,
-        /// so the label lives outside it: add this to the same layer as the rail.
-        /// </summary>
+        /// <summary>The hover label, which sits beside the rail: add this to the same layer as the rail.</summary>
         public VisualElement Tip { get; }
         readonly List<(RailEntry entry, VisualElement button, VisualElement mark, Label badge, Icon icon)> items =
             new List<(RailEntry, VisualElement, VisualElement, Label, Icon)>();
@@ -76,8 +75,9 @@ namespace Porchlight.Client.UI
         {
             var button = new VisualElement { focusable = false };
             button.AddToClassList("pl-rail__button");
+            if (!string.IsNullOrEmpty(entry.Theme)) button.AddToClassList("pl-sys--" + entry.Theme);
 
-            var icon = new Icon(entry.Icon, 20f);
+            var icon = new Icon(entry.Icon, 22f, 2.2f);
             button.Add(icon);
 
             var mark = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -116,6 +116,7 @@ namespace Porchlight.Client.UI
         {
             Label = window.Spec.Title,
             Icon = icon,
+            Theme = string.IsNullOrEmpty(window.Spec.Theme) ? window.Spec.Id : window.Spec.Theme,
             Hotkey = window.Spec.Hotkey,
             IsOpen = () => window.IsOpen,
             Toggle = () => WindowManager.Toggle(window),

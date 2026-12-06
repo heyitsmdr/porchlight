@@ -22,6 +22,8 @@ namespace Porchlight.Client.UI
             ["mail"] = "M3 6h18v12H3z M3 6l9 7 9-7",
             ["coin"] = "O12 12 9 M12 6.5v11 M15 9.5H11L9.5 11L11 12.5H13L14.5 14L13 15.5H9",
             ["shop"] = "M4 9l1.5-5h13L20 9 M4 9v11h16V9 M4 9h16 M9 20v-6h6v6",
+            ["home"] = "M4 11L12 4L20 11V20H4Z M10 20v-5h4v5",
+            ["clock"] = "O12 12 9 M12 7v5l3.5 2",
             ["settings"] = "M4 6h9 M17 6h3 M4 12h3 M11 12h9 M4 18h11 M19 18h1 M15 4v4 M9 10v4 M17 16v4",
         };
 

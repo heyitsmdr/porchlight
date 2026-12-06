@@ -10,23 +10,31 @@ namespace Porchlight.Client.UI
     {
         public string Id;                      // stable, used to save the window's position
         public string Title;
+        public string Icon;                    // a name from Icon.Paths, shown in the header; null for none
+        public string Theme;                   // the system colour, a pl-sys--<theme> class in Porchlight.uss; defaults to Id
         public Key Hotkey = Key.None;          // toggles the window; Key.None for none
         public Vector2 Position = new Vector2(120, 120);
         public Vector2 Size = new Vector2(480, 360);
+
+        /// <summary>The USS class that gives this window and its rail button their system colour.</summary>
+        public string ThemeClass => "pl-sys--" + (string.IsNullOrEmpty(Theme) ? Id : Theme);
     }
 
     /// <summary>
-    /// The shell every window shares: a header with title, context text,
-    /// header buttons, collapse and close, and a content area the feature
-    /// fills. Drag the header to move it; clicking anywhere in it brings it
-    /// to the front. Opening, closing and focus go through
-    /// <see cref="WindowManager"/>.
+    /// The shell every window shares: a header in the window's system colour
+    /// with an icon, title, context text, header buttons, collapse and close,
+    /// and a content area the feature fills. Drag the header to move it;
+    /// clicking anywhere in it brings it to the front. Opening, closing and
+    /// focus go through <see cref="WindowManager"/>.
     /// </summary>
     public sealed class Window : VisualElement
     {
         readonly Label context;
         readonly VisualElement header;
-        readonly VisualElement backdrop; // the blurred world, lined up with the screen
+        const string HiddenClass = "pl-window--hidden";
+        const long CloseMs = 130; // matches the closing transition in Porchlight.uss
+
+        IVisualElementScheduledItem hideLater;
         bool dragging;
         int dragPointer;
         Vector2 dragStart, posStart;
@@ -45,21 +53,24 @@ namespace Porchlight.Client.UI
             Spec = spec;
             name = "window-" + spec.Id;
             AddToClassList("pl-window");
+            AddToClassList(spec.ThemeClass);
             style.left = spec.Position.x;
             style.top = spec.Position.y;
             style.width = spec.Size.x;
             style.height = spec.Size.y;
             style.display = DisplayStyle.None;
-
-            backdrop = new VisualElement { pickingMode = PickingMode.Ignore };
-            backdrop.AddToClassList("pl-window__backdrop");
-            Add(backdrop);
+            AddToClassList(HiddenClass);
 
             header = new VisualElement();
             header.AddToClassList("pl-window__header");
-            var mark = new VisualElement { pickingMode = PickingMode.Ignore };
-            mark.AddToClassList("pl-window__mark");
-            var title = new Label(spec.Title.ToUpperInvariant()) { pickingMode = PickingMode.Ignore };
+            if (!string.IsNullOrEmpty(spec.Icon))
+            {
+                var tile = new VisualElement { pickingMode = PickingMode.Ignore };
+                tile.AddToClassList("pl-window__icon");
+                tile.Add(new Icon(spec.Icon, 20f, 2.2f));
+                header.Add(tile);
+            }
+            var title = new Label(spec.Title) { pickingMode = PickingMode.Ignore };
             title.AddToClassList("pl-window__title");
             context = new Label { pickingMode = PickingMode.Ignore };
             context.AddToClassList("pl-window__context");
@@ -67,7 +78,6 @@ namespace Porchlight.Client.UI
             spacer.AddToClassList("pl-grow");
             HeaderActions = new VisualElement();
             HeaderActions.AddToClassList("pl-window__actions");
-            header.Add(mark);
             header.Add(title);
             header.Add(context);
             header.Add(spacer);
@@ -92,7 +102,7 @@ namespace Porchlight.Client.UI
         public string Context
         {
             get => context.text;
-            set => context.text = string.IsNullOrEmpty(value) ? "" : "·  " + value;
+            set => context.text = value ?? "";
         }
 
         /// <summary>Adds a small text button to the header, left of collapse and close.</summary>
@@ -119,13 +129,45 @@ namespace Porchlight.Client.UI
             style.height = Collapsed ? new StyleLength(StyleKeyword.Auto) : new StyleLength(Spec.Size.y);
         }
 
+        /// <summary>
+        /// Shows or hides the window with a short animation: it pops in with
+        /// a little overshoot and drops away when closed. The transitions are
+        /// in Porchlight.uss (.pl-window and .pl-window--hidden); this only
+        /// switches the class and the display at the right moments.
+        /// </summary>
         internal void SetOpen(bool open)
         {
             if (IsOpen == open) return;
             IsOpen = open;
-            style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
-            if (open) Opened?.Invoke();
-            else Closed?.Invoke();
+            hideLater?.Pause();
+            if (open)
+            {
+                if (resolvedStyle.display == DisplayStyle.None)
+                {
+                    // Lay it out in the hidden pose first, so there is a pose to animate from.
+                    AddToClassList(HiddenClass);
+                    style.display = DisplayStyle.Flex;
+                    RegisterCallback<GeometryChangedEvent>(RevealOnce);
+                }
+                else
+                {
+                    RemoveFromClassList(HiddenClass); // reopened while still closing
+                }
+                Opened?.Invoke();
+            }
+            else
+            {
+                UnregisterCallback<GeometryChangedEvent>(RevealOnce);
+                AddToClassList(HiddenClass);
+                hideLater = schedule.Execute(() => style.display = DisplayStyle.None).StartingIn(CloseMs);
+                Closed?.Invoke();
+            }
+        }
+
+        void RevealOnce(GeometryChangedEvent evt)
+        {
+            UnregisterCallback<GeometryChangedEvent>(RevealOnce);
+            if (IsOpen) RemoveFromClassList(HiddenClass);
         }
 
         internal void SetFocused(bool focused) => EnableInClassList("pl-window--focused", focused);
@@ -160,7 +202,6 @@ namespace Porchlight.Client.UI
             var y = posStart.y + delta.y;
             style.left = x;
             style.top = y;
-            AlignBackdrop(x, y);
             KeepOnScreen();
         }
 
@@ -184,33 +225,6 @@ namespace Porchlight.Client.UI
             var top = Mathf.Clamp(y, 0f, Mathf.Max(0f, area.height - layout.height));
             if (!Mathf.Approximately(left, x)) style.left = left;
             if (!Mathf.Approximately(top, y)) style.top = top;
-            AlignBackdrop(left, top);
-        }
-
-        // ---- Backdrop ----
-
-        /// <summary>Shows <paramref name="texture"/>, a blurred copy of the whole screen, behind the window; null for the plain panel colour.</summary>
-        internal void SetBackdrop(Texture texture)
-        {
-            backdrop.style.display = texture != null ? DisplayStyle.Flex : DisplayStyle.None;
-            backdrop.style.backgroundImage = texture is RenderTexture rt
-                ? new StyleBackground(Background.FromRenderTexture(rt))
-                : new StyleBackground(StyleKeyword.None);
-        }
-
-        /// <summary>
-        /// Lines the screen-sized backdrop up with the screen, so the window
-        /// shows exactly the part of the world behind it. The backdrop is
-        /// positioned inside the window's border.
-        /// </summary>
-        void AlignBackdrop(float x, float y)
-        {
-            var area = parent?.layout ?? Rect.zero;
-            if (float.IsNaN(area.width)) return;
-            backdrop.style.left = -(x + resolvedStyle.borderLeftWidth);
-            backdrop.style.top = -(y + resolvedStyle.borderTopWidth);
-            backdrop.style.width = area.width;
-            backdrop.style.height = area.height;
         }
     }
 }

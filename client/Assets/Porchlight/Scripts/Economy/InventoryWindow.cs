@@ -67,6 +67,7 @@ namespace Porchlight.Client.Economy
             {
                 Id = "inventory",
                 Title = "Inventory",
+                Icon = "box",
                 Hotkey = Key.I,
                 Position = new Vector2(60, 140),
                 Size = new Vector2(660, 430),

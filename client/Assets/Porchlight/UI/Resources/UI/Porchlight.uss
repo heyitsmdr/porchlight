@@ -1,41 +1,89 @@
 /*
  * Porchlight UI: theme tokens and the shared components every window uses.
- * Change a token here and every window follows. See docs/game-design.md,
- * "User interface", and the concept mockup linked there.
+ * Change a token here and every window follows. The style is "Toybox":
+ * white panels, big rounded corners, a solid bottom edge for depth, and one
+ * bright colour per system. See docs/game-design.md, "User interface", and
+ * the style mockups linked there.
  *
  * Rules are scoped under .pl-root so they win over Unity's default theme,
  * which styles its own controls with single-class selectors.
+ *
+ * Fonts: Nunito SemiBold for text (bold is Nunito ExtraBold) and Baloo 2
+ * ExtraBold for titles, big figures and buttons.
+ * Baloo is already heavy, so those rules don't ask for bold.
+ *
+ * Colours are opaque on purpose: the project renders in linear colour
+ * space, where UI Toolkit blends alpha in linear light, so translucent
+ * fills look far stronger or more washed out than their alpha suggests.
  */
 
 .pl-root {
-    --pl-accent: #F2A541;
-    --pl-accent-soft: rgba(242, 165, 65, 0.14);
-    --pl-accent-line: rgba(242, 165, 65, 0.5);
-    /* Opaque: the project renders in linear colour space, where UI Toolkit
-       blends alpha in linear light, so even a 95% dark panel lets a bright
-       daytime world wash through. Windows show the blurred world instead,
-       darkened by --pl-backdrop-tint; this colour is the fallback. */
-    --pl-panel: rgb(13, 16, 21);
-    --pl-backdrop-tint: rgb(40, 44, 50);
-    --pl-sunken: rgba(0, 0, 0, 0.28);
-    /* Light overlays blend in linear light too, so they look several
-       times stronger than their alpha suggests: keep them very low. */
-    --pl-line: rgba(255, 255, 255, 0.035);
-    --pl-line-strong: rgba(255, 255, 255, 0.075);
-    --pl-hover: rgba(255, 255, 255, 0.018);
-    --pl-selected: rgba(242, 165, 65, 0.035);
-    /* Rounded corners: soft, to suit a cozy game. */
-    --pl-radius-panel: 8px;
-    --pl-radius-control: 6px;
-    --pl-text: #E8E4DA;
-    --pl-text-muted: #AAB1B9;
-    --pl-text-dim: #8C949E;
-    --pl-gain: #9BC57A;
-    --pl-strain: #F08A74;
-    --pl-water: #6FB7D9;
+    /* Surfaces */
+    --pl-panel: #FFFFFF;
+    --pl-panel-alt: #F7F5FB;     /* side lists, footers */
+    --pl-tint: #F2EEF8;          /* fields, chips, rows */
+    --pl-tint-hover: #E8E2F3;
+    --pl-edge: #D8D0E7;          /* the solid bottom edge under panels and buttons */
+    --pl-line: #ECE7F5;
 
+    /* Text */
+    --pl-text: #2F2640;
+    --pl-text-muted: #5E5472;
+    --pl-text-dim: #776D8C;
+
+    /* Meaning */
+    --pl-gain: #2F8F45;
+    --pl-strain: #D2412C;
+    --pl-water: #2F86C4;
+
+    /* The current system's colour. Windows and rail buttons set it with a
+       pl-sys--<id> class; everything inside follows. Purple is the default. */
+    --pl-sys: #8B6FD1;
+    --pl-sys-dark: #6A50B0;
+    --pl-sys-soft: #EEE8FB;
+    --pl-sys-ink: #FFFFFF;       /* text and icons on the system colour */
+
+    --pl-radius-panel: 20px;
+    --pl-radius-control: 11px;
+
+    /* Nunito for text; its bold is mapped to Nunito ExtraBold in the font
+       asset's weight table, so -unity-font-style: bold uses the real weight. */
+    -unity-font-definition: url("../../Fonts/Nunito-SemiBold SDF.asset");
     font-size: 13px;
     color: var(--pl-text);
+}
+
+/* ---- System colours ---- */
+
+.pl-sys--inventory {
+    --pl-sys: #1FA39A;
+    --pl-sys-dark: #157F78;
+    --pl-sys-soft: #DDF3F1;
+}
+
+.pl-sys--mail {
+    --pl-sys: #EE6A5B;
+    --pl-sys-dark: #C64E40;
+    --pl-sys-soft: #FDE6E2;
+}
+
+.pl-sys--wallet {
+    --pl-sys: #F2B230;
+    --pl-sys-dark: #C58C12;
+    --pl-sys-soft: #FDF1D6;
+    --pl-sys-ink: #3A2A05;
+}
+
+.pl-sys--shop {
+    --pl-sys: #4FA84A;
+    --pl-sys-dark: #3A8436;
+    --pl-sys-soft: #E3F3E1;
+}
+
+.pl-sys--character {
+    --pl-sys: #8B6FD1;
+    --pl-sys-dark: #6A50B0;
+    --pl-sys-soft: #EEE8FB;
 }
 
 .pl-layer {
@@ -55,14 +103,14 @@
 }
 
 .pl-root .pl-title {
-    font-size: 17px;
-    -unity-font-style: bold;
+    font-size: 18px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
 }
 
 .pl-root .pl-caps {
-    font-size: 10px;
+    font-size: 11px;
     -unity-font-style: bold;
-    letter-spacing: 1.5px;
+    letter-spacing: 1px;
     color: var(--pl-text-dim);
     margin-top: 10px;
     margin-bottom: 5px;
@@ -71,6 +119,7 @@
 .pl-root .pl-dim {
     color: var(--pl-text-dim);
     font-size: 11px;
+    -unity-font-style: bold;
 }
 
 .pl-root .pl-muted {
@@ -80,6 +129,7 @@
 .pl-root .pl-empty {
     color: var(--pl-text-dim);
     -unity-text-align: middle-center;
+    -unity-font-style: bold;
     flex-grow: 1;
     padding: 24px;
     white-space: normal;
@@ -99,67 +149,98 @@
 .pl-window {
     position: absolute;
     background-color: var(--pl-panel);
-    border-width: 1px;
-    border-top-width: 2px;
-    border-color: var(--pl-line-strong);
-    border-top-color: rgba(255, 255, 255, 0.04);
+    border-width: 0;
+    border-bottom-width: 6px;
+    border-color: var(--pl-edge);
     border-radius: var(--pl-radius-panel);
     overflow: hidden;
+    /* Opening: a quick fade and a springy pop with a little overshoot. */
+    transform-origin: center;
+    transition-property: opacity, scale, translate;
+    transition-duration: 0.14s, 0.26s, 0.26s;
+    transition-timing-function: ease-out, ease-out-back, ease-out-back;
+}
+
+/* Closed pose. Closing uses these shorter, accelerating transitions, so the
+   window drops away faster than it arrives (Window.CloseMs waits for it). */
+.pl-window--hidden {
+    opacity: 0;
+    scale: 0.9 0.9;
+    translate: 0 12px;
+    transition-duration: 0.12s, 0.13s, 0.13s;
+    transition-timing-function: ease-in, ease-in, ease-in;
 }
 
 .pl-window--focused {
-    border-top-color: var(--pl-accent);
-}
-
-/* The blurred world behind a window (BackdropBlur.cs), darkened by
-   multiplying it with the tint. Multiplying darkens evenly in linear colour,
-   where alpha blending would wash out over a bright street. */
-.pl-window__backdrop,
-.pl-backdrop {
-    position: absolute;
-    background-size: 100% 100%;
-    -unity-background-image-tint-color: var(--pl-backdrop-tint);
+    border-color: #C2B6DA;
 }
 
 .pl-window__header {
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
-    height: 32px;
+    height: 54px;
     padding-left: 10px;
-    padding-right: 5px;
-    border-bottom-width: 1px;
-    border-bottom-color: var(--pl-line);
+    padding-right: 10px;
+    background-color: var(--pl-sys);
 }
 
-.pl-window--collapsed .pl-window__header {
-    border-bottom-width: 0;
-}
-
-.pl-window__mark {
-    width: 7px;
-    height: 7px;
+.pl-window__icon {
+    width: 34px;
+    height: 34px;
     margin-right: 10px;
-    background-color: var(--pl-accent);
-    rotate: 45deg;
+    border-radius: 12px;
+    background-color: var(--pl-sys-dark);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pl-root .pl-window__icon .pl-icon {
+    color: var(--pl-sys-ink);
 }
 
 .pl-root .pl-window__title {
-    font-size: 11px;
-    -unity-font-style: bold;
-    letter-spacing: 1.5px;
+    font-size: 19px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
+    color: var(--pl-sys-ink);
 }
 
 .pl-root .pl-window__context {
-    color: var(--pl-text-dim);
+    color: var(--pl-sys-ink);
+    opacity: 0.85;
     font-size: 12px;
-    margin-left: 8px;
+    -unity-font-style: bold;
+    margin-left: 10px;
+    margin-top: 3px;
 }
 
 .pl-window__actions {
     flex-direction: row;
     align-items: center;
     margin-right: 4px;
+}
+
+.pl-root .pl-window__header .pl-icon-btn {
+    width: 32px;
+    height: 32px;
+    margin-left: 6px;
+    border-radius: 11px;
+    background-color: var(--pl-sys-dark);
+    color: var(--pl-sys-ink);
+    font-size: 17px;
+    -unity-font-style: bold;
+}
+
+.pl-root .pl-window__header .pl-icon-btn:hover {
+    background-color: var(--pl-sys-ink);
+    color: var(--pl-sys-dark);
+}
+
+.pl-root .pl-window__header .pl-btn {
+    background-color: var(--pl-panel);
+    border-bottom-color: var(--pl-sys-dark);
+    color: var(--pl-sys-dark);
 }
 
 .pl-window__content {
@@ -174,63 +255,69 @@
 /* ---- Buttons ---- */
 
 .pl-root .pl-btn {
-    height: 26px;
-    margin: 0 0 0 6px;
-    padding: 0 10px;
-    background-color: rgba(255, 255, 255, 0.04);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.13);
+    height: 34px;
+    margin: 0 0 0 8px;
+    padding: 0 14px;
+    background-color: var(--pl-tint);
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-color: var(--pl-edge);
     border-radius: var(--pl-radius-control);
     color: var(--pl-text);
-    font-size: 12px;
+    font-size: 13px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
     -unity-text-align: middle-center;
 }
 
 .pl-root .pl-btn:hover {
-    background-color: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.3);
+    background-color: var(--pl-tint-hover);
 }
 
+/* Pressed: the bottom edge shrinks so the button sinks. */
 .pl-root .pl-btn:active {
-    background-color: rgba(255, 255, 255, 0.12);
+    border-bottom-width: 1px;
+    translate: 0 3px;
 }
 
 .pl-root .pl-btn:disabled {
-    opacity: 0.4;
+    opacity: 0.45;
 }
 
 .pl-root .pl-btn--primary {
-    background-color: var(--pl-accent-soft);
-    border-color: var(--pl-accent-line);
+    background-color: var(--pl-sys);
+    border-color: var(--pl-sys-dark);
+    color: var(--pl-sys-ink);
 }
 
 .pl-root .pl-btn--primary:hover {
-    background-color: rgba(242, 165, 65, 0.24);
-    border-color: var(--pl-accent);
+    background-color: var(--pl-sys-dark);
 }
 
 .pl-root .pl-btn--small {
-    height: 22px;
-    padding: 0 8px;
-    font-size: 11px;
+    height: 28px;
+    padding: 0 10px;
+    border-bottom-width: 3px;
+    border-radius: 9px;
+    font-size: 12px;
 }
 
 .pl-root .pl-icon-btn {
-    width: 22px;
-    height: 22px;
-    margin: 0 0 0 2px;
+    width: 26px;
+    height: 26px;
+    margin: 0 0 0 4px;
     padding: 0;
-    background-color: rgba(0, 0, 0, 0);
+    background-color: var(--pl-tint);
     border-width: 0;
-    border-radius: var(--pl-radius-control);
-    color: var(--pl-text-dim);
+    border-radius: 9px;
+    color: var(--pl-text-muted);
     font-size: 15px;
+    -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
 
 .pl-root .pl-icon-btn:hover {
-    background-color: rgba(255, 255, 255, 0.09);
-    color: #FFFFFF;
+    background-color: var(--pl-tint-hover);
+    color: var(--pl-text);
 }
 
 /* Toggle chips, such as picking who a letter goes to. */
@@ -240,37 +327,41 @@
 }
 
 .pl-root .pl-chip {
-    height: 24px;
+    height: 28px;
     margin: 0 6px 6px 0;
-    padding: 0 9px;
-    background-color: rgba(255, 255, 255, 0.03);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.12);
-    border-radius: 10px;
+    padding: 0 12px;
+    background-color: var(--pl-tint);
+    border-width: 0;
+    border-radius: 14px;
     color: var(--pl-text-muted);
     font-size: 12px;
+    -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
 
 .pl-root .pl-chip:hover {
-    border-color: rgba(255, 255, 255, 0.3);
+    background-color: var(--pl-tint-hover);
     color: var(--pl-text);
 }
 
 .pl-root .pl-chip--on {
-    background-color: var(--pl-accent-soft);
-    border-color: var(--pl-accent);
-    color: var(--pl-text);
+    background-color: var(--pl-text);
+    color: #FFFFFF;
+}
+
+.pl-root .pl-chip--on:hover {
+    background-color: var(--pl-text);
+    color: #FFFFFF;
 }
 
 /* A non-interactive tag, such as an enclosed item. */
 .pl-root .pl-tag {
     margin: 0 6px 6px 0;
-    padding: 3px 8px;
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.12);
-    border-radius: 4px;
+    padding: 4px 10px;
+    background-color: var(--pl-tint);
+    border-radius: 9px;
     font-size: 12px;
+    -unity-font-style: bold;
 }
 
 /* ---- Text fields ---- */
@@ -280,48 +371,52 @@
 }
 
 .pl-root .pl-field .unity-base-text-field__input {
-    background-color: var(--pl-sunken);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--pl-tint);
+    border-width: 2px;
+    border-color: var(--pl-tint);
     border-radius: var(--pl-radius-control);
     color: var(--pl-text);
-    padding: 4px 6px;
+    padding: 6px 10px;
     font-size: 13px;
+    -unity-font-style: bold;
 }
 
 .pl-root .pl-field:hover .unity-base-text-field__input {
-    border-color: rgba(255, 255, 255, 0.22);
+    border-color: var(--pl-tint-hover);
 }
 
 .pl-root .pl-field:focus .unity-base-text-field__input {
-    border-color: var(--pl-accent-line);
+    background-color: var(--pl-panel);
+    border-color: var(--pl-sys);
 }
 
 /* ---- Lists ---- */
 
 .pl-root .pl-row {
-    padding: 8px 12px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(255, 255, 255, 0.02);
-    border-left-width: 2px;
-    border-left-color: rgba(0, 0, 0, 0);
+    padding: 8px 10px;
+    margin: 0 8px 4px 8px;
+    background-color: #F7F5FB;
+    border-width: 2px;
+    border-color: #F7F5FB;
+    border-radius: var(--pl-radius-control);
 }
 
 .pl-root .pl-row:hover {
-    background-color: var(--pl-hover);
+    background-color: var(--pl-sys-soft);
+    border-color: var(--pl-sys-soft);
 }
 
 .pl-root .pl-row--selected {
-    background-color: var(--pl-selected);
-    border-left-color: var(--pl-accent);
+    background-color: var(--pl-sys-soft);
+    border-color: var(--pl-sys);
 }
 
 .pl-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
     margin-right: 6px;
-    background-color: var(--pl-accent);
+    background-color: var(--pl-sys);
     flex-shrink: 0;
 }
 
@@ -330,14 +425,14 @@
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
-    margin-top: 10px;
-    margin-left: -6px; /* buttons space themselves with a left margin */
+    margin-top: 12px;
+    margin-left: -8px; /* buttons space themselves with a left margin */
 }
 
 /* ---- Scroll views ---- */
 
 .pl-root .unity-scroller--vertical {
-    width: 8px;
+    width: 10px;
 }
 
 .pl-root .unity-scroller--vertical .unity-repeat-button {
@@ -350,13 +445,13 @@
 }
 
 .pl-root .unity-scroller--vertical .unity-base-slider__dragger {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: var(--pl-edge);
     border-width: 0;
-    border-radius: 3px;
+    border-radius: 4px;
 }
 
 .pl-root .unity-scroller--vertical .unity-base-slider__dragger:hover {
-    background-color: rgba(255, 255, 255, 0.3);
+    background-color: #BDB2D4;
 }
 
 /* Rows for things out of reach: readable, not usable. */
@@ -366,19 +461,19 @@
 
 /* Where a dragged item would land. */
 .pl-root .pl-drop-target {
-    background-color: var(--pl-accent-soft);
-    border-left-color: var(--pl-accent);
+    background-color: var(--pl-sys-soft);
+    border-color: var(--pl-sys);
 }
 
 /* The label that follows the pointer while dragging. */
 .pl-root .pl-drag-ghost {
     position: absolute;
-    padding: 4px 9px;
-    background-color: rgb(6, 8, 11);
-    border-width: 1px;
-    border-color: var(--pl-accent-line);
-    border-radius: var(--pl-radius-control);
+    padding: 6px 12px;
+    background-color: var(--pl-text);
+    border-radius: 10px;
+    color: #FFFFFF;
     font-size: 12px;
+    -unity-font-style: bold;
 }
 
 /* A row of controls along the top of a pane. */
@@ -386,17 +481,15 @@
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
-    padding: 8px 10px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(255, 255, 255, 0.05);
+    padding: 12px 14px 10px 14px;
 }
 
 .pl-root .pl-toolbar__label {
-    font-size: 10px;
+    font-size: 11px;
     -unity-font-style: bold;
-    letter-spacing: 1.5px;
+    letter-spacing: 1px;
     color: var(--pl-text-dim);
-    margin: 0 6px 0 10px;
+    margin: 0 6px 0 12px;
 }
 
 /* Sortable column headers. */
@@ -407,9 +500,9 @@
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
     color: var(--pl-text-dim);
-    font-size: 10px;
+    font-size: 11px;
     -unity-font-style: bold;
-    letter-spacing: 1.5px;
+    letter-spacing: 1px;
 }
 
 .pl-root .pl-th:hover {
@@ -419,25 +512,25 @@
 
 /* A small colour block standing in for an item icon. */
 .pl-swatch {
-    width: 18px;
-    height: 18px;
-    border-radius: 4px;
-    margin-right: 9px;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    margin-right: 10px;
     flex-shrink: 0;
 }
 
 /* Capacity and progress bars. */
 .pl-bar {
-    height: 4px;
+    height: 8px;
     margin-top: 6px;
-    background-color: rgba(255, 255, 255, 0.08);
-    border-radius: 2px;
+    background-color: #E3DDEE;
+    border-radius: 4px;
 }
 
 .pl-bar__fill {
     height: 100%;
-    background-color: var(--pl-accent);
-    border-radius: 2px;
+    background-color: var(--pl-sys);
+    border-radius: 4px;
 }
 
 .pl-bar__fill--full {
@@ -454,17 +547,44 @@
 .pl-inv__containers {
     width: 200px;
     flex-shrink: 0;
-    border-right-width: 1px;
-    border-right-color: var(--pl-line);
     padding-top: 4px;
+    background-color: var(--pl-panel-alt);
+}
+
+/* Containers sit on the tinted side list, so they are white, and the
+   chosen one is filled with the system colour. */
+.pl-root .pl-inv__containers .pl-row {
+    background-color: var(--pl-panel);
+    border-color: var(--pl-panel);
+    border-bottom-width: 4px;
+    border-bottom-color: var(--pl-edge);
+}
+
+.pl-root .pl-inv__containers .pl-row:hover {
+    border-color: var(--pl-sys-soft);
+    border-bottom-color: var(--pl-edge);
+}
+
+.pl-root .pl-inv__containers .pl-row--selected {
+    background-color: var(--pl-sys);
+    border-color: var(--pl-sys);
+    border-bottom-color: var(--pl-sys-dark);
+}
+
+.pl-root .pl-inv__containers .pl-row--selected .unity-label {
+    color: var(--pl-sys-ink);
+}
+
+.pl-root .pl-inv__containers .pl-drop-target {
+    border-color: var(--pl-sys);
 }
 
 .pl-root .pl-inv__group {
-    font-size: 10px;
+    font-size: 11px;
     -unity-font-style: bold;
-    letter-spacing: 1.5px;
+    letter-spacing: 1px;
     color: var(--pl-text-dim);
-    margin: 10px 12px 4px 12px;
+    margin: 12px 12px 6px 12px;
 }
 
 .pl-root .pl-inv__group-empty {
@@ -476,6 +596,8 @@
 
 .pl-root .pl-inv__container-name {
     flex-grow: 1;
+    font-size: 14px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
 }
 
 .pl-root .pl-inv__container-sub {
@@ -491,7 +613,7 @@
 }
 
 .pl-root .pl-inv__amount {
-    width: 56px;
+    width: 60px;
 }
 
 .pl-inv__cols {
@@ -499,11 +621,11 @@
     align-items: center;
 }
 
+/* Lines up with the rows below: row margin, border and padding. */
 .pl-inv__head {
     flex-shrink: 0;
-    padding: 0 12px 0 14px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(255, 255, 255, 0.05);
+    padding: 0 20px 0 20px;
+    margin-bottom: 2px;
 }
 
 .pl-root .pl-inv__col-name {
@@ -517,6 +639,7 @@
     width: 64px;
     flex-shrink: 0;
     -unity-text-align: middle-right;
+    -unity-font-style: bold;
 }
 
 .pl-root .pl-inv__col-weight {
@@ -524,6 +647,7 @@
     flex-shrink: 0;
     -unity-text-align: middle-right;
     color: var(--pl-text-muted);
+    -unity-font-style: bold;
 }
 
 .pl-root .pl-inv__item {
@@ -536,13 +660,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    -unity-font-style: bold;
 }
 
 .pl-inv__footer {
     flex-shrink: 0;
-    padding: 8px 12px 10px 12px;
-    border-top-width: 1px;
-    border-top-color: var(--pl-line);
+    padding: 10px 14px 10px 14px;
+    background-color: var(--pl-panel-alt);
 }
 
 .pl-root .pl-inv__status {
@@ -550,6 +674,7 @@
     flex-shrink: 1;
     color: var(--pl-text-muted);
     font-size: 12px;
+    -unity-font-style: bold;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -563,7 +688,8 @@
 .pl-root .pl-inv__hint {
     margin-top: 6px;
     font-size: 11px;
-    color: #D08A5A;
+    -unity-font-style: bold;
+    color: var(--pl-strain);
 }
 
 /* ---- Mail ---- */
@@ -574,10 +700,24 @@
 }
 
 .pl-mail__list {
-    width: 230px;
+    width: 240px;
     flex-shrink: 0;
-    border-right-width: 1px;
-    border-right-color: var(--pl-line);
+    padding-top: 8px;
+    background-color: var(--pl-panel-alt);
+}
+
+.pl-root .pl-mail__list .pl-row {
+    background-color: var(--pl-panel);
+    border-color: var(--pl-panel);
+}
+
+.pl-root .pl-mail__list .pl-row:hover {
+    border-color: var(--pl-sys-soft);
+}
+
+.pl-root .pl-mail__list .pl-row--selected {
+    background-color: var(--pl-sys-soft);
+    border-color: var(--pl-sys);
 }
 
 .pl-root .pl-mail__from {
@@ -608,7 +748,7 @@
 
 .pl-mail__pane {
     flex-grow: 1;
-    padding: 14px 16px;
+    padding: 16px 18px;
     min-width: 0;
 }
 
@@ -619,8 +759,8 @@
 
 .pl-root .pl-mail__text {
     white-space: normal;
-    color: #C9CDD2;
-    font-size: 13px;
+    color: var(--pl-text);
+    font-size: 14px;
 }
 
 .pl-mail__message {
@@ -644,7 +784,7 @@
 }
 
 .pl-root .pl-mail__qty {
-    width: 56px;
+    width: 60px;
     margin-left: 8px;
 }
 
@@ -652,6 +792,7 @@
     flex-grow: 1;
     color: var(--pl-text-dim);
     font-size: 12px;
+    -unity-font-style: bold;
 }
 
 /* ---- HUD: always on screen ---- */
@@ -664,31 +805,25 @@
     color: var(--pl-strain);
 }
 
-/* The rail, attached to the left edge from top to bottom, with a line
-   down its inner side only. Its width matches Rail.Width in code. */
+/* The rail: a white tab attached to the left edge, one round coloured
+   button per window. Its width matches Rail.Width in code. */
 .pl-rail {
     position: absolute;
     left: 0;
-    top: 0;
-    bottom: 0;
-    width: 52px;
-    padding: 16px 0 10px 0;
+    top: 84px;
+    width: 64px;
+    padding: 12px 0 6px 0;
     align-items: center;
     background-color: var(--pl-panel);
-    border-right-width: 1px;
-    border-color: var(--pl-line-strong);
-}
-
-/* Fixed panels with the blurred world behind them (Frosted.cs); the
-   backdrop is clipped to the rounded shape. */
-.pl-frosted {
-    overflow: hidden;
+    border-bottom-width: 5px;
+    border-color: var(--pl-edge);
+    border-top-right-radius: 22px;
+    border-bottom-right-radius: 22px;
 }
 
 .pl-root .pl-rail__logo {
-    color: var(--pl-accent);
-    margin-top: 6px;
-    margin-bottom: 16px;
+    color: #F08A3C;
+    margin-bottom: 10px;
 }
 
 .pl-rail__buttons {
@@ -696,31 +831,35 @@
 }
 
 .pl-rail__button {
-    width: 40px;
-    height: 40px;
-    margin-bottom: 4px;
-    border-radius: var(--pl-radius-control);
+    width: 44px;
+    height: 44px;
+    margin-bottom: 10px;
+    border-radius: 15px;
+    background-color: var(--pl-sys);
+    border-bottom-width: 4px;
+    border-color: var(--pl-sys-dark);
     align-items: center;
     justify-content: center;
 }
 
+.pl-root .pl-rail__button .pl-icon {
+    color: var(--pl-sys-ink);
+}
+
 .pl-root .pl-rail__button--hover {
-    background-color: var(--pl-hover);
+    background-color: var(--pl-sys-dark);
 }
 
-.pl-root .pl-rail__button--hover .pl-icon,
-.pl-root .pl-rail__button--open .pl-icon {
-    color: var(--pl-text);
-}
-
+/* A soft ring around the button while its window is open. */
 .pl-rail__mark {
     position: absolute;
     left: -6px;
-    top: 10px;
-    bottom: 10px;
-    width: 3px;
-    border-radius: 2px;
-    background-color: var(--pl-accent);
+    top: -6px;
+    right: -6px;
+    bottom: -8px;
+    border-width: 3px;
+    border-color: var(--pl-sys);
+    border-radius: 19px;
     display: none;
 }
 
@@ -730,15 +869,17 @@
 
 .pl-root .pl-rail__badge {
     position: absolute;
-    right: 2px;
-    top: 2px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 8px;
-    background-color: var(--pl-accent);
-    color: rgb(20, 16, 10);
-    font-size: 10px;
+    right: -8px;
+    top: -8px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 11px;
+    border-width: 2px;
+    border-color: var(--pl-panel);
+    background-color: var(--pl-text);
+    color: #FFFFFF;
+    font-size: 11px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
     display: none;
@@ -748,55 +889,88 @@
     position: absolute;
     flex-direction: row;
     align-items: center;
-    padding: 4px 9px;
-    background-color: rgb(6, 8, 11);
-    border-width: 1px;
-    border-color: var(--pl-line-strong);
-    border-radius: var(--pl-radius-control);
+    padding: 5px 11px;
+    background-color: var(--pl-text);
+    border-radius: 10px;
     display: none;
 }
 
 .pl-root .pl-rail__tip-label {
     font-size: 12px;
-    color: var(--pl-text);
+    -unity-font-style: bold;
+    color: #FFFFFF;
     white-space: nowrap;
 }
 
 .pl-root .pl-rail__tip-key {
     margin-left: 8px;
-    font-size: 12px;
-    color: var(--pl-text-dim);
+    padding: 0 5px;
+    border-radius: 5px;
+    background-color: #4A4060;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: #E6E0F2;
+}
+
+/* White pills with a round coloured icon: the address top left, and the
+   time and coins top right. */
+.pl-pill {
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 18px 5px 5px;
+    background-color: var(--pl-panel);
+    border-bottom-width: 4px;
+    border-color: var(--pl-edge);
+    border-radius: 27px;
+}
+
+.pl-pill__icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+    border-radius: 20px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pl-root .pl-pill__icon .pl-icon {
+    color: #FFFFFF;
+}
+
+.pl-pill__icon--home {
+    background-color: #F08A3C;
+}
+
+.pl-pill__icon--time {
+    background-color: #4E9FDB;
+}
+
+.pl-pill__icon--coins {
+    background-color: #F2B230;
+}
+
+.pl-root .pl-pill--button:hover {
+    background-color: var(--pl-panel-alt);
 }
 
 /* Top left: the player's address. */
 .pl-hud-place {
     position: absolute;
-    left: 66px;
+    left: 12px;
     top: 12px;
-    flex-direction: row;
-    align-items: center;
-}
-
-.pl-hud-place__dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 5px;
-    margin-right: 12px;
-    background-color: var(--pl-accent);
 }
 
 .pl-root .pl-hud-place__address {
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
     font-size: 18px;
-    -unity-font-style: bold;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
     color: var(--pl-text);
-    letter-spacing: 0.5px;
 }
 
 .pl-root .pl-hud-place__crumb {
     font-size: 12px;
-    color: var(--pl-text);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    -unity-font-style: bold;
+    color: var(--pl-text-dim);
 }
 
 /* Top right: time, then coins and rent. */
@@ -805,39 +979,22 @@
     right: 12px;
     top: 12px;
     flex-direction: row;
-    align-items: stretch;
-    background-color: var(--pl-panel);
-    border-width: 1px;
-    border-color: var(--pl-line-strong);
-    border-radius: var(--pl-radius-panel);
+    align-items: flex-start;
 }
 
-.pl-hud-bar__cell {
-    padding: 7px 14px;
-    justify-content: center;
-}
-
-.pl-hud-bar__cell--right {
-    align-items: flex-end;
-}
-
-.pl-root .pl-hud-bar__cell--button:hover {
-    background-color: var(--pl-hover);
-}
-
-.pl-hud-bar__divider {
-    width: 1px;
-    background-color: var(--pl-line);
+.pl-hud-bar .pl-pill {
+    margin-left: 10px;
 }
 
 .pl-root .pl-hud-bar__big {
-    font-size: 15px;
-    -unity-font-style: bold;
+    font-size: 17px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
     color: var(--pl-text);
 }
 
 .pl-root .pl-hud-bar__sub {
     font-size: 11px;
+    -unity-font-style: bold;
     color: var(--pl-text-dim);
 }
 
@@ -848,14 +1005,15 @@
 /* Top centre: shown only while the server can't be reached. */
 .pl-root .pl-hud-connection {
     position: absolute;
-    top: 14px;
+    top: 16px;
     align-self: center;
-    padding: 6px 12px;
+    padding: 8px 16px;
     background-color: var(--pl-panel);
-    border-width: 1px;
+    border-bottom-width: 4px;
     border-color: var(--pl-strain);
-    border-radius: var(--pl-radius-panel);
+    border-radius: 18px;
     color: var(--pl-strain);
+    -unity-font-style: bold;
 }
 
 /* Bottom right: the latest notice or error. */
@@ -866,22 +1024,25 @@
     width: 330px;
     flex-direction: row;
     align-items: flex-start;
-    padding: 10px 8px 10px 12px;
+    padding: 12px 10px 12px 16px;
     background-color: var(--pl-panel);
-    border-width: 1px;
-    border-color: var(--pl-line-strong);
-    border-left-width: 2px;
-    border-left-color: var(--pl-accent);
-    border-radius: var(--pl-radius-panel);
+    border-bottom-width: 5px;
+    border-color: var(--pl-edge);
+    border-radius: 18px;
 }
 
 .pl-root .pl-toast--error {
-    border-left-color: var(--pl-strain);
+    border-color: var(--pl-strain);
 }
 
 .pl-root .pl-toast__title {
-    -unity-font-style: bold;
+    font-size: 14px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
     color: var(--pl-text);
+}
+
+.pl-root .pl-toast--error .pl-toast__title {
+    color: var(--pl-strain);
 }
 
 .pl-root .pl-toast__text {
@@ -891,12 +1052,15 @@
     white-space: normal;
 }
 
-/* Bottom centre: a faint controls reminder. */
+/* Bottom centre: a controls reminder. */
 .pl-root .pl-hud-hint {
     position: absolute;
     bottom: 10px;
     align-self: center;
+    padding: 5px 14px;
+    background-color: #3A3150;
+    border-radius: 14px;
     font-size: 11px;
-    color: rgba(232, 228, 218, 0.75);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    -unity-font-style: bold;
+    color: #EDE9F5;
 }

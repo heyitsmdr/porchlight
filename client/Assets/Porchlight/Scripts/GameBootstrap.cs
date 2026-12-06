@@ -56,7 +56,6 @@ namespace Porchlight.Client
                 cam = new GameObject("Main Camera").AddComponent<Camera>();
                 cam.tag = "MainCamera";
             }
-            gameObject.AddComponent<BackdropBlur>().Bind(cam);
             var timeOfDay = gameObject.AddComponent<TimeOfDay>();
             timeOfDay.Bind(cam);
             gameObject.AddComponent<DevConsole>();
@@ -90,7 +89,7 @@ namespace Porchlight.Client
             hud.Rail.Add(Rail.For(inventory.Window, "box"));
             hud.Rail.Add(new RailEntry
             {
-                Label = "Wallet", Icon = "coin", Hotkey = UnityEngine.InputSystem.Key.J,
+                Label = "Wallet", Icon = "coin", Theme = "wallet", Hotkey = UnityEngine.InputSystem.Key.J,
                 IsOpen = () => wallet.IsOpen, Toggle = wallet.Toggle,
             });
             hud.Rail.Add(Rail.For(mail.Window, "mail", () => mailbox.UnreadCount));

@@ -21,23 +21,13 @@ namespace Porchlight.Client.UI
         static VisualElement layer;
         static Window focused;
 
-        static Texture backdrop;
-
         public static IReadOnlyList<Window> Windows => windows;
 
         /// <summary>Space kept clear on the left of the screen, for the <see cref="Rail"/>.</summary>
         public static float LeftInset { get; set; }
 
-        /// <summary>Whether any window is open, so the backdrop blur is worth rendering.</summary>
+        /// <summary>Whether any window is open.</summary>
         public static bool AnyOpen => windows.Any(w => w.IsOpen);
-
-        /// <summary>Sets the blurred world texture every window shows behind it, or null for none. See <see cref="BackdropBlur"/>.</summary>
-        public static void SetBackdrop(Texture texture)
-        {
-            backdrop = texture;
-            foreach (var w in windows) w.SetBackdrop(texture);
-            Frosted.SetBackdrop(texture);
-        }
 
         /// <summary>Raised when a window opens, closes or takes focus.</summary>
         public static event Action<Window> Changed;
@@ -46,7 +36,6 @@ namespace Porchlight.Client.UI
         {
             layer = windowLayer;
             windows.Clear();
-            Frosted.Reset();
             focused = null;
             LeftInset = 0f;
             Changed = null;
@@ -65,7 +54,6 @@ namespace Porchlight.Client.UI
             var window = new Window(spec);
             var saved = PlayerPrefs.GetString(string.Format(PositionPref, spec.Id), "");
             if (TryParse(saved, out var pos)) window.MoveTo(pos);
-            window.SetBackdrop(backdrop);
             layer.Add(window);
             windows.Add(window);
             return window;
