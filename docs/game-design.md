@@ -310,7 +310,8 @@ Everything a player owns sits somewhere specific, and managing it is a deep syst
 - Shared storage for families and clubs, with per-member permissions.
 - Inventory search, filters and sorting by name, type, weight and value. Search and sorting by name, quantity and weight are in the first window.
 - Bulky but light items (a mattress, a canoe) may need a second limit, such as volume or a size class, on top of weight.
-- The inventory window lists what you carry, the storage near you (house now, later sheds and other storage), and your other storage greyed out as elsewhere. Drag stacks between containers to move them, or onto a matching stack to merge.
+- The inventory window lists only what you carry and the storage near you (house now, later sheds and other storage). Storage out of reach is not listed. Drag stacks between containers to move them, or onto a matching stack to merge.
+- A separate screen or tab will let players look through and search all their containers, wherever they are.
 
 ## Mail, trading and markets
 

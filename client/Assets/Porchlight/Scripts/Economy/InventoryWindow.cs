@@ -13,9 +13,10 @@ namespace Porchlight.Client.Economy
     /// <summary>
     /// The inventory window (I), on the shared UI Toolkit window shell.
     /// Containers are listed on the left by where they are: carried (the
-    /// backpack), nearby (in reach right now, such as house storage at the
-    /// front door), and elsewhere (owned but out of reach, shown read-only).
-    /// The right side lists the chosen container's stacks.
+    /// backpack) and nearby (in reach right now, such as house storage at the
+    /// front door). Storage out of reach is not listed; a separate view will
+    /// search across all containers. The right side lists the chosen
+    /// container's stacks.
     ///
     /// Drag a stack onto a container on the left to move it there, or onto a
     /// stack of the same type to merge them. With a number in the amount box,
@@ -192,7 +193,10 @@ namespace Porchlight.Client.Economy
         void Refresh()
         {
             if (window == null) return;
-            if (holdings.Containers.Count > 0 && holdings.Containers.All(c => c.Id != selectedContainer))
+            // Only carried and nearby containers are listed, so walking away from
+            // the selected one falls back to the backpack.
+            var pos = player.position;
+            if (holdings.Containers.Count > 0 && !holdings.Containers.Any(c => c.Id == selectedContainer && Listed(c, pos)))
                 selectedContainer = (holdings.OfKind(ContainerKind.Backpack) ?? holdings.Containers[0]).Id;
             var sel = holdings.Item(selectedItem);
             if (sel == null || sel.ContainerId != selectedContainer) selectedItem = 0;
@@ -211,11 +215,11 @@ namespace Porchlight.Client.Economy
             var pos = player.position;
             var carried = holdings.Containers.Where(c => c.Kind == ContainerKind.Backpack).ToList();
             var nearby = holdings.Containers.Where(c => c.Kind != ContainerKind.Backpack && holdings.CanReach(c, pos)).ToList();
-            var away = holdings.Containers.Where(c => c.Kind != ContainerKind.Backpack && !holdings.CanReach(c, pos)).ToList();
             Group("CARRIED", carried, null);
             Group("NEARBY", nearby, "Nothing in reach. Storage shows here when you stand by it.");
-            if (away.Count > 0) Group("ELSEWHERE", away, null);
         }
+
+        bool Listed(Container c, Vector3 pos) => c.Kind == ContainerKind.Backpack || holdings.CanReach(c, pos);
 
         void Group(string title, List<Container> containers, string emptyText)
         {
