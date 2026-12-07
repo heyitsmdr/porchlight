@@ -17,7 +17,7 @@ art/
 
 Exports go to `client/Assets/Porchlight/Art/Resources/`: `Models/<Name>.fbx` and the shared `Palette.png` and `PaletteEmission.png`. The client loads them with `Art.Spawn` (`Scripts/World/Art.cs`). Each FBX's `Palette` material is remapped to `Art/Materials/Palette.mat` on import, so models placed in map scenes show their colours in the Editor; set the same remap on a new model's import settings.
 
-Models so far: `Mailbox`, `PorchLantern`, `StreetLamp`, `Character`.
+Models so far: `HouseSmall` (the starting house), `Mailbox`, `PorchLantern`, `StreetLamp`, `Character`.
 
 ## Building
 
@@ -49,6 +49,10 @@ Each model script sets `OWNER`:
 - Swatches listed in `palette.TINTS` (skin, hair, top, top accent, bottom, shoes) are the colours a player picks for their character. The client gives each character its own copy of the palette with those swatches replaced. Other models should not use them.
 - Models that bend have one armature. `Builder.add` takes the bone a shape follows (or a function that weights each vertex across a joint), `kit.armature` makes the bones and `kit.skin` binds a mesh to them. `kit.Clip` keys an action a whole pose at a time, with rotations about the model's own axes; every action exports as a take of the FBX at 60 fps.
 - A model script can return poses for the previews. A pose may show or hide objects with `hide_render`, and may set `resolution` and `views` on its function for a wide shot; previews are framed on what renders.
+
+## The starting house
+
+`models/house_small.py` builds `HouseSmall`, the house for the S size class (4 × 3 m), with its origin at the middle of the front wall, where a plot marker sits. `Body` is one mesh; `Door` is its own object, hinged on its -X edge, opening +90° about Z (into the house). The doorway is carved out of the walls with a boolean (`carve` in the script), and the faces the cut opens take the cutter's `shadow_inside` swatch, so the recess is dark. Two empties mark where things go: `LanternMount` for the `PorchLantern` model, which the client spawns there, and `Smoke` at the top of the chimney's flue. The previews build a porch lantern on the mount so they show the whole front; it is not in the FBX. Window glass uses the glowing `window_glass` swatch. Note that the FBX export mirrors X: the lantern at +X in Blender is at -X in Unity, and rotations about Z flip sign.
 
 ## The character
 

@@ -4,9 +4,12 @@ using UnityEngine;
 namespace Porchlight.Client.World
 {
     /// <summary>
-    /// A placeholder house: walls, a roof, a door facing the street, front
-    /// windows that glow after dark while someone lives here, a porch
-    /// lantern that is lit while the owner is online, and a mailbox.
+    /// A house: walls, a roof, a door facing the street, windows that glow
+    /// after dark while someone lives here, a porch lantern that is lit
+    /// while the owner is online, and a mailbox. A small house is the
+    /// <c>HouseSmall</c> model (art/blender/models/house_small.py), whose
+    /// front door swings open while a character stands near it; bigger
+    /// sizes are placeholder boxes until they have models.
     /// </summary>
     public sealed class HouseView : MonoBehaviour
     {
@@ -24,8 +27,20 @@ namespace Porchlight.Client.World
         static readonly Color WindowLight = new Color(1f, 0.6f, 0.28f);
         const float WindowNightGlow = 1.4f;
 
-        Renderer walls;
-        Renderer[] windows;
+        static readonly Color VacantTint = new Color(0.78f, 0.78f, 0.8f); // the model, dimmed while nobody lives here
+
+        // The front door of the model. Angles match art/blender/models/house_small.py
+        // (+90 about Z there arrives as -90 about Y here, because the export mirrors X).
+        const float FrontDoorOpenDegrees = -90f;
+        const float FrontDoorSeconds = 0.45f;
+        const float FrontDoorReach = 1.9f;   // metres from the doorstep at which a character opens it
+        static readonly Vector3 Doorstep = new Vector3(0f, 0f, 0.5f);
+
+        Renderer walls;              // placeholder walls; null on the model
+        Renderer[] windows;          // placeholder window panes, or the model's body and door, whose glass glows
+        Renderer[] tinted;           // the model's renderers, dimmed while vacant
+        Transform frontDoor;
+        float frontDoorT;
         bool occupied;
         float windowGlow = -1f;
         LampLight lantern;           // the lantern model, when it is built
@@ -46,6 +61,12 @@ namespace Porchlight.Client.World
         /// <summary>The front of the house, from its plot marker: where the label and door are.</summary>
         public Vector3 Front { get; private set; }
 
+        /// <summary>Where the plot's label floats: above the front of the roof.</summary>
+        public Vector3 LabelAnchor { get; private set; }
+
+        /// <summary>The top of the chimney's flue, for smoke later; null on placeholder houses.</summary>
+        public Transform Chimney { get; private set; }
+
         /// <summary>The mailbox beside the front path: the model, or placeholder shapes.</summary>
         public GameObject Mailbox { get; private set; }
 
@@ -62,36 +83,30 @@ namespace Porchlight.Client.World
             var view = go.AddComponent<HouseView>();
 
             var toStreet = Vector3.forward;
-            var center = new Vector3(0f, 0f, -size.y * 0.5f);
             view.Front = Vector3.zero;
 
-            view.walls = Shapes.Box(go.transform, "Walls", center, new Vector3(size.x, WallHeight, size.y), VacantWalls)
-                .GetComponent<Renderer>();
-            Shapes.Box(go.transform, "Roof", center + Vector3.up * WallHeight,
-                new Vector3(size.x + 0.4f, 0.5f, size.y + 0.4f), Roof);
-            Shapes.Box(go.transform, "Door", view.Front + toStreet * 0.03f, new Vector3(0.8f, 1.6f, 0.06f), Door);
-
-            // Front windows either side of the door. They glow warm after dark while someone lives here.
-            var windowOffset = Mathf.Min(1.65f, size.x * 0.5f - 0.6f);
-            if (windowOffset > 1.35f)
+            Vector3 lampPos;
+            var model = size == HouseSizes.Footprint(HouseSize.S)
+                ? Art.Spawn("HouseSmall", go.transform, Vector3.zero, Quaternion.identity)
+                : null;
+            if (model != null)
             {
-                view.windows = new Renderer[2];
-                for (var i = 0; i < 2; i++)
-                {
-                    var at = view.Front + Vector3.right * (i == 0 ? -windowOffset : windowOffset) + Vector3.up * 0.95f;
-                    Shapes.Box(go.transform, "Window frame", at, new Vector3(1.0f, 1.0f, 0.1f), WindowFrame);
-                    var glass = Shapes.Box(go.transform, "Window", at + Vector3.up * 0.1f, new Vector3(0.8f, 0.8f, 0.12f), Color.white)
-                        .GetComponent<Renderer>();
-                    glass.sharedMaterial = Art.WindowGlass();
-                    Shapes.SetColor(glass, WindowGlass);
-                    Shapes.Box(go.transform, "Mullion", at + Vector3.up * 0.1f, new Vector3(0.06f, 0.8f, 0.14f), WindowFrame);
-                    Shapes.Box(go.transform, "Transom", at + Vector3.up * 0.47f, new Vector3(0.8f, 0.06f, 0.14f), WindowFrame);
-                    view.windows[i] = glass;
-                }
+                // See art/blender/models/house_small.py for the model's parts.
+                view.frontDoor = model.transform.Find("Door");
+                view.Chimney = model.transform.Find("Smoke");
+                var mount = model.transform.Find("LanternMount");
+                lampPos = mount != null ? mount.localPosition : new Vector3(-0.74f, 1.8f, 0f);
+                view.tinted = model.GetComponentsInChildren<Renderer>();
+                view.windows = view.tinted;
+                view.LabelAnchor = view.Front + Vector3.up * 5f;
+            }
+            else
+            {
+                lampPos = view.BuildPlaceholder(size);
+                view.LabelAnchor = view.Front + Vector3.up * 3.3f;
             }
 
             // The porch lantern on the wall beside the door, lit while the owner is online.
-            var lampPos = view.Front + Vector3.right * 0.62f + Vector3.up * 1.75f;
             var lantern = Art.Spawn("PorchLantern", go.transform, lampPos, Quaternion.LookRotation(toStreet));
             if (lantern != null)
             {
@@ -145,6 +160,41 @@ namespace Porchlight.Client.World
             return view;
         }
 
+        /// <summary>
+        /// Builds a placeholder house of boxes for sizes without a model yet.
+        /// Returns where the porch lantern goes.
+        /// </summary>
+        Vector3 BuildPlaceholder(Vector2 size)
+        {
+            var toStreet = Vector3.forward;
+            var center = new Vector3(0f, 0f, -size.y * 0.5f);
+            walls = Shapes.Box(transform, "Walls", center, new Vector3(size.x, WallHeight, size.y), VacantWalls)
+                .GetComponent<Renderer>();
+            Shapes.Box(transform, "Roof", center + Vector3.up * WallHeight,
+                new Vector3(size.x + 0.4f, 0.5f, size.y + 0.4f), Roof);
+            Shapes.Box(transform, "Door", Front + toStreet * 0.03f, new Vector3(0.8f, 1.6f, 0.06f), Door);
+
+            // Front windows either side of the door. They glow warm after dark while someone lives here.
+            var windowOffset = Mathf.Min(1.65f, size.x * 0.5f - 0.6f);
+            if (windowOffset > 1.35f)
+            {
+                windows = new Renderer[2];
+                for (var i = 0; i < 2; i++)
+                {
+                    var at = Front + Vector3.right * (i == 0 ? -windowOffset : windowOffset) + Vector3.up * 0.95f;
+                    Shapes.Box(transform, "Window frame", at, new Vector3(1.0f, 1.0f, 0.1f), WindowFrame);
+                    var glass = Shapes.Box(transform, "Window", at + Vector3.up * 0.1f, new Vector3(0.8f, 0.8f, 0.12f), Color.white)
+                        .GetComponent<Renderer>();
+                    glass.sharedMaterial = Art.WindowGlass();
+                    Shapes.SetColor(glass, WindowGlass);
+                    Shapes.Box(transform, "Mullion", at + Vector3.up * 0.1f, new Vector3(0.06f, 0.8f, 0.14f), WindowFrame);
+                    Shapes.Box(transform, "Transom", at + Vector3.up * 0.47f, new Vector3(0.8f, 0.06f, 0.14f), WindowFrame);
+                    windows[i] = glass;
+                }
+            }
+            return Front + Vector3.right * 0.62f + Vector3.up * 1.75f;
+        }
+
         /// <summary>Raises or lowers the mailbox flag.</summary>
         public void SetMailFlag(bool up) => flagUp = up;
 
@@ -154,6 +204,7 @@ namespace Porchlight.Client.World
         void Update()
         {
             UpdateWindows();
+            UpdateFrontDoor();
             var flagTarget = flagUp ? 1f : 0f;
             var doorTarget = doorOpen ? 1f : 0f;
             if (flagT == flagTarget && doorT == doorTarget) return;
@@ -174,19 +225,34 @@ namespace Porchlight.Client.World
             if (mailDoor != null) mailDoor.localRotation = Quaternion.Euler(DoorOpenDegrees * Mathf.SmoothStep(0f, 1f, doorT), 0f, 0f);
         }
 
+        // The model's front door swings open while any character, the player or a neighbour, is near
+        // the doorstep, and closes when they leave. Cosmetic only, so the server knows nothing of it.
+        void UpdateFrontDoor()
+        {
+            if (frontDoor == null) return;
+            var target = CharacterView.AnyNear(transform.TransformPoint(Doorstep), FrontDoorReach) ? 1f : 0f;
+            if (frontDoorT == target) return;
+            frontDoorT = Mathf.MoveTowards(frontDoorT, target, Time.deltaTime / FrontDoorSeconds);
+            frontDoor.localRotation = Quaternion.Euler(0f, FrontDoorOpenDegrees * Mathf.SmoothStep(0f, 1f, frontDoorT), 0f);
+        }
+
         void UpdateWindows()
         {
             if (windows == null) return;
             var glow = occupied ? WindowNightGlow * TimeOfDay.Darkness : 0f;
             if (Mathf.Approximately(glow, windowGlow)) return;
             windowGlow = glow;
-            foreach (var w in windows) Art.SetGlow(w, glow, WindowLight);
+            // The model's glass has its own warm glow colour in the palette, so it takes no tint.
+            var tint = tinted != null ? Color.white : WindowLight;
+            foreach (var w in windows) Art.SetGlow(w, glow, tint);
         }
 
         public void SetOccupied(bool occupied)
         {
             this.occupied = occupied;
-            Shapes.SetColor(walls, occupied ? LivedInWalls : VacantWalls);
+            if (walls != null) Shapes.SetColor(walls, occupied ? LivedInWalls : VacantWalls);
+            if (tinted != null)
+                foreach (var r in tinted) Shapes.SetColor(r, occupied ? Color.white : VacantTint);
         }
 
         /// <summary>The porch light is on while someone is home.</summary>

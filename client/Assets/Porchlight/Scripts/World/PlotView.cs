@@ -67,7 +67,7 @@ namespace Porchlight.Client.World
             view.house = HouseView.Create(go.transform, HouseSizes.Footprint(view.HouseSize));
             view.BuildGround();
 
-            view.label = Label.Create(go.transform, view.house.Front + Vector3.up * 3.3f);
+            view.label = Label.Create(go.transform, view.house.LabelAnchor);
             view.Apply(plot);
             return view;
         }
@@ -176,6 +176,7 @@ namespace Porchlight.Client.World
             Destroy(house.gameObject);
             house = HouseView.Create(transform, HouseSizes.Footprint(size));
             house.SetPorchLight(ownerHome);
+            if (label != null) label.transform.localPosition = house.LabelAnchor;
         }
 
         public HouseView House => house;

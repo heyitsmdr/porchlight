@@ -24,6 +24,26 @@ namespace Porchlight.Client.World
         static readonly Color FallbackColor = new Color(0.95f, 0.8f, 0.45f);
 
         readonly Dictionary<string, GameObject> parts = new Dictionary<string, GameObject>();
+        static readonly List<CharacterView> active = new List<CharacterView>();
+
+        /// <summary>
+        /// Whether any character on the street (the player or a neighbour)
+        /// stands within <paramref name="radius"/> metres of
+        /// <paramref name="point"/>, measured across the ground.
+        /// </summary>
+        public static bool AnyNear(Vector3 point, float radius)
+        {
+            foreach (var c in active)
+            {
+                var d = c.transform.position - point;
+                d.y = 0f;
+                if (d.sqrMagnitude <= radius * radius) return true;
+            }
+            return false;
+        }
+
+        void OnEnable() => active.Add(this);
+        void OnDisable() => active.Remove(this);
 
         /// <summary>Walks, stands and plays actions; null on the capsule fallback.</summary>
         public CharacterAnimator Animator { get; private set; }

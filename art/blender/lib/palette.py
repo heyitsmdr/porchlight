@@ -54,12 +54,24 @@ COLORS = [
     ("eye",           ( 36,  30,  40)),
     ("mouth",         (170,  76,  74)),
     ("sole_dark",     ( 60,  50,  52)),
+    # Houses.
+    ("siding",        (238, 196, 142)),   # warm tan walls, the main menu porch's colour made brighter
+    ("roof",          ( 80, 108, 150)),   # slate-blue shingles
+    ("roof_dark",     ( 60,  82, 120)),
+    ("door",          (214,  72,  60)),   # the front door: cherry red
+    ("door_dark",     (176,  54,  48)),
+    ("window_glass",  ( 72,  92, 122)),   # dark blue glass by day; glows warm at night
+    ("brick",         (204, 104,  78)),
+    ("brick_dark",    (160,  78,  62)),
+    ("leaf",          (104, 176,  86)),
+    ("flower",        (250, 128, 160)),
 ]
 
 # Swatches that glow: name -> emission colour, sRGB 0-255. Brightness is
 # set in the client, so these only give the colour of the glow.
 EMISSIVE = {
     "glass_warm": (255, 190, 100),
+    "window_glass": (255, 170, 92),
 }
 
 # Swatches a character's appearance recolours. Character models paint the

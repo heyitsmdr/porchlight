@@ -412,6 +412,7 @@ The game moves from placeholder shapes to real models over time. Models are buil
 - The game leans on light sources rather than bright, flat ambient light, especially at night.
 - For now, in-game models keep being made with the Blender scripts, aiming at the Two Point Museum style, so development keeps moving. Outsourcing characters and hero props comes later (see Proposed).
 - The game has a day and night cycle. At night the light comes from porch lights, windows, street lamps and other light sources, and night is where they matter most.
+- The starting house is a real model, built in Blender like the others, about the size of the old placeholder house (the S footprint, 4 × 3 m). It has a triangle (gable) roof, a front door that opens when a character walks up to it, a chimney that smoke will come out of under certain conditions later, and the porch lantern, still lit while the owner is online.
 
 **Proposed**
 
@@ -428,6 +429,8 @@ The game moves from placeholder shapes to real models over time. Models are buil
 - Still to settle: the palette, scale and grid for modular pieces such as house parts, and polygon and texture budgets with 50 households in view.
 - A first style pass toward Two Point Museum: a brighter, more saturated palette (teal mailbox, slate-blue iron instead of black, warm wood, bright brass), a soft gradient on every part so it is darker at its foot, and a chunkier mailbox, porch lantern and street lamp. Previews are in `art/previews/`.
 - The prototype has a style test of all this: a reworked, chunkier mailbox, a porch lantern and street lamps, front windows that glow while someone lives there, and day, dusk and night looks (press T). Street lamps come on at dusk. It is a test to react to, not a final look.
+- The first starting house model (`HouseSmall`, previews in `art/previews/HouseSmall*.png`): warm tan walls with cream trim, a slate-blue roof whose gable faces the street with a round attic window, a cherry-red door with a round window, front windows with flower boxes, a window on each side, and a brick chimney at the back of one slope. The door swings inward into a dark doorway, opens for any character near the doorstep (the player or a neighbour), and closes when they leave. All windows, the attic window and the door's window glow at night while someone lives there. A vacant house is shown slightly dimmed. Bigger size classes keep the placeholder boxes until they have models.
+- Chimney smoke is not in yet; the model marks where it comes out. What makes it smoke is still open (a fireplace, cooking, the heating part of power, or simply someone being home).
 - A placeholder logo: a lit porch lantern on a night sky, used as the app icon, with a wordmark and a banner of a street at dusk. The wordmark uses Georgia Bold until the game has its own font, ideally a rounded one that matches the models. The files are in `art/brand/`.
 
 ## Characters and appearance
@@ -449,7 +452,7 @@ Each player has one character, seen by the whole street. Players change how it l
 - Hats, glasses and other accessories come later. Hats need hair styles that fit under them.
 - Appearance is saved on the server and sent to everyone on the street, like a player's position. New players pick a look before they first step out of their house.
 - Clothes could later be items: bought at a shop, crafted from cloth, or mailed as gifts, so the wardrobe ties into the economy.
-- Houses need taller doors: the placeholder door is 1.6 m, the same height as a character.
+- Houses need taller doors: the placeholder door is 1.6 m, the same height as a character. The starting house model's door is 1.98 m.
 - The walk is brisk and bouncy, close to a jog, because short legs have to cover the walking speed of 4 m/s. Steps speed up and slow down with the character, so feet don't slide.
 - Space makes the character do a quick hop on the spot, arms swung forward and out (not overhead). One arm leads and the other trails a little lower, and the lead swaps from jump to jump, so it never looks mechanical. Tapping Space again as it lands goes straight into the next hop. Neighbours see it too. A jump is only for show: it can't clear fences or reach anything.
 - Later animations follow what the player does: digging when tilling soil, planting, watering, opening the mailbox, waving to a neighbour.
