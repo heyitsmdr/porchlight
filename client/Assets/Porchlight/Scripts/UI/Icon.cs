@@ -19,6 +19,7 @@ namespace Porchlight.Client.UI
         {
             ["porchlight"] = "M9 3h6l1.5 4h-9z M8 7h8v8H8z M12 15v6 M9 21h6 O12 11 1.6",
             ["box"] = "M3 7L12 3L21 7V17L12 21L3 17Z M3 7L12 11L21 7 M12 11V21",
+            ["info"] = "O12 12 9 M12 11v6 M12 7v1.5",
             ["mail"] = "M3 6h18v12H3z M3 6l9 7 9-7",
             ["coin"] = "O12 12 9 M12 6.5v11 M15 9.5H11L9.5 11L11 12.5H13L14.5 14L13 15.5H9",
             ["shop"] = "M4 9l1.5-5h13L20 9 M4 9v11h16V9 M4 9h16 M9 20v-6h6v6",

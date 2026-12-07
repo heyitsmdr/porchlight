@@ -232,7 +232,10 @@ func shopToProto(s *Shop) *pb.Shop {
 func itemTypesToProto() []*pb.ItemType {
 	out := make([]*pb.ItemType, len(ItemTypes))
 	for i, t := range ItemTypes {
-		out[i] = &pb.ItemType{Id: t.ID, Name: t.Name, WeightG: t.WeightG}
+		out[i] = &pb.ItemType{
+			Id: t.ID, Name: t.Name, WeightG: t.WeightG,
+			Description: t.Description, Stackable: t.Stackable, Placeable: t.Placeable,
+		}
 	}
 	return out
 }

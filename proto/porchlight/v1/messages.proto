@@ -285,6 +285,13 @@ message ItemType {
   reserved "volume_ml";
   // What one unit weighs, in grams. Clients show pounds and ounces.
   int64 weight_g = 4;
+  // A sentence or two about the item, shown in its details window.
+  string description = 5;
+  // Whether several of it can share one stack. Items that don't stack are
+  // always stacks of one.
+  bool stackable = 6;
+  // Whether it can be placed in the world, such as a garden box on a plot.
+  bool placeable = 7;
 }
 
 enum ContainerKind {

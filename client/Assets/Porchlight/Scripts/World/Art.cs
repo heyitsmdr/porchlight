@@ -18,6 +18,7 @@ namespace Porchlight.Client.World
         static Material windowGlass;
         static Material cellCursor;
         static Material ghost;
+        static Material soil;
         static MaterialPropertyBlock block;
 
         /// <summary>
@@ -91,6 +92,26 @@ namespace Porchlight.Client.World
         }
 
         /// <summary>
+        /// A material for garden soil: fully matte (no shine, no sky
+        /// reflection) with a hand-painted look of clods and grit. The texture
+        /// is a light grey pattern, so tint it with _BaseColor to set the
+        /// soil's colour.
+        /// </summary>
+        public static Material Soil()
+        {
+            if (soil != null) return soil;
+            soil = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Soil" };
+            soil.SetTexture("_BaseMap", DirtTexture(128));
+            soil.SetFloat("_Smoothness", 0f);
+            soil.SetFloat("_Metallic", 0f);
+            soil.SetFloat("_SpecularHighlights", 0f);
+            soil.SetFloat("_EnvironmentReflections", 0f);
+            soil.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            soil.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            return soil;
+        }
+
+        /// <summary>
         /// A material for placement previews: unlit, plain and see-through.
         /// Tint it with _BaseColor; its alpha sets how strong it is.
         /// </summary>
@@ -129,6 +150,77 @@ namespace Porchlight.Client.World
             }
             tex.Apply();
             return tex;
+        }
+
+        // A tiling grey pattern for soil: soft clods in a few flat bands (so it
+        // reads as painted rather than photographic), a little fine grain,
+        // dark specks and the odd light pebble. Seeded, so it looks the same
+        // every run.
+        static Texture2D DirtTexture(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true)
+            {
+                name = "Dirt",
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+            };
+            var rng = new System.Random(1234);
+            var clods = NoiseGrid(rng, 6);
+            var grain = NoiseGrid(rng, 32);
+            var pixels = new Color[size * size];
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var u = (float)x / size;
+                var v = (float)y / size;
+                // Three flat bands of clod, from shadowed hollows to raised lumps.
+                var c = TileNoise(clods, 6, u, v);
+                var band = c < 0.38f ? 0.78f : c < 0.66f ? 0.88f : 0.97f;
+                var g = (TileNoise(grain, 32, u, v) - 0.5f) * 0.06f;
+                var value = band + g;
+                pixels[y * size + x] = new Color(value, value, value, 1f);
+            }
+
+            // Specks and pebbles, each a few pixels across, wrapped at the edges.
+            for (var i = 0; i < size * size / 90; i++) Dab(pixels, size, rng.Next(size), rng.Next(size), 1, 0.62f);
+            for (var i = 0; i < size * size / 700; i++) Dab(pixels, size, rng.Next(size), rng.Next(size), 2, 1f);
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return tex;
+        }
+
+        static float[] NoiseGrid(System.Random rng, int period)
+        {
+            var grid = new float[period * period];
+            for (var i = 0; i < grid.Length; i++) grid[i] = (float)rng.NextDouble();
+            return grid;
+        }
+
+        // Smooth value noise that repeats every 1 in u and v.
+        static float TileNoise(float[] grid, int period, float u, float v)
+        {
+            var fx = u * period;
+            var fy = v * period;
+            var x0 = Mathf.FloorToInt(fx);
+            var y0 = Mathf.FloorToInt(fy);
+            var tx = Mathf.SmoothStep(0f, 1f, fx - x0);
+            var ty = Mathf.SmoothStep(0f, 1f, fy - y0);
+            float At(int x, int y) => grid[((y % period + period) % period) * period + (x % period + period) % period];
+            var a = Mathf.Lerp(At(x0, y0), At(x0 + 1, y0), tx);
+            var b = Mathf.Lerp(At(x0, y0 + 1), At(x0 + 1, y0 + 1), tx);
+            return Mathf.Lerp(a, b, ty);
+        }
+
+        static void Dab(Color[] pixels, int size, int cx, int cy, int radius, float value)
+        {
+            for (var dy = -radius + 1; dy < radius; dy++)
+            for (var dx = -radius + 1; dx < radius; dx++)
+            {
+                var x = (cx + dx + size) % size;
+                var y = (cy + dy + size) % size;
+                pixels[y * size + x] = new Color(value, value, value, 1f);
+            }
         }
 
         static Material PaletteMaterial()

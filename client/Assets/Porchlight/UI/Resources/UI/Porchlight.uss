@@ -1141,6 +1141,96 @@
     color: #EDE9F5;
 }
 
+/* Top centre: the mode the player is in, such as placing garden boxes
+   (UI/ModeBanner.cs). A HUD pill with a title, a count chip and key hints;
+   it pops in like a window and never takes the pointer. */
+.pl-root .pl-banner {
+    position: absolute;
+    top: 78px;
+    align-self: center;
+    flex-direction: row;
+    align-items: center;
+    padding: 7px 20px 7px 7px;
+    background-color: var(--pl-panel);
+    border-bottom-width: 4px;
+    border-color: var(--pl-edge);
+    border-radius: 30px;
+    transform-origin: center top;
+    transition-property: opacity, scale, translate;
+    transition-duration: 0.14s, 0.26s, 0.26s;
+    transition-timing-function: ease-out, ease-out-back, ease-out-back;
+}
+
+.pl-root .pl-banner--hidden {
+    opacity: 0;
+    scale: 0.9 0.9;
+    translate: 0 -8px;
+    transition-duration: 0.12s, 0.13s, 0.13s;
+    transition-timing-function: ease-in, ease-in, ease-in;
+}
+
+.pl-banner__icon {
+    width: 42px;
+    height: 42px;
+    margin-right: 12px;
+    border-radius: 21px;
+    background-color: var(--pl-sys);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pl-root .pl-banner__icon .pl-icon {
+    color: var(--pl-sys-ink);
+}
+
+.pl-root .pl-banner__title {
+    font-size: 17px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
+    color: var(--pl-text);
+}
+
+.pl-root .pl-banner__count {
+    margin-left: 8px;
+    padding: 1px 9px;
+    background-color: var(--pl-sys-soft);
+    border-radius: 9px;
+    color: var(--pl-sys-dark);
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+.pl-banner__hints {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 2px;
+}
+
+.pl-banner__hint {
+    flex-direction: row;
+    align-items: center;
+    margin-right: 12px;
+}
+
+/* A little key cap, like the rail's hotkey hints but on white. */
+.pl-root .pl-banner__key {
+    padding: 0 6px;
+    margin-right: 5px;
+    background-color: var(--pl-tint);
+    border-bottom-width: 2px;
+    border-color: var(--pl-edge);
+    border-radius: 5px;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: var(--pl-text-muted);
+}
+
+.pl-root .pl-banner__action {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: var(--pl-text-dim);
+}
+
 /* ---- Main menu ---- */
 
 /* The porch lantern's colour, for the menu's main button. */
@@ -1243,4 +1333,86 @@
 
 .pl-menu-fade--clear {
     opacity: 0;
+}
+
+/* ---- Item details (Economy/ItemDetailsWindow.cs) ----
+   A model of the item on the left, which the player turns by dragging
+   (UI/ModelPreview.cs), and its description and properties on the right. */
+
+.pl-details {
+    flex-direction: row;
+    flex-grow: 1;
+}
+
+.pl-details__stage {
+    width: 260px;
+    flex-shrink: 0;
+    margin: 12px 0 12px 12px;
+    background-color: var(--pl-sys-soft);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.pl-root .pl-preview {
+    flex-grow: 1;
+}
+
+.pl-details__hint {
+    margin: 0 8px 8px 8px;
+    font-size: 10px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: var(--pl-text-dim);
+    white-space: normal;
+}
+
+.pl-details__info {
+    flex-grow: 1;
+    padding: 6px 4px 12px 4px;
+}
+
+.pl-root .pl-details__name {
+    margin: 10px 12px 4px 12px;
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--pl-text);
+}
+
+.pl-root .pl-details__description {
+    margin: 0 12px 0 12px;
+    font-size: 13px;
+    color: var(--pl-text-muted);
+    white-space: normal;
+}
+
+.pl-root .pl-details__heading {
+    margin-top: 16px;
+}
+
+.pl-details__props {
+    margin: 0 12px;
+}
+
+.pl-details__prop {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom-width: 1px;
+    border-color: var(--pl-line);
+}
+
+.pl-root .pl-details__prop-label {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: var(--pl-text-muted);
+    margin-right: 12px;
+}
+
+.pl-root .pl-details__prop-value {
+    flex-shrink: 1;
+    font-size: 12px;
+    -unity-font-style: bold;
+    -unity-text-align: upper-right;
+    color: var(--pl-text);
+    white-space: normal;
 }

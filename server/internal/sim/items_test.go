@@ -114,3 +114,33 @@ func TestInventoryTakeUsesSmallestStacksFirst(t *testing.T) {
 		t.Fatalf("want ErrNotEnoughItems, got %v", err)
 	}
 }
+
+func TestInventoryKeepsUnstackableItemsApart(t *testing.T) {
+	saved := ItemTypes
+	ItemTypes = append(append([]ItemType{}, saved...), ItemType{ID: "watering_can", Name: "Watering can", WeightG: pounds(1)})
+	t.Cleanup(func() { ItemTypes = saved })
+
+	inv, bp, st := testInventory()
+	if err := inv.Add(bp, "watering_can", 3); err != nil {
+		t.Fatal(err)
+	}
+	items := inv.In(bp)
+	if len(items) != 3 {
+		t.Fatalf("want three stacks of one, got %+v", items)
+	}
+	for _, it := range items {
+		if it.Quantity != 1 {
+			t.Fatalf("want stacks of one, got %+v", items)
+		}
+	}
+	if err := inv.Move(items[0].ID, 0, bp.ID, items[1].ID); !errors.Is(err, ErrCantStack) {
+		t.Fatalf("merging unstackable items: want ErrCantStack, got %v", err)
+	}
+	inv.StackAll(bp)
+	if n := len(inv.In(bp)); n != 3 {
+		t.Fatalf("stack all should leave unstackable items apart, got %d stacks", n)
+	}
+	if err := inv.Move(items[0].ID, 0, st.ID, 0); err != nil {
+		t.Fatalf("moving one to storage: %v", err)
+	}
+}

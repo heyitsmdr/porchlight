@@ -319,6 +319,8 @@ Everything a player owns sits somewhere specific, and managing it is a deep syst
 - Players can move items between containers, split stacks, merge stacks and stack everything in a container.
 - Harvested crops and purchases go into the backpack. Planting uses seeds from the backpack.
 - Right-clicking a stack in the inventory opens a menu of what can be done with it, such as Place for a garden box.
+- Every item's right-click menu ends with Details, in the inventory and on placed items in the world such as a garden box. It opens an item details window: a model of the item the player turns by holding left-click and dragging (scroll zooms, double-click resets), its description, and its properties. Properties so far: weight, whether it stacks, whether it can be placed, how many you have and where, and shop prices. New item properties are added as rows there.
+- Item types have a description, and say whether they stack and whether they can be placed. Items that don't stack are always stacks of one and never merge. Every item so far stacks.
 
 **Proposed**
 

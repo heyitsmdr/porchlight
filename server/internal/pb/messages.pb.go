@@ -2227,7 +2227,14 @@ type ItemType struct {
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// What one unit weighs, in grams. Clients show pounds and ounces.
-	WeightG       int64 `protobuf:"varint,4,opt,name=weight_g,json=weightG,proto3" json:"weight_g,omitempty"`
+	WeightG int64 `protobuf:"varint,4,opt,name=weight_g,json=weightG,proto3" json:"weight_g,omitempty"`
+	// A sentence or two about the item, shown in its details window.
+	Description string `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	// Whether several of it can share one stack. Items that don't stack are
+	// always stacks of one.
+	Stackable bool `protobuf:"varint,6,opt,name=stackable,proto3" json:"stackable,omitempty"`
+	// Whether it can be placed in the world, such as a garden box on a plot.
+	Placeable     bool `protobuf:"varint,7,opt,name=placeable,proto3" json:"placeable,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2281,6 +2288,27 @@ func (x *ItemType) GetWeightG() int64 {
 		return x.WeightG
 	}
 	return 0
+}
+
+func (x *ItemType) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *ItemType) GetStackable() bool {
+	if x != nil {
+		return x.Stackable
+	}
+	return false
+}
+
+func (x *ItemType) GetPlaceable() bool {
+	if x != nil {
+		return x.Placeable
+	}
+	return false
 }
 
 type Container struct {
@@ -4197,11 +4225,14 @@ const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\tobstacles\x18\x01 \x03(\v2\x17.porchlight.v1.ObstacleR\tobstacles\",\n" +
 	"\x06Street\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"Z\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\xb8\x01\n" +
 	"\bItemType\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
-	"\bweight_g\x18\x04 \x01(\x03R\aweightGJ\x04\b\x03\x10\x04R\tvolume_ml\"\x93\x01\n" +
+	"\bweight_g\x18\x04 \x01(\x03R\aweightG\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x1c\n" +
+	"\tstackable\x18\x06 \x01(\bR\tstackable\x12\x1c\n" +
+	"\tplaceable\x18\a \x01(\bR\tplaceableJ\x04\b\x03\x10\x04R\tvolume_ml\"\x93\x01\n" +
 	"\tContainer\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x120\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1c.porchlight.v1.ContainerKindR\x04kind\x12\x12\n" +

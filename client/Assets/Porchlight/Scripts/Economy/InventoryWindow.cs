@@ -25,7 +25,8 @@ namespace Porchlight.Client.Economy
     /// intent to the server, which checks reach and capacity itself.
     ///
     /// Right-clicking a stack opens a menu of what can be done with it, such
-    /// as Place for a garden box in the backpack. Dragging a garden box from
+    /// as Place for a garden box in the backpack, and Details for any item,
+    /// which opens its <see cref="ItemDetailsWindow"/>. Dragging a garden box from
     /// the backpack out of the window starts placing it in the world.
     /// </summary>
     public sealed class InventoryWindow : MonoBehaviour
@@ -39,6 +40,7 @@ namespace Porchlight.Client.Economy
         Transform player;
         Window window;
         Action<bool> beginPlacing; // true when a drag carries on into the world
+        Action<string> showDetails; // opens an item type's details window
 
         /// <summary>The inventory's window, for the rail.</summary>
         public Window Window => window;
@@ -65,11 +67,13 @@ namespace Porchlight.Client.Economy
         Label ghost;
         VisualElement dropHighlight;
 
-        public void Bind(Holdings playerHoldings, Transform playerCharacter, Action<bool> placeGardenBoxes)
+        public void Bind(Holdings playerHoldings, Transform playerCharacter, Action<bool> placeGardenBoxes,
+            Action<string> showItemDetails)
         {
             holdings = playerHoldings;
             player = playerCharacter;
             beginPlacing = placeGardenBoxes;
+            showDetails = showItemDetails;
             holdings.Changed += Refresh;
 
             window = WindowManager.Register(new WindowSpec
@@ -432,6 +436,8 @@ namespace Porchlight.Client.Economy
                 else
                     items.Add(new MenuOption("Move it to your backpack to place it"));
             }
+            var typeId = it.TypeId;
+            items.Add(new MenuOption("Details", () => showDetails?.Invoke(typeId)));
         }
 
         bool InBackpack(Item it) =>

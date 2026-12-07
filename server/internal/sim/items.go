@@ -9,9 +9,12 @@ import (
 
 // ItemType is a kind of item. The catalog is fixed in code for now.
 type ItemType struct {
-	ID      string
-	Name    string
-	WeightG int64 // what one unit weighs, in grams
+	ID          string
+	Name        string
+	Description string // shown in the item's details window
+	WeightG     int64  // what one unit weighs, in grams
+	Stackable   bool   // several can share one stack; if not, every stack is one item
+	Placeable   bool   // can be placed in the world, such as a garden box on a plot
 }
 
 // Weights are kept in whole grams so the rules stay exact; players see
@@ -21,9 +24,19 @@ func ounces(oz float64) int64 { return int64(oz*28.349523125 + 0.5) }
 
 // ItemTypes is every item type in the game, in display order.
 var ItemTypes = []ItemType{
-	{ID: "tomato_seed", Name: "Tomato seed", WeightG: 1},
-	{ID: "tomato", Name: "Tomato", WeightG: ounces(6)},
-	{ID: gardenBox, Name: "Garden box", WeightG: pounds(2)},
+	{
+		ID: "tomato_seed", Name: "Tomato seed", WeightG: 1, Stackable: true,
+		Description: "A tiny seed. Plant it in a garden box and it grows into a tomato plant.",
+	},
+	{
+		ID: "tomato", Name: "Tomato", WeightG: ounces(6), Stackable: true,
+		Description: "A ripe red tomato, fresh from the garden. The produce stand buys them.",
+	},
+	{
+		ID: gardenBox, Name: "Garden box", WeightG: pounds(2), Stackable: true, Placeable: true,
+		Description: "A raised wooden bed filled with soil. Place it on your plot to grow crops. " +
+			"Boxes placed side by side join into one bed.",
+	},
 }
 
 // gardenBox is the item placed to build a garden box on one cell, and
@@ -37,6 +50,11 @@ func itemType(id string) (ItemType, bool) {
 		}
 	}
 	return ItemType{}, false
+}
+
+func stackable(id string) bool {
+	t, _ := itemType(id)
+	return t.Stackable
 }
 
 // seedOf is the item type planted to grow a crop kind.
@@ -223,6 +241,12 @@ func (inv *Inventory) Add(c *Container, typeID string, qty int64) error {
 	if err := inv.CanAdd(c, typeID, qty); err != nil {
 		return err
 	}
+	if t, _ := itemType(typeID); !t.Stackable {
+		for range qty {
+			inv.put(&Item{ID: inv.newID(), TypeID: typeID, Quantity: 1, ContainerID: c.ID})
+		}
+		return nil
+	}
 	for _, it := range inv.In(c) {
 		if it.TypeID == typeID {
 			it.Quantity += qty
@@ -302,7 +326,7 @@ func (inv *Inventory) Move(itemID, qty, toID, intoID int64) error {
 		switch {
 		case into == nil:
 			return ErrNoSuchItem
-		case into.ID == it.ID || into.TypeID != it.TypeID || into.ContainerID != to.ID:
+		case into.ID == it.ID || into.TypeID != it.TypeID || into.ContainerID != to.ID || !stackable(it.TypeID):
 			return ErrCantStack
 		}
 	}
@@ -335,6 +359,9 @@ func (inv *Inventory) Move(itemID, qty, toID, intoID int64) error {
 func (inv *Inventory) StackAll(c *Container) {
 	first := map[string]*Item{}
 	for _, it := range inv.In(c) {
+		if !stackable(it.TypeID) {
+			continue
+		}
 		if f := first[it.TypeID]; f != nil {
 			f.Quantity += it.Quantity
 			inv.touch(f.ID)

@@ -109,7 +109,17 @@ namespace Porchlight.Client.World
             var had = view != null;
             if (!tile.GardenBox)
             {
-                if (view != null) Destroy(view.gameObject);
+                if (view != null)
+                {
+                    // A box picked up just now pops out; one gone when the plot loads just goes.
+                    if (refreshWood)
+                    {
+                        WorldSounds.PickedUp(view.transform.position);
+                        view.enabled = false;
+                        PopIn.Out(view.transform);
+                    }
+                    else Destroy(view.gameObject);
+                }
                 tiles.Remove(key);
             }
             else
@@ -118,6 +128,12 @@ namespace Porchlight.Client.World
                 {
                     view = TileView.Create(transform, this, tile.X, tile.Y, Marker.CellLocal(tile.X, tile.Y), client);
                     tiles[key] = view;
+                    // A box placed just now pops in; ones already there when the plot loads don't.
+                    if (refreshWood)
+                    {
+                        PopIn.Play(view.transform);
+                        WorldSounds.Placed(view.transform.position);
+                    }
                 }
                 view.Apply(tile.Crop);
             }

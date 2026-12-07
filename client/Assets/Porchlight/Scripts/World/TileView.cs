@@ -20,8 +20,9 @@ namespace Porchlight.Client.World
         public const float BoardThickness = 0.08f;
         const float SoilTop = 0.19f;
 
-        static readonly Color SoilColor = new Color(0.36f, 0.25f, 0.16f);
-        static readonly Color SoilHighlight = new Color(0.52f, 0.38f, 0.25f);
+        // Tints for the grey dirt texture (Art.Soil), which averages about 0.9.
+        static readonly Color SoilColor = new Color(0.40f, 0.28f, 0.18f);
+        static readonly Color SoilHighlight = new Color(0.58f, 0.42f, 0.28f);
         static readonly Color WoodColor = new Color(0.66f, 0.47f, 0.29f);
         static readonly Color SeedColor = new Color(0.55f, 0.42f, 0.25f);
         static readonly Color SproutColor = new Color(0.55f, 0.8f, 0.35f);
@@ -70,6 +71,7 @@ namespace Porchlight.Client.World
             view.Y = y;
             view.client = client;
             view.soil = Shapes.Box(go.transform, "Soil", Vector3.zero, new Vector3(1f, SoilTop, 1f), SoilColor).GetComponent<Renderer>();
+            view.soil.sharedMaterial = Art.Soil();
             view.wood = new GameObject("Wood").transform;
             view.wood.SetParent(go.transform, false);
 
@@ -83,6 +85,22 @@ namespace Porchlight.Client.World
             view.SetOpenSides(Sides.PlusX | Sides.MinusX | Sides.PlusY | Sides.MinusY, Corners.None);
             view.Apply(null);
             return view;
+        }
+
+        /// <summary>
+        /// A lone garden box with nothing growing, wood on all four sides,
+        /// for showing the item on its own (see <see cref="ItemModels"/>).
+        /// It has no collider and no behaviour.
+        /// </summary>
+        public static GameObject Model(Transform parent)
+        {
+            var view = Create(parent, null, 0, 0, Vector3.zero, null);
+            var go = view.gameObject;
+            go.name = "Garden box";
+            DestroyImmediate(go.GetComponent<Collider>());
+            Destroy(view.cropRoot.gameObject);
+            Destroy(view);
+            return go;
         }
 
         public void Apply(Crop crop)

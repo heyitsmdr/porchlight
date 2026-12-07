@@ -23,6 +23,8 @@ namespace Porchlight.Client.Controls
     /// click places one. Dragging a garden box out of the inventory starts
     /// placing with the button still held, and letting go places it.
     /// Menus are the shared <see cref="PopupMenu"/>, the same as in windows.
+    /// A placed item's menu ends with Details, which opens the item's
+    /// details window.
     /// </summary>
     public sealed class WorldInteraction : MonoBehaviour
     {
@@ -34,6 +36,7 @@ namespace Porchlight.Client.Controls
         [SerializeField] PointerGestures gestures;
         [SerializeField] NeighborhoodClient client;
         Holdings holdings;
+        System.Action<string> showDetails;
 
         TileView hoveredTile;
         TileView selectedTile;
@@ -61,12 +64,14 @@ namespace Porchlight.Client.Controls
         /// <summary>True while the player is placing garden boxes.</summary>
         public bool Placing => placing;
 
-        public void Bind(Camera camera, PointerGestures pointerGestures, NeighborhoodClient neighborhoodClient, Holdings playerHoldings)
+        public void Bind(Camera camera, PointerGestures pointerGestures, NeighborhoodClient neighborhoodClient, Holdings playerHoldings,
+            System.Action<string> showItemDetails)
         {
             view = camera;
             gestures = pointerGestures;
             client = neighborhoodClient;
             holdings = playerHoldings;
+            showDetails = showItemDetails;
         }
 
         void Update()
@@ -94,6 +99,15 @@ namespace Porchlight.Client.Controls
             SetHoveredTile(tile);
             SetHoveredThing(thing);
             SetHoveredGround(ground, cell);
+
+            // Shift+G picks up whatever the pointer is on, if it can be picked up.
+            var keys = Keyboard.current;
+            if (keys != null && keys.gKey.wasPressedThisFrame && keys.shiftKey.isPressed && !Hud.Typing
+                && tile != null && CanPickUp(tile))
+            {
+                CloseMenu();
+                client.Send(PickUpBox(tile));
+            }
 
             if (gestures.ContextTap)
             {
@@ -140,6 +154,18 @@ namespace Porchlight.Client.Controls
             placing = false;
             placingFromDrag = false;
             if (ghost != null) ghost.SetActive(false);
+            ModeBanner.Hide();
+        }
+
+        void OnDisable() => ModeBanner.Hide();
+
+        void ShowPlacingBanner()
+        {
+            var boxes = Boxes;
+            ModeBanner.Show("box", "pl-sys--shop", "Placing garden boxes", $"{boxes} left",
+                new ModeBanner.Hint(placingFromDrag ? "Let go" : "Left-click", "on your plot to place"),
+                new ModeBanner.Hint("Right-click", "or"),
+                new ModeBanner.Hint("Esc", "to stop"));
         }
 
         void UpdatePlacing()
@@ -161,6 +187,7 @@ namespace Porchlight.Client.Controls
                     return;
                 }
             }
+            ShowPlacingBanner();
             PlotView plot = null;
             var cell = Vector2Int.zero;
             if (!gestures.CameraDragging && !gestures.OverUi)
@@ -289,6 +316,9 @@ namespace Porchlight.Client.Controls
             PlaceGardenBox = new PlaceGardenBox { PlotId = plot.Id, X = cell.x, Y = cell.y },
         };
 
+        /// <summary>Whether a garden box can go back in the backpack: it is yours and nothing is growing in it.</summary>
+        static bool CanPickUp(TileView tile) => tile.Plot.IsHome && tile.Crop == null;
+
         static ClientMessage PickUpBox(TileView tile) => new ClientMessage
         {
             PickUpGardenBox = new PickUpGardenBox { PlotId = tile.Plot.Id, X = tile.X, Y = tile.Y },
@@ -326,10 +356,8 @@ namespace Porchlight.Client.Controls
             else if (crop == null)
             {
                 var seeds = holdings != null ? holdings.Count(ContainerKind.Backpack, "tomato_seed") : 0;
-                items.Add(seeds > 0
-                    ? new MenuOption($"Plant tomato ({seeds} seeds)", Send(Plant(tile, "tomato")))
-                    : new MenuOption("No tomato seeds: buy some at the produce stand"));
-                items.Add(new MenuOption("Pick up garden box", Send(PickUpBox(tile))));
+                if (seeds > 0) items.Add(new MenuOption($"Plant tomato ({seeds} seeds)", Send(Plant(tile, "tomato"))));
+                items.Add(new MenuOption("Pick up garden box (Shift+G)", Send(PickUpBox(tile))));
             }
             else
             {
@@ -345,6 +373,7 @@ namespace Porchlight.Client.Controls
                 }
                 items.Add(new MenuOption("Harvest it to pick up the box"));
             }
+            items.Add(new MenuOption("Details", () => showDetails?.Invoke(BoxItem)));
         }
 
         // ---- Menu ----
@@ -358,7 +387,7 @@ namespace Porchlight.Client.Controls
 
         string MenuTitle =>
             menuThing != null ? menuThing.Title :
-            menuTile != null ? $"{menuTile.Plot.Address}, cell {menuTile.X},{menuTile.Y}" :
+            menuTile != null ? "Garden box" :
             $"{menuGround.Address}, cell {menuCell.x},{menuCell.y}";
 
         void OpenMenu(TileView tile, Interactable thing, PlotView ground = null, Vector2Int cell = default)
@@ -382,18 +411,6 @@ namespace Porchlight.Client.Controls
             menuTile = null;
             menuThing = null;
             menuGround = null;
-        }
-
-        // Only the placing hint is IMGUI now; menus are UI Toolkit.
-        void OnGUI()
-        {
-            Hud.BeginGUI();
-            if (!placing) return;
-            var boxes = Boxes;
-            var how = placingFromDrag ? "Let go on your plot to place one" : "Left-click your plot to place one";
-            var text = $"Placing garden boxes: {boxes} left. {how}; right-click or Esc to stop.";
-            var size = GUI.skin.box.CalcSize(new GUIContent(text)) + new Vector2(24f, 12f);
-            GUI.Box(new Rect((Hud.Width - size.x) * 0.5f, 64f, size.x, size.y), text);
         }
 
         static string Capitalize(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
