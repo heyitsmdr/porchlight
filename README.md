@@ -80,7 +80,7 @@ Each kind of neighborhood is a scene in `client/Assets/Porchlight/Scenes/`, star
 
 Install [Blender](https://www.blender.org/) (5.3 or later), then run `tools/build-art.ps1` to rebuild every model, or `tools/build-art.ps1 mailbox` for one. See [art/README.md](art/README.md).
 
-The logo, icon and banner are SVGs in `art/brand/`. After changing one, run `python art/brand/render.py` to re-export the PNGs and `favicon.ico`. It needs Edge or Chrome.
+The logo, icon and banner are SVGs in `art/brand/`. After changing one, run `python art/brand/render.py` to re-export the PNGs and `favicon.ico`. It needs Edge or Chrome. If you change the icon, also copy the new PNGs into the Unity project for the game's window icon; see [art/README.md](art/README.md#the-game-icon).
 
 ### Nightly builds
 

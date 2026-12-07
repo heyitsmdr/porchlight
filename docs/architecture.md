@@ -21,6 +21,7 @@ Porchlight/
 │       ├── Plugins/Google.Protobuf/   Protobuf runtime DLL from NuGet
 │       └── Porchlight/                Project-authored assets, one assembly (Porchlight.Client)
 │           ├── Art/Resources/         Models exported from art/ (Models/*.fbx) and Palette.png
+│           ├── Art/Icons/             The game's window and taskbar icon (AppIcon-*.png), copied from art/brand/export/
 │           ├── Art/Materials/         Palette.mat (models in scenes), flat ground materials, and MainMenu/ for the menu porch
 │           ├── Audio/Resources/       Music (Music/TitleTheme.wav, made with Suno), streamed as Vorbis
 │           ├── Editor/                Editor-only assembly (Porchlight.Editor): the map exporter
@@ -150,7 +151,7 @@ flowchart LR
 - **Sign-in, for now:** development tokens only, as described in *Current state*. They are for local development and must not be offered on a public server.
 - **Art pipeline:** models are made in Blender, driven by Python scripts in `art/blender/` that run headless through `tools/build-art.ps1`. Scripts, `.blend` files and previews all live in the repo (binaries in Git LFS), so models can be rebuilt when the art direction changes. Each model is owned either by its script, which rebuilds its `.blend`, or by its hand-made `.blend`. Models are exported as FBX into `client/Assets/Porchlight/Art/Resources/`. The pipeline was first built with Blender 5.3. Details are in `art/README.md`.
 - **Builds and distribution:** a nightly GitHub Actions workflow builds the Windows client with GameCI's `unity-builder` and uploads it to a private Steam branch with Valve's `steamcmd`. Actions are pinned to commit SHAs. See *Nightly builds*.
-- **Brand images (Proposed):** the icon, logo and banner are hand-written SVGs in `art/brand/`. `python art/brand/render.py` draws each one at its target size in headless Edge or Chrome and writes PNGs and a multi-size `favicon.ico` to `art/brand/export/`, with no other dependencies. The exported PNGs are committed so the README and store pages can use them. The game's window icon is not set yet; it goes in the Unity Player Settings.
+- **Brand images (Proposed):** the icon, logo and banner are hand-written SVGs in `art/brand/`. `python art/brand/render.py` draws each one at its target size in headless Edge or Chrome and writes PNGs and a multi-size `favicon.ico` to `art/brand/export/`, with no other dependencies. The exported PNGs are committed so the README and store pages can use them. The game's window and taskbar icon uses copies of the icon PNGs in `client/Assets/Porchlight/Art/Icons/` (`AppIcon-<size>.png`), assigned in the Player Settings. After re-rendering, copy the new PNGs over them; the steps are in `art/README.md` under *The game icon*.
 
 **Proposed**
 

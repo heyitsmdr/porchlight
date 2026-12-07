@@ -63,3 +63,17 @@ Each model script sets `OWNER`:
 - `banner.svg`: the lantern and wordmark over a street at dusk, 920x430 (the Steam header capsule size). The README uses it.
 
 Run `python art/brand/render.py` to export them to `brand/export/`: icons from 16 to 1024 px (184 px is Steam's community icon), `favicon.ico`, and the logo and banner at 1x and 2x. It draws each SVG at its exact size in headless Edge or Chrome. The wordmark uses Georgia Bold as a placeholder font.
+
+### The game icon
+
+The game's window and taskbar icon comes from these exports. Unity can't read the SVGs, so it uses copies of the PNGs in `client/Assets/Porchlight/Art/Icons/`, named `AppIcon-<size>.png` (16, 32, 48, 64, 128, 256, 512 and 1024). The Player Settings use `AppIcon-1024` as the Default Icon and fill each size slot of the PC, Mac & Linux Standalone icon override with its matching file. The 16 to 48 px slots get the `icon-small.svg` art.
+
+To change the icon:
+
+1. Edit `icon.svg` and `icon-small.svg` here. Change both so the icon looks the same at every size.
+2. Run `python art/brand/render.py`.
+3. Copy each new `brand/export/icon-<size>.png` over `client/Assets/Porchlight/Art/Icons/AppIcon-<size>.png`. Overwrite the files and keep their names, so their `.meta` files and the Player Settings links stay valid.
+4. Let Unity reimport them by switching to the Editor. The Player Settings need no change.
+5. Make a build to check it. The icon goes into the `.exe` at build time, so Play mode doesn't show it. Windows Explorer caches icons, so check the running game's taskbar icon rather than the `.exe` in Explorer.
+
+If the icons are ever set up again from nothing, they need to import as Default textures with Read/Write on, no mipmaps and no compression.
