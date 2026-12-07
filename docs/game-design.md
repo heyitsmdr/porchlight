@@ -59,6 +59,11 @@ Each level has its own way in and its own elected government, from a mayor up to
 - The front walk from the street to the door stays clear.
 - Houses, mailboxes, street lamps and the produce stand are solid: characters can't walk through them. Walking into one slides you along it. The server enforces this, so neighbours can't pass through things either.
 - Your front door opens only for you, when you walk up to your own house. Neighbours walking up to it don't open it, and other houses' doors stay shut for you. Later, houses you have been given permission to enter will open for you too (a permissions system, not built yet).
+- You go into your house by walking into its front door. Inside, your character disappears and the camera turns to the house. Your house is the only one you can enter for now; houses you have permission to enter come later, the same way.
+- While a player is inside a house and online, smoke rises from its chimney, and the whole street sees it, so neighbours know someone is home.
+- Being inside is saved. Sign out inside and you sign back in inside. While you are signed out your porch light is off and your chimney doesn't smoke.
+- Going in opens the House window. Its X closes it, and a house button on the rail, shown only while you are inside, opens it again. It shows a model of your house, a way to change your character's look (a placeholder for now) and your house storage. More will be added to it.
+- Exit house in the House window walks you back out. So does holding W, A, S or D: your character appears at the door and walks off in that direction. The key you walked in with has to be let go first, so holding it doesn't take you straight back out, so going in and out feels like one smooth movement.
 - A neighborhood holds up to 50 plots. It starts partly built, around 30 plots, and the mayor's expansion contracts grow it toward the cap.
 - Once neighborhoods are full, the zone official founds a new one.
 - Every neighborhood has a town center, train station, airport and resource sites such as a quarry and a forest, all overseen by a mayor.
@@ -432,7 +437,7 @@ The game moves from placeholder shapes to real models over time. Models are buil
 - The game leans on light sources rather than bright, flat ambient light, especially at night.
 - For now, in-game models keep being made with the Blender scripts, aiming at the Two Point Museum style, so development keeps moving. Outsourcing characters and hero props comes later (see Proposed).
 - The game has a day and night cycle. At night the light comes from porch lights, windows, street lamps and other light sources, and night is where they matter most.
-- The starting house is a real model, built in Blender like the others, about the size of the old placeholder house (the S footprint, 4 × 3 m). It has a triangle (gable) roof, a front door that opens when you walk up to it, a chimney that smoke will come out of under certain conditions later, and the porch lantern, still lit while the owner is online.
+- The starting house is a real model, built in Blender like the others, about the size of the old placeholder house (the S footprint, 4 × 3 m). It has a triangle (gable) roof, a front door that opens when you walk up to it, a chimney that smokes while someone is inside and online, and the porch lantern, still lit while the owner is online.
 
 **Proposed**
 
@@ -450,7 +455,7 @@ The game moves from placeholder shapes to real models over time. Models are buil
 - A first style pass toward Two Point Museum: a brighter, more saturated palette (teal mailbox, slate-blue iron instead of black, warm wood, bright brass), a soft gradient on every part so it is darker at its foot, and a chunkier mailbox, porch lantern and street lamp. Previews are in `art/previews/`.
 - The prototype has a style test of all this: a reworked, chunkier mailbox, a porch lantern and street lamps, front windows that glow while someone lives there, and day, dusk and night looks (press T). Street lamps come on at dusk. It is a test to react to, not a final look.
 - The first starting house model (`HouseSmall`, previews in `art/previews/HouseSmall*.png`): warm tan walls with cream trim, a slate-blue roof whose gable faces the street with a round attic window, a cherry-red door with a round window, front windows with flower boxes, a window on each side, and a brick chimney at the back of one slope. The door swings inward into a dark doorway, opens when you are near your own doorstep, and closes when you leave. All windows, the attic window and the door's window glow at night while someone lives there. A vacant house is shown slightly dimmed. Bigger size classes keep the placeholder boxes until they have models.
-- Chimney smoke is not in yet; the model marks where it comes out. What makes it smoke is still open (a fireplace, cooking, the heating part of power, or simply someone being home).
+- Chimney smoke is soft grey puffs that rise, drift with a light breeze, swell and thin away. For now it means someone is home (inside and online). Later a fireplace, cooking or the heating part of power could make it smoke too.
 - A placeholder logo: a lit porch lantern on a night sky, used as the app icon, with a wordmark and a banner of a street at dusk. The wordmark uses Georgia Bold until the game has its own font, ideally a rounded one that matches the models. The files are in `art/brand/`.
 
 ## Characters and appearance
@@ -462,6 +467,7 @@ Each player has one character, seen by the whole street. Players change how it l
 - Characters are stylized people about 1.6 m tall, with a big round head about a quarter of their height. This is taller and more human than a chibi toy, so clothes show, while the head still reads from the overhead camera.
 - Faces have simple modelled features: small dark eyes with a highlight, a nose, a small mouth and eyebrows. Eye shape and brows are customization options.
 - Characters are animated. The first animations are standing (a slow breath), walking and jumping. More come later for in-game actions, so animations are built to be added one at a time.
+- Players change their character's look from the House window, while inside their house. For now it shows the default look and a Customize button that isn't working yet.
 
 **Proposed**
 
@@ -546,7 +552,7 @@ Unity builds the game client for PC, and the world simulation runs on servers th
 
 The biggest open question is how deep the house itself goes. The rest are choices about which proposals to adopt.
 
-- [ ] House depth: decorating and furniture, building and rearranging rooms, or both? Bigger houses, capped by each plot's size class, are decided (see *World structure*).
+- [ ] House depth: decorating and furniture, building and rearranging rooms, or both? For now the inside of a house is the House window, not a place you walk around (see *World structure*). Bigger houses, capped by each plot's size class, are decided (see *World structure*).
 - [ ] Rules and timing for moving between neighborhoods.
 - [ ] What the shed holds, and how much a garden robot's rules can express.
 - [ ] Which **Proposed** items to adopt, section by section.

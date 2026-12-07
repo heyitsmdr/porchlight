@@ -1,6 +1,7 @@
 using Porchlight.Client.Controls;
 using Porchlight.Client.DevTools;
 using Porchlight.Client.Economy;
+using Porchlight.Client.House;
 using Porchlight.Client.Mail;
 using Porchlight.Client.Menu;
 using Porchlight.Client.Networking;
@@ -90,7 +91,8 @@ namespace Porchlight.Client
             player.transform.position = new Vector3(0f, 0f, -5f);
             var character = CharacterView.Create(player.transform);
             CharacterView.LocalPlayer = character;
-            player.AddComponent<LocalPlayerSync>().Bind(client, character.Animator);
+            var sync = player.AddComponent<LocalPlayerSync>();
+            sync.Bind(client, character.Animator);
 
             gameObject.AddComponent<DevConsole>();
             AdminCommands.Register(timeOfDay);
@@ -98,7 +100,10 @@ namespace Porchlight.Client
             var overhead = cam.gameObject.AddComponent<OverheadCamera>();
             overhead.Bind(player.transform, gestures);
 
-            player.AddComponent<PlayerMover>().Bind(overhead, character);
+            var mover = player.AddComponent<PlayerMover>();
+            mover.Bind(overhead, character);
+            var visit = gameObject.AddComponent<HouseVisit>();
+            visit.Bind(client, neighborhood, player.transform, character, mover, sync, overhead);
 
             // On first sign-in, look at the front of the player's own house, from the street.
             void FaceHome()
@@ -130,6 +135,11 @@ namespace Porchlight.Client
                 IsOpen = () => wallet.IsOpen, Toggle = wallet.Toggle,
             });
             hud.Rail.Add(Rail.For(mail.Window, "mail", () => mailbox.UnreadCount));
+            var house = gameObject.AddComponent<HouseWindow>();
+            house.Bind(visit, holdings, inventory.Window);
+            var houseEntry = Rail.For(house.Window, "home");
+            houseEntry.Visible = () => visit.IsInside;
+            hud.Rail.Add(houseEntry);
         }
     }
 }

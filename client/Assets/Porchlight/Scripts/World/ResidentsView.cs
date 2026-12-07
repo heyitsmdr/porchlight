@@ -24,6 +24,7 @@ namespace Porchlight.Client.World
         {
             public GameObject Root;
             public CharacterView Character;
+            public TextMesh Label;
             public Vector3 Target;
             public Quaternion Facing;
         }
@@ -36,6 +37,7 @@ namespace Porchlight.Client.World
             client.PlayerLeft += OnLeft;
             client.PlayerMoved += OnMoved;
             client.PlayerEmoted += OnEmoted;
+            client.PlayerInside += OnInside;
         }
 
         void OnDestroy()
@@ -46,6 +48,7 @@ namespace Porchlight.Client.World
             client.PlayerLeft -= OnLeft;
             client.PlayerMoved -= OnMoved;
             client.PlayerEmoted -= OnEmoted;
+            client.PlayerInside -= OnInside;
         }
 
         void OnWelcome(Welcome welcome)
@@ -63,17 +66,37 @@ namespace Porchlight.Client.World
             var root = new GameObject($"Neighbor {player.Name}");
             root.transform.SetParent(transform, false);
             var character = CharacterView.Create(root.transform);
-            Label.Create(root.transform, Vector3.up * 2.1f, 0.05f).text = player.Name;
+            var label = Label.Create(root.transform, Vector3.up * 2.1f, 0.05f);
+            label.text = player.Name;
 
             var a = new Avatar
             {
                 Root = root,
                 Character = character,
+                Label = label,
                 Target = new Vector3(player.X, 0f, player.Z),
                 Facing = Quaternion.Euler(0f, player.Heading, 0f),
             };
             root.transform.SetPositionAndRotation(a.Target, a.Facing);
             avatars[player.Id] = a;
+            SetVisible(a, player.InsidePlotId == 0);
+        }
+
+        // A neighbour inside a house isn't shown. Coming out, they appear at
+        // the door: the server sends where before it says they are out.
+        void OnInside(PlayerInside inside)
+        {
+            if (!avatars.TryGetValue(inside.PlayerId, out var a)) return;
+            var outside = inside.PlotId == 0;
+            if (outside && !a.Character.Visible)
+                a.Root.transform.SetPositionAndRotation(a.Target, a.Facing);
+            SetVisible(a, outside);
+        }
+
+        static void SetVisible(Avatar a, bool visible)
+        {
+            a.Character.SetVisible(visible);
+            a.Label.GetComponent<Renderer>().enabled = visible;
         }
 
         void OnLeft(string playerId)

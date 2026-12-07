@@ -28,6 +28,9 @@ namespace Porchlight.Client.Controls
         Vector3 lastSentPos;
         float lastSentHeading;
 
+        /// <summary>While this returns true nothing is sent or corrected: the character is inside a house.</summary>
+        public System.Func<bool> Paused;
+
         public void Bind(NeighborhoodClient neighborhoodClient, CharacterAnimator characterAnimator)
         {
             client = neighborhoodClient;
@@ -63,7 +66,12 @@ namespace Porchlight.Client.Controls
             if (moved.PlayerId == client.PlayerId) Place(moved.X, moved.Z, moved.Heading);
         }
 
-        void Place(float x, float z, float heading)
+        /// <summary>
+        /// Puts the character somewhere without telling the server, because
+        /// the server already put it there (a correction, or the door spot
+        /// when going in or out of a house).
+        /// </summary>
+        public void Place(float x, float z, float heading)
         {
             transform.SetPositionAndRotation(new Vector3(x, Height, z), Quaternion.Euler(0f, heading, 0f));
             lastSentPos = transform.position;
@@ -73,7 +81,7 @@ namespace Porchlight.Client.Controls
 
         void LateUpdate()
         {
-            if (!placed || client.State != ConnectionState.Connected) return;
+            if (!placed || client.State != ConnectionState.Connected || (Paused?.Invoke() ?? false)) return;
 
             // Stay inside the walkable area and out of anything solid, sliding
             // along it, the same way the server does, so it never has to correct us.

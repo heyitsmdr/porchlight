@@ -26,6 +26,13 @@ namespace Porchlight.Client.Controls
         /// <summary>The camera's heading, for moving relative to the view.</summary>
         public float Yaw => yaw;
 
+        /// <summary>What the camera follows: the player's character, or the house they are in.</summary>
+        public Transform Target
+        {
+            get => target;
+            set => target = value;
+        }
+
         /// <summary>Turns the camera to look along a heading, in degrees clockwise from +z.</summary>
         public void Face(float heading) => yaw = heading;
 

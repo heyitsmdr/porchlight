@@ -72,8 +72,20 @@ namespace Porchlight.Client.World
         /// <summary>Where the plot's label floats: above the front of the roof.</summary>
         public Vector3 LabelAnchor { get; private set; }
 
-        /// <summary>The top of the chimney's flue, for smoke later; null on placeholder houses.</summary>
+        /// <summary>The top of the chimney's flue, where smoke comes out.</summary>
         public Transform Chimney { get; private set; }
+
+        /// <summary>The middle of the house, a little above the ground: what the camera looks at while you are inside.</summary>
+        public Vector3 Middle { get; private set; }
+
+        ChimneySmoke smoke;
+
+        /// <summary>Smoke rises from the chimney while someone is inside and online.</summary>
+        public void SetChimneySmoke(bool on)
+        {
+            if (smoke == null && on && Chimney != null) smoke = ChimneySmoke.Add(Chimney);
+            if (smoke != null) smoke.On = on;
+        }
 
         /// <summary>The mailbox beside the front path: the model, or placeholder shapes.</summary>
         public GameObject Mailbox { get; private set; }
@@ -92,6 +104,7 @@ namespace Porchlight.Client.World
 
             var toStreet = Vector3.forward;
             view.Front = Vector3.zero;
+            view.Middle = new Vector3(0f, 1.2f, -size.y * 0.5f);
 
             Vector3 lampPos;
             var model = size == HouseSizes.Footprint(HouseSize.S)
@@ -176,6 +189,10 @@ namespace Porchlight.Client.World
         {
             var toStreet = Vector3.forward;
             var center = new Vector3(0f, 0f, -size.y * 0.5f);
+            // The placeholder has no chimney; smoke comes out of the back of the roof.
+            Chimney = new GameObject("Smoke").transform;
+            Chimney.SetParent(transform, false);
+            Chimney.localPosition = new Vector3(size.x * 0.3f, WallHeight + 0.6f, -size.y * 0.75f);
             walls = Shapes.Box(transform, "Walls", center, new Vector3(size.x, WallHeight, size.y), VacantWalls)
                 .GetComponent<Renderer>();
             Shapes.Box(transform, "Roof", center + Vector3.up * WallHeight,
@@ -248,7 +265,7 @@ namespace Porchlight.Client.World
         bool LocalPlayerNear()
         {
             var you = CharacterView.LocalPlayer;
-            if (you == null) return false;
+            if (you == null || !you.Visible) return false; // inside: the door shuts behind you
             var d = you.transform.position - transform.TransformPoint(Doorstep);
             d.y = 0f;
             return d.sqrMagnitude <= FrontDoorReach * FrontDoorReach;

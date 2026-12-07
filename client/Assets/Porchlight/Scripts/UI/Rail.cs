@@ -17,6 +17,7 @@ namespace Porchlight.Client.UI
         public Func<bool> IsOpen;         // marks the button while its window is open
         public Action Toggle;
         public Func<int> Badge;           // a count to show on the button, such as unread letters; 0 for none
+        public Func<bool> Visible;        // whether the button shows, such as the house only while inside; null for always
     }
 
     /// <summary>
@@ -128,6 +129,13 @@ namespace Porchlight.Client.UI
         {
             foreach (var (entry, button, _, badge, icon) in items)
             {
+                var visible = entry.Visible?.Invoke() ?? true;
+                var display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+                if (button.style.display != display)
+                {
+                    button.style.display = display;
+                    if (!visible) Tip.style.display = DisplayStyle.None;
+                }
                 var open = entry.IsOpen?.Invoke() ?? false;
                 if (button.ClassListContains("pl-rail__button--open") != open)
                 {

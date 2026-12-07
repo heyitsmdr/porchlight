@@ -30,6 +30,17 @@ namespace Porchlight.Client.World
         /// <summary>Walks, stands and plays actions; null on the capsule fallback.</summary>
         public CharacterAnimator Animator { get; private set; }
 
+        /// <summary>Whether the character is drawn. Hidden while its player is inside a house.</summary>
+        public bool Visible { get; private set; } = true;
+
+        /// <summary>Shows or hides the character, leaving it in place and still animating.</summary>
+        public void SetVisible(bool visible)
+        {
+            if (Visible == visible) return;
+            Visible = visible;
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = visible;
+        }
+
         /// <summary>Plays an action if this character can animate; see <see cref="CharacterAnimator.Play"/>.</summary>
         public bool Play(CharacterAction action) => Animator != null && Animator.Play(action);
 

@@ -26,8 +26,12 @@ const minEmoteGap = 300 * time.Millisecond
 
 // Resident is a player who lives in the neighborhood, online or not.
 type Resident struct {
-	PlayerID       string
-	X, Z, Heading  float64
+	PlayerID      string
+	X, Z, Heading float64
+	// Inside is the ID of the plot whose house the resident is in, or 0
+	// when they are out. Inside, the character stands at that house's door
+	// spot and doesn't move.
+	Inside         int
 	allowance      float64
 	allowanceSince time.Time
 	lastEmote      time.Time
@@ -49,6 +53,9 @@ func (n *Neighborhood) resident(playerID string, home *Plot) *Resident {
 // which case the resident is unchanged.
 func (n *Neighborhood) move(r *Resident, m *pb.Move, now time.Time) bool {
 	x, z, h := float64(m.X), float64(m.Z), float64(m.Heading)
+	if r.Inside != 0 {
+		return false // walk out with LeaveHouse first
+	}
 	if !finite(x) || !finite(z) || !finite(h) {
 		return false
 	}
@@ -79,7 +86,7 @@ func (n *Neighborhood) move(r *Resident, m *pb.Move, now time.Time) bool {
 // emote checks an Emote intent. It returns false, and changes nothing, if
 // the name is unknown or the player sent one too recently.
 func (r *Resident) emote(name string, now time.Time) bool {
-	if !emotes[name] || (!r.lastEmote.IsZero() && now.Sub(r.lastEmote) < minEmoteGap) {
+	if r.Inside != 0 || !emotes[name] || (!r.lastEmote.IsZero() && now.Sub(r.lastEmote) < minEmoteGap) {
 		return false
 	}
 	r.lastEmote = now
@@ -96,6 +103,7 @@ func (n *Neighborhood) playerToProto(s *Session) *pb.Player {
 	}
 	if r != nil {
 		out.X, out.Z, out.Heading = float32(r.X), float32(r.Z), float32(r.Heading)
+		out.InsidePlotId = int32(r.Inside)
 	}
 	return out
 }

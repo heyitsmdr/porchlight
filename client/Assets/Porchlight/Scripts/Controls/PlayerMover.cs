@@ -19,6 +19,17 @@ namespace Porchlight.Client.Controls
 
         CharacterView character;
 
+        /// <summary>
+        /// Where WASD points this frame, on the ground relative to the camera,
+        /// as a unit vector; zero when no key is held. It is set even while
+        /// <see cref="Frozen"/>, so holding a key inside the house can walk
+        /// the character back out.
+        /// </summary>
+        public Vector3 Intent { get; private set; }
+
+        /// <summary>While this returns true the character doesn't move or jump (inside a house, or going in).</summary>
+        public System.Func<bool> Frozen;
+
         public void Bind(OverheadCamera overheadCamera, CharacterView characterView)
         {
             view = overheadCamera;
@@ -27,10 +38,12 @@ namespace Porchlight.Client.Controls
 
         void Update()
         {
+            Intent = Vector3.zero;
             var keyboard = Keyboard.current;
             if (keyboard == null || Hud.Typing) return;
+            var frozen = Frozen?.Invoke() ?? false;
 
-            if (keyboard.spaceKey.wasPressedThisFrame && character != null) character.Play(CharacterActions.Jump);
+            if (!frozen && keyboard.spaceKey.wasPressedThisFrame && character != null) character.Play(CharacterActions.Jump);
 
             var input = Vector2.zero;
             if (keyboard.wKey.isPressed) input.y += 1f;
@@ -41,6 +54,8 @@ namespace Porchlight.Client.Controls
 
             var heading = Quaternion.Euler(0f, view != null ? view.Yaw : 0f, 0f);
             var move = heading * new Vector3(input.x, 0f, input.y).normalized;
+            Intent = move;
+            if (frozen) return;
             transform.position += move * (speed * Time.deltaTime);
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(move),
                 1f - Mathf.Exp(-turnSharpness * Time.deltaTime));

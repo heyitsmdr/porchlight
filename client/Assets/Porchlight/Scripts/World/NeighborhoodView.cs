@@ -21,6 +21,7 @@ namespace Porchlight.Client.World
         NeighborhoodClient client;
         readonly Dictionary<int, PlotView> plots = new Dictionary<int, PlotView>();
         readonly Dictionary<string, int> onlineHomes = new Dictionary<string, int>(); // player ID to home plot
+        readonly Dictionary<string, int> insideOf = new Dictionary<string, int>();    // online player ID to the plot whose house they are in
         readonly Dictionary<int, string> streets = new Dictionary<int, string>();      // street ID to name
         // Updates that arrive while the map scene is still loading, replayed once it has.
         readonly List<Action> waiting = new List<Action>();
@@ -37,6 +38,9 @@ namespace Porchlight.Client.World
         public int OnlineCount => onlineHomes.Count;
         public IEnumerable<PlotView> Plots => plots.Values;
 
+        /// <summary>The plot with this ID, or null (also while the map is loading).</summary>
+        public PlotView Plot(int id) => plots.TryGetValue(id, out var p) ? p : null;
+
         /// <summary>This neighborhood's name for one of its map's streets.</summary>
         public string StreetName(int id) =>
             streets.TryGetValue(id, out var name) && !string.IsNullOrEmpty(name) ? name : $"Street {id}";
@@ -49,6 +53,7 @@ namespace Porchlight.Client.World
             client.TileUpdated += OnTileUpdated;
             client.PlayerJoined += OnPlayerJoined;
             client.PlayerLeft += OnPlayerLeft;
+            client.PlayerInside += OnPlayerInside;
         }
 
         void OnDestroy()
@@ -59,6 +64,7 @@ namespace Porchlight.Client.World
             client.TileUpdated -= OnTileUpdated;
             client.PlayerJoined -= OnPlayerJoined;
             client.PlayerLeft -= OnPlayerLeft;
+            client.PlayerInside -= OnPlayerInside;
         }
 
         void OnWelcome(Welcome welcome)
@@ -68,6 +74,7 @@ namespace Porchlight.Client.World
                 if (p != null) Destroy(p.gameObject);
             plots.Clear();
             onlineHomes.Clear();
+            insideOf.Clear();
             waiting.Clear();
             streets.Clear();
             foreach (var s in welcome.Streets) streets[s.Id] = s.Name;
@@ -144,13 +151,38 @@ namespace Porchlight.Client.World
             if (building && plots.Count == 0) { waiting.Add(() => OnPlayerJoined(player)); return; }
             onlineHomes[player.Id] = player.HomePlotId;
             if (plots.TryGetValue(player.HomePlotId, out var view)) view.SetOwnerHome(true);
+            SetInside(player.Id, player.InsidePlotId);
         }
 
         void OnPlayerLeft(string playerId)
         {
             if (building) { waiting.Add(() => OnPlayerLeft(playerId)); return; }
+            SetInside(playerId, 0); // signed out: the chimney stops
             if (!onlineHomes.Remove(playerId, out var home)) return;
             if (plots.TryGetValue(home, out var view)) view.SetOwnerHome(false);
+        }
+
+        void OnPlayerInside(PlayerInside inside)
+        {
+            if (building) { waiting.Add(() => OnPlayerInside(inside)); return; }
+            if (onlineHomes.ContainsKey(inside.PlayerId)) SetInside(inside.PlayerId, inside.PlotId);
+        }
+
+        // A chimney smokes while anyone online is inside its house.
+        void SetInside(string playerId, int plotId)
+        {
+            insideOf.TryGetValue(playerId, out var was);
+            if (plotId == 0) insideOf.Remove(playerId);
+            else insideOf[playerId] = plotId;
+            if (was == plotId) return;
+            RefreshSmoke(was);
+            RefreshSmoke(plotId);
+        }
+
+        void RefreshSmoke(int plotId)
+        {
+            if (plotId == 0 || !plots.TryGetValue(plotId, out var view)) return;
+            view.SetChimneySmoke(insideOf.ContainsValue(plotId));
         }
     }
 }

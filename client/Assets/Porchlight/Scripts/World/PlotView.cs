@@ -27,6 +27,7 @@ namespace Porchlight.Client.World
         HouseView house;
         TextMesh label;
         bool ownerHome;
+        bool smoking;
         GameObject cursor;
 
         public int Id { get; private set; }
@@ -44,6 +45,9 @@ namespace Porchlight.Client.World
 
         /// <summary>The marker in the map scene this plot is built on.</summary>
         public PlotMarker Marker { get; private set; }
+
+        /// <summary>The spot on the front path by the door, in world space, from the server.</summary>
+        public Vector3 Door { get; private set; }
 
         /// <summary>True when the signed-in player lives here.</summary>
         public bool IsHome => !string.IsNullOrEmpty(OwnerId) && OwnerId == client.PlayerId;
@@ -80,6 +84,7 @@ namespace Porchlight.Client.World
             OwnerId = plot.OwnerId;
             OwnerName = plot.OwnerName;
             MaxHouseSize = HouseSizes.Parse(plot.MaxHouseSize);
+            Door = new Vector3(plot.DoorX, 0f, plot.DoorZ);
             var size = HouseSizes.Parse(plot.HouseSize);
             if (size != HouseSize) RebuildHouse(size);
             house.SetOccupied(!string.IsNullOrEmpty(OwnerId));
@@ -221,6 +226,13 @@ namespace Porchlight.Client.World
             house.SetPorchLight(home);
         }
 
+        /// <summary>Whether someone is inside the house and online: smoke rises from the chimney.</summary>
+        public void SetChimneySmoke(bool on)
+        {
+            smoking = on;
+            house.SetChimneySmoke(on);
+        }
+
         /// <summary>Swaps the house for one of another size. Apply sets the rest of its state again.</summary>
         void RebuildHouse(HouseSize size)
         {
@@ -228,6 +240,7 @@ namespace Porchlight.Client.World
             Destroy(house.gameObject);
             house = HouseView.Create(transform, HouseSizes.Footprint(size));
             house.SetPorchLight(ownerHome);
+            house.SetChimneySmoke(smoking);
             if (label != null) label.transform.localPosition = house.LabelAnchor;
         }
 

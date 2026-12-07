@@ -25,7 +25,7 @@ namespace Porchlight.Protocol {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Chxwb3JjaGxpZ2h0L3YxL21lc3NhZ2VzLnByb3RvEg1wb3JjaGxpZ2h0LnYx",
-            "ItUGCg1DbGllbnRNZXNzYWdlEiMKBGpvaW4YASABKAsyEy5wb3JjaGxpZ2h0",
+            "IrkHCg1DbGllbnRNZXNzYWdlEiMKBGpvaW4YASABKAsyEy5wb3JjaGxpZ2h0",
             "LnYxLkpvaW5IABIuCgpwbGFudF9zZWVkGAIgASgLMhgucG9yY2hsaWdodC52",
             "MS5QbGFudFNlZWRIABIpCgdoYXJ2ZXN0GAMgASgLMhYucG9yY2hsaWdodC52",
             "MS5IYXJ2ZXN0SAASIwoEbW92ZRgEIAEoCzITLnBvcmNobGlnaHQudjEuTW92",
@@ -43,137 +43,143 @@ namespace Porchlight.Protocol {
             "MS5Vc2VNYWlsYm94SAASOQoQcGxhY2VfZ2FyZGVuX2JveBgPIAEoCzIdLnBv",
             "cmNobGlnaHQudjEuUGxhY2VHYXJkZW5Cb3hIABI8ChJwaWNrX3VwX2dhcmRl",
             "bl9ib3gYECABKAsyHi5wb3JjaGxpZ2h0LnYxLlBpY2tVcEdhcmRlbkJveEgA",
-            "EiUKBWVtb3RlGBEgASgLMhQucG9yY2hsaWdodC52MS5FbW90ZUgAQgUKA21z",
-            "ZyLdBQoNU2VydmVyTWVzc2FnZRIpCgd3ZWxjb21lGAEgASgLMhYucG9yY2hs",
-            "aWdodC52MS5XZWxjb21lSAASMAoLdGlsZV91cGRhdGUYAiABKAsyGS5wb3Jj",
-            "aGxpZ2h0LnYxLlRpbGVVcGRhdGVIABIlCgVlcnJvchgDIAEoCzIULnBvcmNo",
-            "bGlnaHQudjEuRXJyb3JIABIwCgtwbG90X3VwZGF0ZRgEIAEoCzIZLnBvcmNo",
-            "bGlnaHQudjEuUGxvdFVwZGF0ZUgAEjQKDXBsYXllcl9qb2luZWQYBSABKAsy",
-            "Gy5wb3JjaGxpZ2h0LnYxLlBsYXllckpvaW5lZEgAEjAKC3BsYXllcl9sZWZ0",
-            "GAYgASgLMhkucG9yY2hsaWdodC52MS5QbGF5ZXJMZWZ0SAASMgoMcGxheWVy",
-            "X21vdmVkGAcgASgLMhoucG9yY2hsaWdodC52MS5QbGF5ZXJNb3ZlZEgAEjoK",
-            "EGludmVudG9yeV91cGRhdGUYCCABKAsyHi5wb3JjaGxpZ2h0LnYxLkludmVu",
-            "dG9yeVVwZGF0ZUgAEjQKDXdhbGxldF91cGRhdGUYCSABKAsyGy5wb3JjaGxp",
-            "Z2h0LnYxLldhbGxldFVwZGF0ZUgAEjYKDndhbGxldF9qb3VybmFsGAogASgL",
-            "MhwucG9yY2hsaWdodC52MS5XYWxsZXRKb3VybmFsSAASJwoGbm90aWNlGAsg",
-            "ASgLMhUucG9yY2hsaWdodC52MS5Ob3RpY2VIABIwCgttYWlsX3VwZGF0ZRgM",
-            "IAEoCzIZLnBvcmNobGlnaHQudjEuTWFpbFVwZGF0ZUgAEjQKDXBsYXllcl9l",
-            "bW90ZWQYDSABKAsyGy5wb3JjaGxpZ2h0LnYxLlBsYXllckVtb3RlZEgAEjgK",
-            "D29ic3RhY2xlX3VwZGF0ZRgOIAEoCzIdLnBvcmNobGlnaHQudjEuT2JzdGFj",
-            "bGVVcGRhdGVIAEIFCgNtc2ciPgoESm9pbhITCgtwbGF5ZXJfbmFtZRgBIAEo",
-            "CRITCglkZXZfdG9rZW4YAiABKAlIAEIMCgpjcmVkZW50aWFsIkUKCVBsYW50",
-            "U2VlZBIJCgF4GAEgASgFEgkKAXkYAiABKAUSEQoJY3JvcF9raW5kGAMgASgJ",
-            "Eg8KB3Bsb3RfaWQYBCABKAUiMAoHSGFydmVzdBIJCgF4GAEgASgFEgkKAXkY",
-            "AiABKAUSDwoHcGxvdF9pZBgDIAEoBSI3Cg5QbGFjZUdhcmRlbkJveBIPCgdw",
-            "bG90X2lkGAEgASgFEgkKAXgYAiABKAUSCQoBeRgDIAEoBSI4Cg9QaWNrVXBH",
-            "YXJkZW5Cb3gSDwoHcGxvdF9pZBgBIAEoBRIJCgF4GAIgASgFEgkKAXkYAyAB",
-            "KAUiLQoETW92ZRIJCgF4GAEgASgCEgkKAXoYAiABKAISDwoHaGVhZGluZxgD",
-            "IAEoAiIVCgVFbW90ZRIMCgRuYW1lGAEgASgJIlwKCE1vdmVJdGVtEg8KB2l0",
-            "ZW1faWQYASABKAMSEAoIcXVhbnRpdHkYAiABKAMSFwoPdG9fY29udGFpbmVy",
-            "X2lkGAMgASgDEhQKDGludG9faXRlbV9pZBgEIAEoAyIgCghTdGFja0FsbBIU",
-            "Cgxjb250YWluZXJfaWQYASABKAMiPQoHQnV5SXRlbRIPCgdzaG9wX2lkGAEg",
-            "ASgJEg8KB3R5cGVfaWQYAiABKAkSEAoIcXVhbnRpdHkYAyABKAMiPgoIU2Vs",
-            "bEl0ZW0SDwoHc2hvcF9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgDEhAKCHF1",
-            "YW50aXR5GAMgASgDIjQKEEdldFdhbGxldEpvdXJuYWwSEQoJYmVmb3JlX2lk",
-            "GAEgASgDEg0KBWxpbWl0GAIgASgFInUKCFNlbmRNYWlsEhcKD3RvX2hvdXNl",
-            "X251bWJlchgBIAEoBRIMCgRib2R5GAIgASgJEiwKBWl0ZW1zGAMgAygLMh0u",
-            "cG9yY2hsaWdodC52MS5NYWlsQXR0YWNobWVudBIUCgx0b19zdHJlZXRfaWQY",
-            "BCABKAUiMwoOTWFpbEF0dGFjaG1lbnQSDwoHaXRlbV9pZBgBIAEoAxIQCghx",
-            "dWFudGl0eRgCIAEoAyIfCgpPcGVuTGV0dGVyEhEKCWxldHRlcl9pZBgBIAEo",
-            "AyIkCg9UYWtlTGV0dGVySXRlbXMSEQoJbGV0dGVyX2lkGAEgASgDIiEKDERl",
-            "bGV0ZUxldHRlchIRCglsZXR0ZXJfaWQYASABKAMiGgoKVXNlTWFpbGJveBIM",
-            "CgRvcGVuGAEgASgIIswECgdXZWxjb21lEhYKDnNlcnZlcl90aW1lX21zGAEg",
-            "ASgDEhEKCXBsYXllcl9pZBgDIAEoCRIUCgxob21lX3Bsb3RfaWQYBCABKAUS",
-            "IgoFcGxvdHMYBiADKAsyEy5wb3JjaGxpZ2h0LnYxLlBsb3QSIwoGYm91bmRz",
-            "GAggASgLMhMucG9yY2hsaWdodC52MS5SZWN0EiYKB3BsYXllcnMYCSADKAsy",
-            "FS5wb3JjaGxpZ2h0LnYxLlBsYXllchIrCgppdGVtX3R5cGVzGAogAygLMhcu",
-            "cG9yY2hsaWdodC52MS5JdGVtVHlwZRIsCgpjb250YWluZXJzGAsgAygLMhgu",
-            "cG9yY2hsaWdodC52MS5Db250YWluZXISIgoFaXRlbXMYDCADKAsyEy5wb3Jj",
-            "aGxpZ2h0LnYxLkl0ZW0SJQoGd2FsbGV0GA0gASgLMhUucG9yY2hsaWdodC52",
-            "MS5XYWxsZXQSIgoFc2hvcHMYDiADKAsyEy5wb3JjaGxpZ2h0LnYxLlNob3AS",
-            "IwoEbWFpbBgPIAMoCzIVLnBvcmNobGlnaHQudjEuTGV0dGVyEgsKA21hcBgQ",
-            "IAEoCRITCgttYXBfdmVyc2lvbhgRIAEoCRImCgdzdHJlZXRzGBIgAygLMhUu",
-            "cG9yY2hsaWdodC52MS5TdHJlZXQSKgoJb2JzdGFjbGVzGBMgAygLMhcucG9y",
-            "Y2hsaWdodC52MS5PYnN0YWNsZRIYChBjaGFyYWN0ZXJfcmFkaXVzGBQgASgC",
-            "SgQIAhADSgQIBRAGSgQIBxAIImkKCE9ic3RhY2xlEgkKAXgYASABKAISCQoB",
-            "ehgCIAEoAhIOCgZyYWRpdXMYAyABKAISEgoKaGFsZl93aWR0aBgEIAEoAhIS",
-            "CgpoYWxmX2RlcHRoGAUgASgCEg8KB2hlYWRpbmcYBiABKAIiPAoOT2JzdGFj",
-            "bGVVcGRhdGUSKgoJb2JzdGFjbGVzGAEgAygLMhcucG9yY2hsaWdodC52MS5P",
-            "YnN0YWNsZSIiCgZTdHJlZXQSCgoCaWQYASABKAUSDAoEbmFtZRgCIAEoCSKC",
-            "AQoISXRlbVR5cGUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCgh3ZWln",
-            "aHRfZxgEIAEoAxITCgtkZXNjcmlwdGlvbhgFIAEoCRIRCglzdGFja2FibGUY",
-            "BiABKAgSEQoJcGxhY2VhYmxlGAcgASgISgQIAxAEUgl2b2x1bWVfbWwieAoJ",
-            "Q29udGFpbmVyEgoKAmlkGAEgASgDEioKBGtpbmQYAiABKA4yHC5wb3JjaGxp",
-            "Z2h0LnYxLkNvbnRhaW5lcktpbmQSDAoEbmFtZRgDIAEoCRISCgpjYXBhY2l0",
-            "eV9nGAUgASgDSgQIBBAFUgtjYXBhY2l0eV9tbCJLCgRJdGVtEgoKAmlkGAEg",
-            "ASgDEg8KB3R5cGVfaWQYAiABKAkSEAoIcXVhbnRpdHkYAyABKAMSFAoMY29u",
-            "dGFpbmVyX2lkGAQgASgDIk8KD0ludmVudG9yeVVwZGF0ZRIiCgVpdGVtcxgB",
-            "IAMoCzITLnBvcmNobGlnaHQudjEuSXRlbRIYChByZW1vdmVkX2l0ZW1faWRz",
-            "GAIgAygDIlcKBldhbGxldBIPCgdiYWxhbmNlGAEgASgDEhEKCXJlbnRfb3dl",
-            "ZBgCIAEoAxIUCgxuZXh0X3JlbnRfbXMYAyABKAMSEwoLcmVudF9hbW91bnQY",
-            "BCABKAMi2wEKC1dhbGxldEVudHJ5EgoKAmlkGAEgASgDEg8KB3RpbWVfbXMY",
-            "AiABKAMSLAoEa2luZBgDIAEoDjIeLnBvcmNobGlnaHQudjEuV2FsbGV0RW50",
-            "cnlLaW5kEg4KBmFtb3VudBgEIAEoAxIPCgdiYWxhbmNlGAUgASgDEhMKC2Rl",
-            "c2NyaXB0aW9uGAYgASgJEhQKDGNvdW50ZXJwYXJ0eRgHIAEoCRIPCgd0eXBl",
-            "X2lkGAggASgJEhAKCHF1YW50aXR5GAkgASgDEhIKCnVuaXRfcHJpY2UYCiAB",
-            "KAMiYAoMV2FsbGV0VXBkYXRlEiUKBndhbGxldBgBIAEoCzIVLnBvcmNobGln",
-            "aHQudjEuV2FsbGV0EikKBWVudHJ5GAIgASgLMhoucG9yY2hsaWdodC52MS5X",
-            "YWxsZXRFbnRyeSJdCg1XYWxsZXRKb3VybmFsEisKB2VudHJpZXMYASADKAsy",
-            "Gi5wb3JjaGxpZ2h0LnYxLldhbGxldEVudHJ5EgwKBG1vcmUYAiABKAgSEQoJ",
-            "YmVmb3JlX2lkGAMgASgDIm8KBFNob3ASCgoCaWQYASABKAkSDAoEbmFtZRgC",
-            "IAEoCRIJCgF4GAMgASgCEgkKAXoYBCABKAISDQoFcmVhY2gYBSABKAISKAoG",
-            "b2ZmZXJzGAYgAygLMhgucG9yY2hsaWdodC52MS5TaG9wT2ZmZXIiQwoJU2hv",
-            "cE9mZmVyEg8KB3R5cGVfaWQYASABKAkSEgoKc2VsbF9wcmljZRgCIAEoAxIR",
-            "CglidXlfcHJpY2UYAyABKAMisAEKBkxldHRlchIKCgJpZBgBIAEoAxIRCglm",
-            "cm9tX25hbWUYAiABKAkSFAoMZnJvbV9hZGRyZXNzGAMgASgJEgwKBGJvZHkY",
-            "BCABKAkSEgoKc2VudF9hdF9tcxgFIAEoAxIXCg9kZWxpdmVyZWRfYXRfbXMY",
-            "BiABKAMSDAoEcmVhZBgHIAEoCBIoCgVpdGVtcxgIIAMoCzIZLnBvcmNobGln",
-            "aHQudjEuTGV0dGVySXRlbSIvCgpMZXR0ZXJJdGVtEg8KB3R5cGVfaWQYASAB",
-            "KAkSEAoIcXVhbnRpdHkYAiABKAMiYQoKTWFpbFVwZGF0ZRImCgdsZXR0ZXJz",
-            "GAEgAygLMhUucG9yY2hsaWdodC52MS5MZXR0ZXISGgoScmVtb3ZlZF9sZXR0",
-            "ZXJfaWRzGAIgAygDEg8KB2Fycml2ZWQYAyABKAgiGQoGTm90aWNlEg8KB21l",
-            "c3NhZ2UYASABKAkiOgoEUmVjdBIJCgF4GAEgASgCEgkKAXoYAiABKAISDQoF",
-            "d2lkdGgYAyABKAISDQoFZGVwdGgYBCABKAIiXwoGUGxheWVyEgoKAmlkGAEg",
-            "ASgJEgwKBG5hbWUYAiABKAkSCQoBeBgDIAEoAhIJCgF6GAQgASgCEg8KB2hl",
-            "YWRpbmcYBSABKAISFAoMaG9tZV9wbG90X2lkGAYgASgFIuUCCgRQbG90Eg0K",
-            "BXdpZHRoGAEgASgFEg4KBmhlaWdodBgCIAEoBRIiCgV0aWxlcxgDIAMoCzIT",
-            "LnBvcmNobGlnaHQudjEuVGlsZRIKCgJpZBgEIAEoBRIUCgxob3VzZV9udW1i",
-            "ZXIYBSABKAUSEAoIb3duZXJfaWQYBiABKAkSEgoKb3duZXJfbmFtZRgHIAEo",
-            "CRIOCgZkb29yX3gYDSABKAISDgoGZG9vcl96GA4gASgCEhUKDXN0b3JhZ2Vf",
-            "cmVhY2gYDyABKAISFAoMbWFpbF9mbGFnX3VwGBAgASgIEhQKDG1haWxib3hf",
-            "b3BlbhgRIAEoCBIRCglzdHJlZXRfaWQYEiABKAUSEgoKaG91c2Vfc2l6ZRgT",
-            "IAEoCRIWCg5tYXhfaG91c2Vfc2l6ZRgUIAEoCRISCgpmcm9udF95YXJkGBUg",
-            "ASgFSgQICBAJSgQICRAKSgQIChALSgQICxAMSgQIDBANIlMKBFRpbGUSCQoB",
-            "eBgBIAEoBRIJCgF5GAIgASgFEiEKBGNyb3AYAyABKAsyEy5wb3JjaGxpZ2h0",
-            "LnYxLkNyb3ASEgoKZ2FyZGVuX2JveBgEIAEoCCJoCgRDcm9wEgwKBGtpbmQY",
-            "ASABKAkSJwoFc3RhZ2UYAiABKA4yGC5wb3JjaGxpZ2h0LnYxLkNyb3BTdGFn",
-            "ZRIVCg1wbGFudGVkX2F0X21zGAMgASgDEhIKCnJpcGVfYXRfbXMYBCABKAMi",
-            "WAoKVGlsZVVwZGF0ZRIWCg5zZXJ2ZXJfdGltZV9tcxgBIAEoAxIhCgR0aWxl",
-            "GAIgASgLMhMucG9yY2hsaWdodC52MS5UaWxlEg8KB3Bsb3RfaWQYAyABKAUi",
-            "RwoKUGxvdFVwZGF0ZRIWCg5zZXJ2ZXJfdGltZV9tcxgBIAEoAxIhCgRwbG90",
-            "GAIgASgLMhMucG9yY2hsaWdodC52MS5QbG90IjUKDFBsYXllckpvaW5lZBIl",
-            "CgZwbGF5ZXIYASABKAsyFS5wb3JjaGxpZ2h0LnYxLlBsYXllciIfCgpQbGF5",
-            "ZXJMZWZ0EhEKCXBsYXllcl9pZBgBIAEoCSJHCgtQbGF5ZXJNb3ZlZBIRCglw",
-            "bGF5ZXJfaWQYASABKAkSCQoBeBgCIAEoAhIJCgF6GAMgASgCEg8KB2hlYWRp",
-            "bmcYBCABKAIiLwoMUGxheWVyRW1vdGVkEhEKCXBsYXllcl9pZBgBIAEoCRIM",
-            "CgRuYW1lGAIgASgJIhgKBUVycm9yEg8KB21lc3NhZ2UYASABKAkqbgoNQ29u",
-            "dGFpbmVyS2luZBIeChpDT05UQUlORVJfS0lORF9VTlNQRUNJRklFRBAAEhsK",
-            "F0NPTlRBSU5FUl9LSU5EX0JBQ0tQQUNLEAESIAocQ09OVEFJTkVSX0tJTkRf",
-            "SE9VU0VfU1RPUkFHRRACKrIBCg9XYWxsZXRFbnRyeUtpbmQSIQodV0FMTEVU",
-            "X0VOVFJZX0tJTkRfVU5TUEVDSUZJRUQQABIkCiBXQUxMRVRfRU5UUllfS0lO",
-            "RF9TVEFSVElOR19GVU5EUxABEh4KGldBTExFVF9FTlRSWV9LSU5EX1BVUkNI",
-            "QVNFEAISGgoWV0FMTEVUX0VOVFJZX0tJTkRfU0FMRRADEhoKFldBTExFVF9F",
-            "TlRSWV9LSU5EX1JFTlQQBCqAAQoJQ3JvcFN0YWdlEhoKFkNST1BfU1RBR0Vf",
-            "VU5TUEVDSUZJRUQQABITCg9DUk9QX1NUQUdFX1NFRUQQARIVChFDUk9QX1NU",
-            "QUdFX1NQUk9VVBACEhYKEkNST1BfU1RBR0VfR1JPV0lORxADEhMKD0NST1Bf",
-            "U1RBR0VfUklQRRAEQkpaMmdpdGh1Yi5jb20vaGV5aXRzbWRyL3BvcmNobGln",
-            "aHQvc2VydmVyL2ludGVybmFsL3BiqgITUG9yY2hsaWdodC5Qcm90b2NvbGIG",
-            "cHJvdG8z"));
+            "EiUKBWVtb3RlGBEgASgLMhQucG9yY2hsaWdodC52MS5FbW90ZUgAEjAKC2Vu",
+            "dGVyX2hvdXNlGBIgASgLMhkucG9yY2hsaWdodC52MS5FbnRlckhvdXNlSAAS",
+            "MAoLbGVhdmVfaG91c2UYEyABKAsyGS5wb3JjaGxpZ2h0LnYxLkxlYXZlSG91",
+            "c2VIAEIFCgNtc2cikwYKDVNlcnZlck1lc3NhZ2USKQoHd2VsY29tZRgBIAEo",
+            "CzIWLnBvcmNobGlnaHQudjEuV2VsY29tZUgAEjAKC3RpbGVfdXBkYXRlGAIg",
+            "ASgLMhkucG9yY2hsaWdodC52MS5UaWxlVXBkYXRlSAASJQoFZXJyb3IYAyAB",
+            "KAsyFC5wb3JjaGxpZ2h0LnYxLkVycm9ySAASMAoLcGxvdF91cGRhdGUYBCAB",
+            "KAsyGS5wb3JjaGxpZ2h0LnYxLlBsb3RVcGRhdGVIABI0Cg1wbGF5ZXJfam9p",
+            "bmVkGAUgASgLMhsucG9yY2hsaWdodC52MS5QbGF5ZXJKb2luZWRIABIwCgtw",
+            "bGF5ZXJfbGVmdBgGIAEoCzIZLnBvcmNobGlnaHQudjEuUGxheWVyTGVmdEgA",
+            "EjIKDHBsYXllcl9tb3ZlZBgHIAEoCzIaLnBvcmNobGlnaHQudjEuUGxheWVy",
+            "TW92ZWRIABI6ChBpbnZlbnRvcnlfdXBkYXRlGAggASgLMh4ucG9yY2hsaWdo",
+            "dC52MS5JbnZlbnRvcnlVcGRhdGVIABI0Cg13YWxsZXRfdXBkYXRlGAkgASgL",
+            "MhsucG9yY2hsaWdodC52MS5XYWxsZXRVcGRhdGVIABI2Cg53YWxsZXRfam91",
+            "cm5hbBgKIAEoCzIcLnBvcmNobGlnaHQudjEuV2FsbGV0Sm91cm5hbEgAEicK",
+            "Bm5vdGljZRgLIAEoCzIVLnBvcmNobGlnaHQudjEuTm90aWNlSAASMAoLbWFp",
+            "bF91cGRhdGUYDCABKAsyGS5wb3JjaGxpZ2h0LnYxLk1haWxVcGRhdGVIABI0",
+            "Cg1wbGF5ZXJfZW1vdGVkGA0gASgLMhsucG9yY2hsaWdodC52MS5QbGF5ZXJF",
+            "bW90ZWRIABI4Cg9vYnN0YWNsZV91cGRhdGUYDiABKAsyHS5wb3JjaGxpZ2h0",
+            "LnYxLk9ic3RhY2xlVXBkYXRlSAASNAoNcGxheWVyX2luc2lkZRgPIAEoCzIb",
+            "LnBvcmNobGlnaHQudjEuUGxheWVySW5zaWRlSABCBQoDbXNnIj4KBEpvaW4S",
+            "EwoLcGxheWVyX25hbWUYASABKAkSEwoJZGV2X3Rva2VuGAIgASgJSABCDAoK",
+            "Y3JlZGVudGlhbCJFCglQbGFudFNlZWQSCQoBeBgBIAEoBRIJCgF5GAIgASgF",
+            "EhEKCWNyb3Bfa2luZBgDIAEoCRIPCgdwbG90X2lkGAQgASgFIjAKB0hhcnZl",
+            "c3QSCQoBeBgBIAEoBRIJCgF5GAIgASgFEg8KB3Bsb3RfaWQYAyABKAUiNwoO",
+            "UGxhY2VHYXJkZW5Cb3gSDwoHcGxvdF9pZBgBIAEoBRIJCgF4GAIgASgFEgkK",
+            "AXkYAyABKAUiOAoPUGlja1VwR2FyZGVuQm94Eg8KB3Bsb3RfaWQYASABKAUS",
+            "CQoBeBgCIAEoBRIJCgF5GAMgASgFIi0KBE1vdmUSCQoBeBgBIAEoAhIJCgF6",
+            "GAIgASgCEg8KB2hlYWRpbmcYAyABKAIiFQoFRW1vdGUSDAoEbmFtZRgBIAEo",
+            "CSIdCgpFbnRlckhvdXNlEg8KB3Bsb3RfaWQYASABKAUiHQoKTGVhdmVIb3Vz",
+            "ZRIPCgdoZWFkaW5nGAEgASgCIlwKCE1vdmVJdGVtEg8KB2l0ZW1faWQYASAB",
+            "KAMSEAoIcXVhbnRpdHkYAiABKAMSFwoPdG9fY29udGFpbmVyX2lkGAMgASgD",
+            "EhQKDGludG9faXRlbV9pZBgEIAEoAyIgCghTdGFja0FsbBIUCgxjb250YWlu",
+            "ZXJfaWQYASABKAMiPQoHQnV5SXRlbRIPCgdzaG9wX2lkGAEgASgJEg8KB3R5",
+            "cGVfaWQYAiABKAkSEAoIcXVhbnRpdHkYAyABKAMiPgoIU2VsbEl0ZW0SDwoH",
+            "c2hvcF9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgDEhAKCHF1YW50aXR5GAMg",
+            "ASgDIjQKEEdldFdhbGxldEpvdXJuYWwSEQoJYmVmb3JlX2lkGAEgASgDEg0K",
+            "BWxpbWl0GAIgASgFInUKCFNlbmRNYWlsEhcKD3RvX2hvdXNlX251bWJlchgB",
+            "IAEoBRIMCgRib2R5GAIgASgJEiwKBWl0ZW1zGAMgAygLMh0ucG9yY2hsaWdo",
+            "dC52MS5NYWlsQXR0YWNobWVudBIUCgx0b19zdHJlZXRfaWQYBCABKAUiMwoO",
+            "TWFpbEF0dGFjaG1lbnQSDwoHaXRlbV9pZBgBIAEoAxIQCghxdWFudGl0eRgC",
+            "IAEoAyIfCgpPcGVuTGV0dGVyEhEKCWxldHRlcl9pZBgBIAEoAyIkCg9UYWtl",
+            "TGV0dGVySXRlbXMSEQoJbGV0dGVyX2lkGAEgASgDIiEKDERlbGV0ZUxldHRl",
+            "chIRCglsZXR0ZXJfaWQYASABKAMiGgoKVXNlTWFpbGJveBIMCgRvcGVuGAEg",
+            "ASgIIswECgdXZWxjb21lEhYKDnNlcnZlcl90aW1lX21zGAEgASgDEhEKCXBs",
+            "YXllcl9pZBgDIAEoCRIUCgxob21lX3Bsb3RfaWQYBCABKAUSIgoFcGxvdHMY",
+            "BiADKAsyEy5wb3JjaGxpZ2h0LnYxLlBsb3QSIwoGYm91bmRzGAggASgLMhMu",
+            "cG9yY2hsaWdodC52MS5SZWN0EiYKB3BsYXllcnMYCSADKAsyFS5wb3JjaGxp",
+            "Z2h0LnYxLlBsYXllchIrCgppdGVtX3R5cGVzGAogAygLMhcucG9yY2hsaWdo",
+            "dC52MS5JdGVtVHlwZRIsCgpjb250YWluZXJzGAsgAygLMhgucG9yY2hsaWdo",
+            "dC52MS5Db250YWluZXISIgoFaXRlbXMYDCADKAsyEy5wb3JjaGxpZ2h0LnYx",
+            "Lkl0ZW0SJQoGd2FsbGV0GA0gASgLMhUucG9yY2hsaWdodC52MS5XYWxsZXQS",
+            "IgoFc2hvcHMYDiADKAsyEy5wb3JjaGxpZ2h0LnYxLlNob3ASIwoEbWFpbBgP",
+            "IAMoCzIVLnBvcmNobGlnaHQudjEuTGV0dGVyEgsKA21hcBgQIAEoCRITCgtt",
+            "YXBfdmVyc2lvbhgRIAEoCRImCgdzdHJlZXRzGBIgAygLMhUucG9yY2hsaWdo",
+            "dC52MS5TdHJlZXQSKgoJb2JzdGFjbGVzGBMgAygLMhcucG9yY2hsaWdodC52",
+            "MS5PYnN0YWNsZRIYChBjaGFyYWN0ZXJfcmFkaXVzGBQgASgCSgQIAhADSgQI",
+            "BRAGSgQIBxAIImkKCE9ic3RhY2xlEgkKAXgYASABKAISCQoBehgCIAEoAhIO",
+            "CgZyYWRpdXMYAyABKAISEgoKaGFsZl93aWR0aBgEIAEoAhISCgpoYWxmX2Rl",
+            "cHRoGAUgASgCEg8KB2hlYWRpbmcYBiABKAIiPAoOT2JzdGFjbGVVcGRhdGUS",
+            "KgoJb2JzdGFjbGVzGAEgAygLMhcucG9yY2hsaWdodC52MS5PYnN0YWNsZSIi",
+            "CgZTdHJlZXQSCgoCaWQYASABKAUSDAoEbmFtZRgCIAEoCSKCAQoISXRlbVR5",
+            "cGUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCgh3ZWlnaHRfZxgEIAEo",
+            "AxITCgtkZXNjcmlwdGlvbhgFIAEoCRIRCglzdGFja2FibGUYBiABKAgSEQoJ",
+            "cGxhY2VhYmxlGAcgASgISgQIAxAEUgl2b2x1bWVfbWwieAoJQ29udGFpbmVy",
+            "EgoKAmlkGAEgASgDEioKBGtpbmQYAiABKA4yHC5wb3JjaGxpZ2h0LnYxLkNv",
+            "bnRhaW5lcktpbmQSDAoEbmFtZRgDIAEoCRISCgpjYXBhY2l0eV9nGAUgASgD",
+            "SgQIBBAFUgtjYXBhY2l0eV9tbCJLCgRJdGVtEgoKAmlkGAEgASgDEg8KB3R5",
+            "cGVfaWQYAiABKAkSEAoIcXVhbnRpdHkYAyABKAMSFAoMY29udGFpbmVyX2lk",
+            "GAQgASgDIk8KD0ludmVudG9yeVVwZGF0ZRIiCgVpdGVtcxgBIAMoCzITLnBv",
+            "cmNobGlnaHQudjEuSXRlbRIYChByZW1vdmVkX2l0ZW1faWRzGAIgAygDIlcK",
+            "BldhbGxldBIPCgdiYWxhbmNlGAEgASgDEhEKCXJlbnRfb3dlZBgCIAEoAxIU",
+            "CgxuZXh0X3JlbnRfbXMYAyABKAMSEwoLcmVudF9hbW91bnQYBCABKAMi2wEK",
+            "C1dhbGxldEVudHJ5EgoKAmlkGAEgASgDEg8KB3RpbWVfbXMYAiABKAMSLAoE",
+            "a2luZBgDIAEoDjIeLnBvcmNobGlnaHQudjEuV2FsbGV0RW50cnlLaW5kEg4K",
+            "BmFtb3VudBgEIAEoAxIPCgdiYWxhbmNlGAUgASgDEhMKC2Rlc2NyaXB0aW9u",
+            "GAYgASgJEhQKDGNvdW50ZXJwYXJ0eRgHIAEoCRIPCgd0eXBlX2lkGAggASgJ",
+            "EhAKCHF1YW50aXR5GAkgASgDEhIKCnVuaXRfcHJpY2UYCiABKAMiYAoMV2Fs",
+            "bGV0VXBkYXRlEiUKBndhbGxldBgBIAEoCzIVLnBvcmNobGlnaHQudjEuV2Fs",
+            "bGV0EikKBWVudHJ5GAIgASgLMhoucG9yY2hsaWdodC52MS5XYWxsZXRFbnRy",
+            "eSJdCg1XYWxsZXRKb3VybmFsEisKB2VudHJpZXMYASADKAsyGi5wb3JjaGxp",
+            "Z2h0LnYxLldhbGxldEVudHJ5EgwKBG1vcmUYAiABKAgSEQoJYmVmb3JlX2lk",
+            "GAMgASgDIm8KBFNob3ASCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIJCgF4",
+            "GAMgASgCEgkKAXoYBCABKAISDQoFcmVhY2gYBSABKAISKAoGb2ZmZXJzGAYg",
+            "AygLMhgucG9yY2hsaWdodC52MS5TaG9wT2ZmZXIiQwoJU2hvcE9mZmVyEg8K",
+            "B3R5cGVfaWQYASABKAkSEgoKc2VsbF9wcmljZRgCIAEoAxIRCglidXlfcHJp",
+            "Y2UYAyABKAMisAEKBkxldHRlchIKCgJpZBgBIAEoAxIRCglmcm9tX25hbWUY",
+            "AiABKAkSFAoMZnJvbV9hZGRyZXNzGAMgASgJEgwKBGJvZHkYBCABKAkSEgoK",
+            "c2VudF9hdF9tcxgFIAEoAxIXCg9kZWxpdmVyZWRfYXRfbXMYBiABKAMSDAoE",
+            "cmVhZBgHIAEoCBIoCgVpdGVtcxgIIAMoCzIZLnBvcmNobGlnaHQudjEuTGV0",
+            "dGVySXRlbSIvCgpMZXR0ZXJJdGVtEg8KB3R5cGVfaWQYASABKAkSEAoIcXVh",
+            "bnRpdHkYAiABKAMiYQoKTWFpbFVwZGF0ZRImCgdsZXR0ZXJzGAEgAygLMhUu",
+            "cG9yY2hsaWdodC52MS5MZXR0ZXISGgoScmVtb3ZlZF9sZXR0ZXJfaWRzGAIg",
+            "AygDEg8KB2Fycml2ZWQYAyABKAgiGQoGTm90aWNlEg8KB21lc3NhZ2UYASAB",
+            "KAkiOgoEUmVjdBIJCgF4GAEgASgCEgkKAXoYAiABKAISDQoFd2lkdGgYAyAB",
+            "KAISDQoFZGVwdGgYBCABKAIidwoGUGxheWVyEgoKAmlkGAEgASgJEgwKBG5h",
+            "bWUYAiABKAkSCQoBeBgDIAEoAhIJCgF6GAQgASgCEg8KB2hlYWRpbmcYBSAB",
+            "KAISFAoMaG9tZV9wbG90X2lkGAYgASgFEhYKDmluc2lkZV9wbG90X2lkGAcg",
+            "ASgFIuUCCgRQbG90Eg0KBXdpZHRoGAEgASgFEg4KBmhlaWdodBgCIAEoBRIi",
+            "CgV0aWxlcxgDIAMoCzITLnBvcmNobGlnaHQudjEuVGlsZRIKCgJpZBgEIAEo",
+            "BRIUCgxob3VzZV9udW1iZXIYBSABKAUSEAoIb3duZXJfaWQYBiABKAkSEgoK",
+            "b3duZXJfbmFtZRgHIAEoCRIOCgZkb29yX3gYDSABKAISDgoGZG9vcl96GA4g",
+            "ASgCEhUKDXN0b3JhZ2VfcmVhY2gYDyABKAISFAoMbWFpbF9mbGFnX3VwGBAg",
+            "ASgIEhQKDG1haWxib3hfb3BlbhgRIAEoCBIRCglzdHJlZXRfaWQYEiABKAUS",
+            "EgoKaG91c2Vfc2l6ZRgTIAEoCRIWCg5tYXhfaG91c2Vfc2l6ZRgUIAEoCRIS",
+            "Cgpmcm9udF95YXJkGBUgASgFSgQICBAJSgQICRAKSgQIChALSgQICxAMSgQI",
+            "DBANIlMKBFRpbGUSCQoBeBgBIAEoBRIJCgF5GAIgASgFEiEKBGNyb3AYAyAB",
+            "KAsyEy5wb3JjaGxpZ2h0LnYxLkNyb3ASEgoKZ2FyZGVuX2JveBgEIAEoCCJo",
+            "CgRDcm9wEgwKBGtpbmQYASABKAkSJwoFc3RhZ2UYAiABKA4yGC5wb3JjaGxp",
+            "Z2h0LnYxLkNyb3BTdGFnZRIVCg1wbGFudGVkX2F0X21zGAMgASgDEhIKCnJp",
+            "cGVfYXRfbXMYBCABKAMiWAoKVGlsZVVwZGF0ZRIWCg5zZXJ2ZXJfdGltZV9t",
+            "cxgBIAEoAxIhCgR0aWxlGAIgASgLMhMucG9yY2hsaWdodC52MS5UaWxlEg8K",
+            "B3Bsb3RfaWQYAyABKAUiRwoKUGxvdFVwZGF0ZRIWCg5zZXJ2ZXJfdGltZV9t",
+            "cxgBIAEoAxIhCgRwbG90GAIgASgLMhMucG9yY2hsaWdodC52MS5QbG90IjUK",
+            "DFBsYXllckpvaW5lZBIlCgZwbGF5ZXIYASABKAsyFS5wb3JjaGxpZ2h0LnYx",
+            "LlBsYXllciIfCgpQbGF5ZXJMZWZ0EhEKCXBsYXllcl9pZBgBIAEoCSJHCgtQ",
+            "bGF5ZXJNb3ZlZBIRCglwbGF5ZXJfaWQYASABKAkSCQoBeBgCIAEoAhIJCgF6",
+            "GAMgASgCEg8KB2hlYWRpbmcYBCABKAIiMgoMUGxheWVySW5zaWRlEhEKCXBs",
+            "YXllcl9pZBgBIAEoCRIPCgdwbG90X2lkGAIgASgFIi8KDFBsYXllckVtb3Rl",
+            "ZBIRCglwbGF5ZXJfaWQYASABKAkSDAoEbmFtZRgCIAEoCSIYCgVFcnJvchIP",
+            "CgdtZXNzYWdlGAEgASgJKm4KDUNvbnRhaW5lcktpbmQSHgoaQ09OVEFJTkVS",
+            "X0tJTkRfVU5TUEVDSUZJRUQQABIbChdDT05UQUlORVJfS0lORF9CQUNLUEFD",
+            "SxABEiAKHENPTlRBSU5FUl9LSU5EX0hPVVNFX1NUT1JBR0UQAiqyAQoPV2Fs",
+            "bGV0RW50cnlLaW5kEiEKHVdBTExFVF9FTlRSWV9LSU5EX1VOU1BFQ0lGSUVE",
+            "EAASJAogV0FMTEVUX0VOVFJZX0tJTkRfU1RBUlRJTkdfRlVORFMQARIeChpX",
+            "QUxMRVRfRU5UUllfS0lORF9QVVJDSEFTRRACEhoKFldBTExFVF9FTlRSWV9L",
+            "SU5EX1NBTEUQAxIaChZXQUxMRVRfRU5UUllfS0lORF9SRU5UEAQqgAEKCUNy",
+            "b3BTdGFnZRIaChZDUk9QX1NUQUdFX1VOU1BFQ0lGSUVEEAASEwoPQ1JPUF9T",
+            "VEFHRV9TRUVEEAESFQoRQ1JPUF9TVEFHRV9TUFJPVVQQAhIWChJDUk9QX1NU",
+            "QUdFX0dST1dJTkcQAxITCg9DUk9QX1NUQUdFX1JJUEUQBEJKWjJnaXRodWIu",
+            "Y29tL2hleWl0c21kci9wb3JjaGxpZ2h0L3NlcnZlci9pbnRlcm5hbC9wYqoC",
+            "E1BvcmNobGlnaHQuUHJvdG9jb2xiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Porchlight.Protocol.ContainerKind), typeof(global::Porchlight.Protocol.WalletEntryKind), typeof(global::Porchlight.Protocol.CropStage), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ClientMessage), global::Porchlight.Protocol.ClientMessage.Parser, new[]{ "Join", "PlantSeed", "Harvest", "Move", "MoveItem", "StackAll", "BuyItem", "SellItem", "GetWalletJournal", "SendMail", "OpenLetter", "TakeLetterItems", "DeleteLetter", "UseMailbox", "PlaceGardenBox", "PickUpGardenBox", "Emote" }, new[]{ "Msg" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ServerMessage), global::Porchlight.Protocol.ServerMessage.Parser, new[]{ "Welcome", "TileUpdate", "Error", "PlotUpdate", "PlayerJoined", "PlayerLeft", "PlayerMoved", "InventoryUpdate", "WalletUpdate", "WalletJournal", "Notice", "MailUpdate", "PlayerEmoted", "ObstacleUpdate" }, new[]{ "Msg" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ClientMessage), global::Porchlight.Protocol.ClientMessage.Parser, new[]{ "Join", "PlantSeed", "Harvest", "Move", "MoveItem", "StackAll", "BuyItem", "SellItem", "GetWalletJournal", "SendMail", "OpenLetter", "TakeLetterItems", "DeleteLetter", "UseMailbox", "PlaceGardenBox", "PickUpGardenBox", "Emote", "EnterHouse", "LeaveHouse" }, new[]{ "Msg" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ServerMessage), global::Porchlight.Protocol.ServerMessage.Parser, new[]{ "Welcome", "TileUpdate", "Error", "PlotUpdate", "PlayerJoined", "PlayerLeft", "PlayerMoved", "InventoryUpdate", "WalletUpdate", "WalletJournal", "Notice", "MailUpdate", "PlayerEmoted", "ObstacleUpdate", "PlayerInside" }, new[]{ "Msg" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Join), global::Porchlight.Protocol.Join.Parser, new[]{ "PlayerName", "DevToken" }, new[]{ "Credential" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlantSeed), global::Porchlight.Protocol.PlantSeed.Parser, new[]{ "X", "Y", "CropKind", "PlotId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Harvest), global::Porchlight.Protocol.Harvest.Parser, new[]{ "X", "Y", "PlotId" }, null, null, null, null),
@@ -181,6 +187,8 @@ namespace Porchlight.Protocol {
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PickUpGardenBox), global::Porchlight.Protocol.PickUpGardenBox.Parser, new[]{ "PlotId", "X", "Y" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Move), global::Porchlight.Protocol.Move.Parser, new[]{ "X", "Z", "Heading" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Emote), global::Porchlight.Protocol.Emote.Parser, new[]{ "Name" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.EnterHouse), global::Porchlight.Protocol.EnterHouse.Parser, new[]{ "PlotId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.LeaveHouse), global::Porchlight.Protocol.LeaveHouse.Parser, new[]{ "Heading" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.MoveItem), global::Porchlight.Protocol.MoveItem.Parser, new[]{ "ItemId", "Quantity", "ToContainerId", "IntoItemId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.StackAll), global::Porchlight.Protocol.StackAll.Parser, new[]{ "ContainerId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.BuyItem), global::Porchlight.Protocol.BuyItem.Parser, new[]{ "ShopId", "TypeId", "Quantity" }, null, null, null, null),
@@ -211,7 +219,7 @@ namespace Porchlight.Protocol {
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.MailUpdate), global::Porchlight.Protocol.MailUpdate.Parser, new[]{ "Letters", "RemovedLetterIds", "Arrived" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Notice), global::Porchlight.Protocol.Notice.Parser, new[]{ "Message" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Rect), global::Porchlight.Protocol.Rect.Parser, new[]{ "X", "Z", "Width", "Depth" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Player), global::Porchlight.Protocol.Player.Parser, new[]{ "Id", "Name", "X", "Z", "Heading", "HomePlotId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Player), global::Porchlight.Protocol.Player.Parser, new[]{ "Id", "Name", "X", "Z", "Heading", "HomePlotId", "InsidePlotId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Plot), global::Porchlight.Protocol.Plot.Parser, new[]{ "Width", "Height", "Tiles", "Id", "HouseNumber", "OwnerId", "OwnerName", "DoorX", "DoorZ", "StorageReach", "MailFlagUp", "MailboxOpen", "StreetId", "HouseSize", "MaxHouseSize", "FrontYard" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Tile), global::Porchlight.Protocol.Tile.Parser, new[]{ "X", "Y", "Crop", "GardenBox" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Crop), global::Porchlight.Protocol.Crop.Parser, new[]{ "Kind", "Stage", "PlantedAtMs", "RipeAtMs" }, null, null, null, null),
@@ -220,6 +228,7 @@ namespace Porchlight.Protocol {
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlayerJoined), global::Porchlight.Protocol.PlayerJoined.Parser, new[]{ "Player" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlayerLeft), global::Porchlight.Protocol.PlayerLeft.Parser, new[]{ "PlayerId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlayerMoved), global::Porchlight.Protocol.PlayerMoved.Parser, new[]{ "PlayerId", "X", "Z", "Heading" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlayerInside), global::Porchlight.Protocol.PlayerInside.Parser, new[]{ "PlayerId", "PlotId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlayerEmoted), global::Porchlight.Protocol.PlayerEmoted.Parser, new[]{ "PlayerId", "Name" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Error), global::Porchlight.Protocol.Error.Parser, new[]{ "Message" }, null, null, null, null)
           }));
@@ -345,6 +354,12 @@ namespace Porchlight.Protocol {
           break;
         case MsgOneofCase.Emote:
           Emote = other.Emote.Clone();
+          break;
+        case MsgOneofCase.EnterHouse:
+          EnterHouse = other.EnterHouse.Clone();
+          break;
+        case MsgOneofCase.LeaveHouse:
+          LeaveHouse = other.LeaveHouse.Clone();
           break;
       }
 
@@ -561,6 +576,30 @@ namespace Porchlight.Protocol {
       }
     }
 
+    /// <summary>Field number for the "enter_house" field.</summary>
+    public const int EnterHouseFieldNumber = 18;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.EnterHouse EnterHouse {
+      get { return msgCase_ == MsgOneofCase.EnterHouse ? (global::Porchlight.Protocol.EnterHouse) msg_ : null; }
+      set {
+        msg_ = value;
+        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.EnterHouse;
+      }
+    }
+
+    /// <summary>Field number for the "leave_house" field.</summary>
+    public const int LeaveHouseFieldNumber = 19;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.LeaveHouse LeaveHouse {
+      get { return msgCase_ == MsgOneofCase.LeaveHouse ? (global::Porchlight.Protocol.LeaveHouse) msg_ : null; }
+      set {
+        msg_ = value;
+        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.LeaveHouse;
+      }
+    }
+
     private object msg_;
     /// <summary>Enum of possible cases for the "msg" oneof.</summary>
     public enum MsgOneofCase {
@@ -582,6 +621,8 @@ namespace Porchlight.Protocol {
       PlaceGardenBox = 15,
       PickUpGardenBox = 16,
       Emote = 17,
+      EnterHouse = 18,
+      LeaveHouse = 19,
     }
     private MsgOneofCase msgCase_ = MsgOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -629,6 +670,8 @@ namespace Porchlight.Protocol {
       if (!object.Equals(PlaceGardenBox, other.PlaceGardenBox)) return false;
       if (!object.Equals(PickUpGardenBox, other.PickUpGardenBox)) return false;
       if (!object.Equals(Emote, other.Emote)) return false;
+      if (!object.Equals(EnterHouse, other.EnterHouse)) return false;
+      if (!object.Equals(LeaveHouse, other.LeaveHouse)) return false;
       if (MsgCase != other.MsgCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -654,6 +697,8 @@ namespace Porchlight.Protocol {
       if (msgCase_ == MsgOneofCase.PlaceGardenBox) hash ^= PlaceGardenBox.GetHashCode();
       if (msgCase_ == MsgOneofCase.PickUpGardenBox) hash ^= PickUpGardenBox.GetHashCode();
       if (msgCase_ == MsgOneofCase.Emote) hash ^= Emote.GetHashCode();
+      if (msgCase_ == MsgOneofCase.EnterHouse) hash ^= EnterHouse.GetHashCode();
+      if (msgCase_ == MsgOneofCase.LeaveHouse) hash ^= LeaveHouse.GetHashCode();
       hash ^= (int) msgCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -741,6 +786,14 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(138, 1);
         output.WriteMessage(Emote);
       }
+      if (msgCase_ == MsgOneofCase.EnterHouse) {
+        output.WriteRawTag(146, 1);
+        output.WriteMessage(EnterHouse);
+      }
+      if (msgCase_ == MsgOneofCase.LeaveHouse) {
+        output.WriteRawTag(154, 1);
+        output.WriteMessage(LeaveHouse);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -819,6 +872,14 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(138, 1);
         output.WriteMessage(Emote);
       }
+      if (msgCase_ == MsgOneofCase.EnterHouse) {
+        output.WriteRawTag(146, 1);
+        output.WriteMessage(EnterHouse);
+      }
+      if (msgCase_ == MsgOneofCase.LeaveHouse) {
+        output.WriteRawTag(154, 1);
+        output.WriteMessage(LeaveHouse);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -879,6 +940,12 @@ namespace Porchlight.Protocol {
       }
       if (msgCase_ == MsgOneofCase.Emote) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(Emote);
+      }
+      if (msgCase_ == MsgOneofCase.EnterHouse) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(EnterHouse);
+      }
+      if (msgCase_ == MsgOneofCase.LeaveHouse) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(LeaveHouse);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -994,6 +1061,18 @@ namespace Porchlight.Protocol {
             Emote = new global::Porchlight.Protocol.Emote();
           }
           Emote.MergeFrom(other.Emote);
+          break;
+        case MsgOneofCase.EnterHouse:
+          if (EnterHouse == null) {
+            EnterHouse = new global::Porchlight.Protocol.EnterHouse();
+          }
+          EnterHouse.MergeFrom(other.EnterHouse);
+          break;
+        case MsgOneofCase.LeaveHouse:
+          if (LeaveHouse == null) {
+            LeaveHouse = new global::Porchlight.Protocol.LeaveHouse();
+          }
+          LeaveHouse.MergeFrom(other.LeaveHouse);
           break;
       }
 
@@ -1169,6 +1248,24 @@ namespace Porchlight.Protocol {
             Emote = subBuilder;
             break;
           }
+          case 146: {
+            global::Porchlight.Protocol.EnterHouse subBuilder = new global::Porchlight.Protocol.EnterHouse();
+            if (msgCase_ == MsgOneofCase.EnterHouse) {
+              subBuilder.MergeFrom(EnterHouse);
+            }
+            input.ReadMessage(subBuilder);
+            EnterHouse = subBuilder;
+            break;
+          }
+          case 154: {
+            global::Porchlight.Protocol.LeaveHouse subBuilder = new global::Porchlight.Protocol.LeaveHouse();
+            if (msgCase_ == MsgOneofCase.LeaveHouse) {
+              subBuilder.MergeFrom(LeaveHouse);
+            }
+            input.ReadMessage(subBuilder);
+            LeaveHouse = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -1341,6 +1438,24 @@ namespace Porchlight.Protocol {
             Emote = subBuilder;
             break;
           }
+          case 146: {
+            global::Porchlight.Protocol.EnterHouse subBuilder = new global::Porchlight.Protocol.EnterHouse();
+            if (msgCase_ == MsgOneofCase.EnterHouse) {
+              subBuilder.MergeFrom(EnterHouse);
+            }
+            input.ReadMessage(subBuilder);
+            EnterHouse = subBuilder;
+            break;
+          }
+          case 154: {
+            global::Porchlight.Protocol.LeaveHouse subBuilder = new global::Porchlight.Protocol.LeaveHouse();
+            if (msgCase_ == MsgOneofCase.LeaveHouse) {
+              subBuilder.MergeFrom(LeaveHouse);
+            }
+            input.ReadMessage(subBuilder);
+            LeaveHouse = subBuilder;
+            break;
+          }
         }
       }
     }
@@ -1425,6 +1540,9 @@ namespace Porchlight.Protocol {
           break;
         case MsgOneofCase.ObstacleUpdate:
           ObstacleUpdate = other.ObstacleUpdate.Clone();
+          break;
+        case MsgOneofCase.PlayerInside:
+          PlayerInside = other.PlayerInside.Clone();
           break;
       }
 
@@ -1605,6 +1723,18 @@ namespace Porchlight.Protocol {
       }
     }
 
+    /// <summary>Field number for the "player_inside" field.</summary>
+    public const int PlayerInsideFieldNumber = 15;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Porchlight.Protocol.PlayerInside PlayerInside {
+      get { return msgCase_ == MsgOneofCase.PlayerInside ? (global::Porchlight.Protocol.PlayerInside) msg_ : null; }
+      set {
+        msg_ = value;
+        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.PlayerInside;
+      }
+    }
+
     private object msg_;
     /// <summary>Enum of possible cases for the "msg" oneof.</summary>
     public enum MsgOneofCase {
@@ -1623,6 +1753,7 @@ namespace Porchlight.Protocol {
       MailUpdate = 12,
       PlayerEmoted = 13,
       ObstacleUpdate = 14,
+      PlayerInside = 15,
     }
     private MsgOneofCase msgCase_ = MsgOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1667,6 +1798,7 @@ namespace Porchlight.Protocol {
       if (!object.Equals(MailUpdate, other.MailUpdate)) return false;
       if (!object.Equals(PlayerEmoted, other.PlayerEmoted)) return false;
       if (!object.Equals(ObstacleUpdate, other.ObstacleUpdate)) return false;
+      if (!object.Equals(PlayerInside, other.PlayerInside)) return false;
       if (MsgCase != other.MsgCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -1689,6 +1821,7 @@ namespace Porchlight.Protocol {
       if (msgCase_ == MsgOneofCase.MailUpdate) hash ^= MailUpdate.GetHashCode();
       if (msgCase_ == MsgOneofCase.PlayerEmoted) hash ^= PlayerEmoted.GetHashCode();
       if (msgCase_ == MsgOneofCase.ObstacleUpdate) hash ^= ObstacleUpdate.GetHashCode();
+      if (msgCase_ == MsgOneofCase.PlayerInside) hash ^= PlayerInside.GetHashCode();
       hash ^= (int) msgCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -1764,6 +1897,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(114);
         output.WriteMessage(ObstacleUpdate);
       }
+      if (msgCase_ == MsgOneofCase.PlayerInside) {
+        output.WriteRawTag(122);
+        output.WriteMessage(PlayerInside);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1830,6 +1967,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(114);
         output.WriteMessage(ObstacleUpdate);
       }
+      if (msgCase_ == MsgOneofCase.PlayerInside) {
+        output.WriteRawTag(122);
+        output.WriteMessage(PlayerInside);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1881,6 +2022,9 @@ namespace Porchlight.Protocol {
       }
       if (msgCase_ == MsgOneofCase.ObstacleUpdate) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(ObstacleUpdate);
+      }
+      if (msgCase_ == MsgOneofCase.PlayerInside) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PlayerInside);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1978,6 +2122,12 @@ namespace Porchlight.Protocol {
             ObstacleUpdate = new global::Porchlight.Protocol.ObstacleUpdate();
           }
           ObstacleUpdate.MergeFrom(other.ObstacleUpdate);
+          break;
+        case MsgOneofCase.PlayerInside:
+          if (PlayerInside == null) {
+            PlayerInside = new global::Porchlight.Protocol.PlayerInside();
+          }
+          PlayerInside.MergeFrom(other.PlayerInside);
           break;
       }
 
@@ -2126,6 +2276,15 @@ namespace Porchlight.Protocol {
             ObstacleUpdate = subBuilder;
             break;
           }
+          case 122: {
+            global::Porchlight.Protocol.PlayerInside subBuilder = new global::Porchlight.Protocol.PlayerInside();
+            if (msgCase_ == MsgOneofCase.PlayerInside) {
+              subBuilder.MergeFrom(PlayerInside);
+            }
+            input.ReadMessage(subBuilder);
+            PlayerInside = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -2269,6 +2428,15 @@ namespace Porchlight.Protocol {
             }
             input.ReadMessage(subBuilder);
             ObstacleUpdate = subBuilder;
+            break;
+          }
+          case 122: {
+            global::Porchlight.Protocol.PlayerInside subBuilder = new global::Porchlight.Protocol.PlayerInside();
+            if (msgCase_ == MsgOneofCase.PlayerInside) {
+              subBuilder.MergeFrom(PlayerInside);
+            }
+            input.ReadMessage(subBuilder);
+            PlayerInside = subBuilder;
             break;
           }
         }
@@ -4194,6 +4362,416 @@ namespace Porchlight.Protocol {
   }
 
   /// <summary>
+  /// Walks the player's character in through a house's front door. For now
+  /// only the player's own house can be entered; houses shared by permission
+  /// come later. The player must be at the door. Inside, the character is
+  /// hidden and doesn't move, and the house's chimney smokes for the street.
+  /// The server answers with PlayerInside, or an Error.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class EnterHouse : pb::IMessage<EnterHouse>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<EnterHouse> _parser = new pb::MessageParser<EnterHouse>(() => new EnterHouse());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<EnterHouse> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[9]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public EnterHouse() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public EnterHouse(EnterHouse other) : this() {
+      plotId_ = other.plotId_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public EnterHouse Clone() {
+      return new EnterHouse(this);
+    }
+
+    /// <summary>Field number for the "plot_id" field.</summary>
+    public const int PlotIdFieldNumber = 1;
+    private int plotId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int PlotId {
+      get { return plotId_; }
+      set {
+        plotId_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as EnterHouse);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(EnterHouse other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (PlotId != other.PlotId) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (PlotId != 0) hash ^= PlotId.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (PlotId != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(PlotId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (PlotId != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(PlotId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (PlotId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(PlotId);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(EnterHouse other) {
+      if (other == null) {
+        return;
+      }
+      if (other.PlotId != 0) {
+        PlotId = other.PlotId;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            PlotId = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            PlotId = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Walks the player's character back out of the house they are in. It
+  /// appears on the front path at the door spot, facing heading (degrees
+  /// clockwise from +z), and can move again at once. The server broadcasts
+  /// PlayerInside with plot_id 0, and tells everyone else where the character
+  /// is with a PlayerMoved. Ignored when the player isn't inside.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class LeaveHouse : pb::IMessage<LeaveHouse>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<LeaveHouse> _parser = new pb::MessageParser<LeaveHouse>(() => new LeaveHouse());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<LeaveHouse> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[10]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public LeaveHouse() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public LeaveHouse(LeaveHouse other) : this() {
+      heading_ = other.heading_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public LeaveHouse Clone() {
+      return new LeaveHouse(this);
+    }
+
+    /// <summary>Field number for the "heading" field.</summary>
+    public const int HeadingFieldNumber = 1;
+    private float heading_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Heading {
+      get { return heading_; }
+      set {
+        heading_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as LeaveHouse);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(LeaveHouse other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Heading, other.Heading)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Heading != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Heading);
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Heading != 0F) {
+        output.WriteRawTag(13);
+        output.WriteFloat(Heading);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Heading != 0F) {
+        output.WriteRawTag(13);
+        output.WriteFloat(Heading);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Heading != 0F) {
+        size += 1 + 4;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(LeaveHouse other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Heading != 0F) {
+        Heading = other.Heading;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 13: {
+            Heading = input.ReadFloat();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 13: {
+            Heading = input.ReadFloat();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
   /// Moves some or all of an item stack. The server refuses if the target
   /// container hasn't room, or if either container is out of reach (house
   /// storage can only be used at the player's own house).
@@ -4213,7 +4791,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[9]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4536,7 +5114,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[10]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4737,7 +5315,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[11]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5012,7 +5590,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[12]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5290,7 +5868,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[13]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[15]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5536,7 +6114,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[14]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[16]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5840,7 +6418,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[15]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[17]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6081,7 +6659,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[16]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[18]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6283,7 +6861,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[17]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[19]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6484,7 +7062,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[18]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[20]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6687,7 +7265,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[19]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[21]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6888,7 +7466,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[20]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[22]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7654,7 +8232,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[21]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[23]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8041,7 +8619,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[22]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[24]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8228,7 +8806,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[23]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[25]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8463,7 +9041,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[24]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[26]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8859,7 +9437,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[25]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[27]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -9174,7 +9752,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[26]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[28]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -9487,7 +10065,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[27]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[29]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -9702,7 +10280,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[28]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[30]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -10021,7 +10599,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[29]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[31]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -10571,7 +11149,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[30]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[32]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -10827,7 +11405,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[31]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[33]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -11097,7 +11675,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[32]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[34]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -11472,7 +12050,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[33]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[35]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -11750,7 +12328,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[34]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[36]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -12208,7 +12786,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[35]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[37]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -12447,7 +13025,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[36]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[38]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -12706,7 +13284,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[37]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[39]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -12908,7 +13486,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[38]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[40]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -13217,7 +13795,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[39]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[41]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -13243,6 +13821,7 @@ namespace Porchlight.Protocol {
       z_ = other.z_;
       heading_ = other.heading_;
       homePlotId_ = other.homePlotId_;
+      insidePlotId_ = other.insidePlotId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -13324,6 +13903,22 @@ namespace Porchlight.Protocol {
       }
     }
 
+    /// <summary>Field number for the "inside_plot_id" field.</summary>
+    public const int InsidePlotIdFieldNumber = 7;
+    private int insidePlotId_;
+    /// <summary>
+    /// The house the player is inside, or 0 when they are out. Inside, the
+    /// character isn't shown and the house's chimney smokes.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int InsidePlotId {
+      get { return insidePlotId_; }
+      set {
+        insidePlotId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -13345,6 +13940,7 @@ namespace Porchlight.Protocol {
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Heading, other.Heading)) return false;
       if (HomePlotId != other.HomePlotId) return false;
+      if (InsidePlotId != other.InsidePlotId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -13358,6 +13954,7 @@ namespace Porchlight.Protocol {
       if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
       if (Heading != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Heading);
       if (HomePlotId != 0) hash ^= HomePlotId.GetHashCode();
+      if (InsidePlotId != 0) hash ^= InsidePlotId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -13400,6 +13997,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(48);
         output.WriteInt32(HomePlotId);
       }
+      if (InsidePlotId != 0) {
+        output.WriteRawTag(56);
+        output.WriteInt32(InsidePlotId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -13434,6 +14035,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(48);
         output.WriteInt32(HomePlotId);
       }
+      if (InsidePlotId != 0) {
+        output.WriteRawTag(56);
+        output.WriteInt32(InsidePlotId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -13461,6 +14066,9 @@ namespace Porchlight.Protocol {
       }
       if (HomePlotId != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(HomePlotId);
+      }
+      if (InsidePlotId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(InsidePlotId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -13491,6 +14099,9 @@ namespace Porchlight.Protocol {
       }
       if (other.HomePlotId != 0) {
         HomePlotId = other.HomePlotId;
+      }
+      if (other.InsidePlotId != 0) {
+        InsidePlotId = other.InsidePlotId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -13533,6 +14144,10 @@ namespace Porchlight.Protocol {
           }
           case 48: {
             HomePlotId = input.ReadInt32();
+            break;
+          }
+          case 56: {
+            InsidePlotId = input.ReadInt32();
             break;
           }
         }
@@ -13578,6 +14193,10 @@ namespace Porchlight.Protocol {
             HomePlotId = input.ReadInt32();
             break;
           }
+          case 56: {
+            InsidePlotId = input.ReadInt32();
+            break;
+          }
         }
       }
     }
@@ -13600,7 +14219,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[40]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[42]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -14377,7 +14996,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[41]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[43]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -14702,7 +15321,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[42]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[44]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -15018,7 +15637,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[43]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[45]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -15303,7 +15922,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[44]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[46]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -15550,7 +16169,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[45]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[47]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -15760,7 +16379,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[46]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[48]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -15958,7 +16577,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[47]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[49]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -16253,6 +16872,247 @@ namespace Porchlight.Protocol {
   }
 
   /// <summary>
+  /// A player went into a house (plot_id set) or came back out (plot_id 0).
+  /// Sent to everyone, the player included, who takes it as the answer to
+  /// their EnterHouse. Saved, so a player who signs out inside signs back in
+  /// inside.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class PlayerInside : pb::IMessage<PlayerInside>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<PlayerInside> _parser = new pb::MessageParser<PlayerInside>(() => new PlayerInside());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<PlayerInside> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[50]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerInside() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerInside(PlayerInside other) : this() {
+      playerId_ = other.playerId_;
+      plotId_ = other.plotId_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PlayerInside Clone() {
+      return new PlayerInside(this);
+    }
+
+    /// <summary>Field number for the "player_id" field.</summary>
+    public const int PlayerIdFieldNumber = 1;
+    private string playerId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PlayerId {
+      get { return playerId_; }
+      set {
+        playerId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "plot_id" field.</summary>
+    public const int PlotIdFieldNumber = 2;
+    private int plotId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int PlotId {
+      get { return plotId_; }
+      set {
+        plotId_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as PlayerInside);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(PlayerInside other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (PlayerId != other.PlayerId) return false;
+      if (PlotId != other.PlotId) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (PlayerId.Length != 0) hash ^= PlayerId.GetHashCode();
+      if (PlotId != 0) hash ^= PlotId.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (PlayerId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(PlayerId);
+      }
+      if (PlotId != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(PlotId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (PlayerId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(PlayerId);
+      }
+      if (PlotId != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(PlotId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (PlayerId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PlayerId);
+      }
+      if (PlotId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(PlotId);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(PlayerInside other) {
+      if (other == null) {
+        return;
+      }
+      if (other.PlayerId.Length != 0) {
+        PlayerId = other.PlayerId;
+      }
+      if (other.PlotId != 0) {
+        PlotId = other.PlotId;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            PlayerId = input.ReadString();
+            break;
+          }
+          case 16: {
+            PlotId = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            PlayerId = input.ReadString();
+            break;
+          }
+          case 16: {
+            PlotId = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
   /// Another player's character played an emote (see Emote). Not sent back to
   /// the player who sent it.
   /// </summary>
@@ -16271,7 +17131,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[48]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[51]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -16509,7 +17369,7 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[49]; }
+      get { return global::Porchlight.Protocol.MessagesReflection.Descriptor.MessageTypes[52]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

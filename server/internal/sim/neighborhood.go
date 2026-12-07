@@ -253,7 +253,7 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 		if n.homeOf(rs.PlayerID) == nil {
 			continue // no longer lives here
 		}
-		n.residents[rs.PlayerID] = &Resident{PlayerID: rs.PlayerID, X: rs.X, Z: rs.Z, Heading: rs.Heading}
+		n.residents[rs.PlayerID] = &Resident{PlayerID: rs.PlayerID, X: rs.X, Z: rs.Z, Heading: rs.Heading, Inside: rs.Inside}
 	}
 	n.placeShops()
 	if err := n.restoreHoldings(s); err != nil {
@@ -480,7 +480,11 @@ func (n *Neighborhood) join(s *Session) {
 		n.broadcastPlot(home)
 	}
 
-	n.resident(s.Player.ID, home)
+	// A player who signed out inside a house comes back inside it, unless
+	// they may no longer go in.
+	if r := n.resident(s.Player.ID, home); r.Inside != 0 && !n.mayEnter(s.Player.ID, n.plot(int32(r.Inside))) {
+		n.putOutside(r, r.Heading, n.now())
+	}
 	n.settle(s.Player)
 	n.inventories[s.Player.ID].takeChanges() // the Welcome carries everything
 	n.sessions[s] = struct{}{}
@@ -659,6 +663,10 @@ func (n *Neighborhood) handle(in intent) {
 		err = n.deleteLetter(player, m.DeleteLetter.LetterId)
 	case *pb.ClientMessage_UseMailbox:
 		n.useMailbox(player, m.UseMailbox.Open)
+	case *pb.ClientMessage_EnterHouse:
+		err = n.enterHouse(in.session, m.EnterHouse.PlotId)
+	case *pb.ClientMessage_LeaveHouse:
+		n.leaveHouse(in.session, float64(m.LeaveHouse.Heading), now)
 	case *pb.ClientMessage_Join:
 		// already joined; ignore repeats
 	}

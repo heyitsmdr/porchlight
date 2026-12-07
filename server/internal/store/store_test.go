@@ -58,7 +58,7 @@ func TestNeighborhoodRoundTrip(t *testing.T) {
 			}},
 			{ID: 2, Street: 2, Number: 4, HouseSize: maps.HouseL},
 		},
-		Residents: []sim.ResidentSnapshot{{PlayerID: alice.ID, X: 1.5, Z: -2.25, Heading: 90}},
+		Residents: []sim.ResidentSnapshot{{PlayerID: alice.ID, X: 1.5, Z: -2.25, Heading: 90, Inside: 1}},
 	}
 	if err := s.SaveNeighborhood(ctx, snap); err != nil {
 		t.Fatalf("save: %v", err)

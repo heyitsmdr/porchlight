@@ -32,6 +32,8 @@ message ClientMessage {
     PlaceGardenBox place_garden_box = 15;
     PickUpGardenBox pick_up_garden_box = 16;
     Emote emote = 17;
+    EnterHouse enter_house = 18;
+    LeaveHouse leave_house = 19;
   }
 }
 
@@ -51,6 +53,7 @@ message ServerMessage {
     MailUpdate mail_update = 12;
     PlayerEmoted player_emoted = 13;
     ObstacleUpdate obstacle_update = 14;
+    PlayerInside player_inside = 15;
   }
 }
 
@@ -122,6 +125,24 @@ message Move {
 // passes it on as a PlayerEmoted. Names: "jump".
 message Emote {
   string name = 1;
+}
+
+// Walks the player's character in through a house's front door. For now
+// only the player's own house can be entered; houses shared by permission
+// come later. The player must be at the door. Inside, the character is
+// hidden and doesn't move, and the house's chimney smokes for the street.
+// The server answers with PlayerInside, or an Error.
+message EnterHouse {
+  int32 plot_id = 1;
+}
+
+// Walks the player's character back out of the house they are in. It
+// appears on the front path at the door spot, facing heading (degrees
+// clockwise from +z), and can move again at once. The server broadcasts
+// PlayerInside with plot_id 0, and tells everyone else where the character
+// is with a PlayerMoved. Ignored when the player isn't inside.
+message LeaveHouse {
+  float heading = 1;
 }
 
 // Moves some or all of an item stack. The server refuses if the target
@@ -456,6 +477,9 @@ message Player {
   float z = 4;
   float heading = 5;
   int32 home_plot_id = 6;
+  // The house the player is inside, or 0 when they are out. Inside, the
+  // character isn't shown and the house's chimney smokes.
+  int32 inside_plot_id = 7;
 }
 
 message Plot {
@@ -551,6 +575,15 @@ message PlayerMoved {
   float x = 2;
   float z = 3;
   float heading = 4;
+}
+
+// A player went into a house (plot_id set) or came back out (plot_id 0).
+// Sent to everyone, the player included, who takes it as the answer to
+// their EnterHouse. Saved, so a player who signs out inside signs back in
+// inside.
+message PlayerInside {
+  string player_id = 1;
+  int32 plot_id = 2;
 }
 
 // Another player's character played an emote (see Emote). Not sent back to

@@ -193,6 +193,11 @@ var migrations = [][]string{
 			FOREIGN KEY (neighborhood_id, plot_id) REFERENCES plots(neighborhood_id, id)
 		)`,
 	},
+	8: {
+		// The plot whose house each resident is in, or 0 when they are out,
+		// so a player who signs out inside signs back in inside.
+		`ALTER TABLE residents ADD COLUMN inside_plot INTEGER NOT NULL DEFAULT 0`,
+	},
 }
 
 func (s *Store) migrate(ctx context.Context) error {

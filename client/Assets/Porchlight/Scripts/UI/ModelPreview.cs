@@ -23,6 +23,8 @@ namespace Porchlight.Client.UI
     public sealed class ModelPreview : VisualElement
     {
         static readonly Vector3 StagePosition = new Vector3(0f, -3000f, 0f);
+        const float StageSpacing = 100f;    // between the stages of previews open at once
+        static int stages;
         static readonly Color SunColor = new Color(1f, 0.96f, 0.9f);
         const float Radius = 0.5f;          // every model is scaled to fit a ball this size
         const float FieldOfView = 30f;
@@ -120,7 +122,7 @@ namespace Porchlight.Client.UI
         {
             if (stage != null) return;
             stage = new GameObject("Model preview stage");
-            stage.transform.position = StagePosition;
+            stage.transform.position = StagePosition + Vector3.right * (StageSpacing * stages++);
             pivot = new GameObject("Pivot").transform;
             pivot.SetParent(stage.transform, false);
 
