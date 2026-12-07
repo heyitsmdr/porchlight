@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Porchlight.Client.UI;
+using Porchlight.Client.World;
 using Porchlight.Protocol;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -38,10 +39,6 @@ namespace Porchlight.Client.Economy
         Transform player;
         Window window;
         Action<bool> beginPlacing; // true when a drag carries on into the world
-
-        // The right-click menu on a stack, while it is open.
-        VisualElement itemMenu;
-        int itemMenuFrame;
 
         /// <summary>The inventory's window, for the rail.</summary>
         public Window Window => window;
@@ -81,6 +78,7 @@ namespace Porchlight.Client.Economy
                 Title = "Inventory",
                 Icon = "box",
                 Hotkey = Key.I,
+                AltHotkey = Key.Tab,
                 Position = new Vector2(60, 140),
                 Size = new Vector2(660, 430),
             });
@@ -95,7 +93,7 @@ namespace Porchlight.Client.Economy
 
         void Update()
         {
-            UpdateItemMenu();
+            if (!window.IsOpen) CloseItemMenu();
             if (window == null || !window.IsOpen) return;
             var key = ReachKey();
             if (key == reachKey) return;
@@ -414,44 +412,26 @@ namespace Porchlight.Client.Economy
 
         void OpenItemMenu(Item it, Vector2 position)
         {
-            CloseItemMenu();
-            var options = new List<(string label, Action action)>();
+            var id = it.Id;
+            PopupMenu.Open(this, holdings.Type(it.TypeId).Name, items => BuildItemMenu(items, id), position, window.Spec.ThemeClass);
+        }
+
+        // Rebuilt every frame while open; a stack that has gone leaves it empty, which closes it.
+        void BuildItemMenu(List<MenuOption> items, long itemId)
+        {
+            var it = holdings.Item(itemId);
+            if (it == null) return;
             if (it.TypeId == BoxItem)
             {
                 if (InBackpack(it))
-                    options.Add(("Place", () =>
+                    items.Add(new MenuOption("Place", () =>
                     {
                         WindowManager.Close(window);
                         beginPlacing?.Invoke(false);
                     }));
                 else
-                    options.Add(("Move it to your backpack to place it", null));
+                    items.Add(new MenuOption("Move it to your backpack to place it"));
             }
-            if (options.Count == 0) return;
-
-            itemMenu = new VisualElement();
-            itemMenu.AddToClassList("pl-ctx");
-            itemMenu.AddToClassList(window.Spec.ThemeClass);
-            itemMenu.Add(Text(holdings.Type(it.TypeId).Name, "pl-ctx__title"));
-            foreach (var (label, action) in options)
-            {
-                if (action == null)
-                {
-                    itemMenu.Add(Text(label, "pl-ctx__note"));
-                    continue;
-                }
-                var b = Btn(label, () =>
-                {
-                    CloseItemMenu();
-                    action();
-                });
-                b.AddToClassList("pl-ctx__item");
-                itemMenu.Add(b);
-            }
-            itemMenu.style.left = position.x;
-            itemMenu.style.top = position.y;
-            UiRoot.OverlayLayer.Add(itemMenu);
-            itemMenuFrame = Time.frameCount;
         }
 
         bool InBackpack(Item it) =>
@@ -459,27 +439,7 @@ namespace Porchlight.Client.Economy
 
         void CloseItemMenu()
         {
-            itemMenu?.RemoveFromHierarchy();
-            itemMenu = null;
-        }
-
-        // A click anywhere outside the menu, Esc, or the window closing shuts it.
-        void UpdateItemMenu()
-        {
-            if (itemMenu == null || Time.frameCount == itemMenuFrame) return;
-            var kb = Keyboard.current;
-            var mouse = Mouse.current;
-            if (!window.IsOpen || (kb != null && kb.escapeKey.wasPressedThisFrame))
-            {
-                CloseItemMenu();
-                return;
-            }
-            if (mouse == null || !(mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) return;
-            var panel = itemMenu.panel;
-            if (panel == null) return;
-            var screen = mouse.position.ReadValue();
-            var p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y));
-            if (!itemMenu.worldBound.Contains(p)) CloseItemMenu();
+            if (PopupMenu.Owner == (object)this) PopupMenu.Close();
         }
 
         // ---- Drag and drop ----

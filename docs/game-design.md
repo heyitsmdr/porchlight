@@ -488,6 +488,8 @@ The UI is a set of windows over the world, built from shared parts so each new s
 - Rounded display type for titles and big figures, a rounded sans for body text, and tabular numerals so columns line up. The game uses Baloo 2 ExtraBold for titles, big figures and buttons, and Nunito for the rest. Both are free under the SIL Open Font License.
 - The world stays the colourful part of the screen; the UI is white and bright, not dark.
 - Windows have no collapse or minimize button. The header ends with a close button only.
+- Right-click menus look the same everywhere, in the world and in windows: a small white panel with a solid bottom edge and a drop shadow, the thing's name as a header in its system colour, then its actions as buttons. It pops in like a window, and a click outside it or Esc closes it.
+- Tab opens and closes the inventory, as well as I.
 
 **Proposed**
 
@@ -498,7 +500,7 @@ The UI is a set of windows over the world, built from shared parts so each new s
 - Fixed HUD pieces: address and breadcrumb top left; time, weather, solar, water, grid load and coins top right; a Nearby list and event feed on the right; the selected object bottom centre, with its actions as hotkeyed buttons; toasts bottom right.
 - Built so far in the game: the rail (inventory, wallet, mail, with an unread badge on mail), the address top left, the time and coins with the rent countdown top right (click the coins for the wallet), toasts for notices and errors, and a line while the server can't be reached. Solar, water and grid load join the top bar when those systems exist.
 - Selected objects in the world get corner brackets and a label.
-- Context menus use the same look, with the object's name as a header and the double-click action marked.
+- Context menus mark the double-click action.
 - Glance mode reuses the same parts at a smaller size: a header bar, a small view of the street, and the feed.
 - The game opens on a main menu over a small porch at night (its own scene, so it can be edited in the Unity Editor), lit by one porch lantern, with moths around the lamp and fireflies in the yard. Every so often the lantern stutters for half a second, with a faint buzz and soft ticks. The sound is made in code until the game has recorded sound effects. A slow, instrumental lo-fi track plays quietly underneath (electric piano, muted guitar, upright bass, brushed drums, crickets), made with Suno. It fades in as the menu opens and out on Enter. The title and buttons sit on the left: Enter, Settings (greyed out until there is a settings window) and Exit. Enter walks the camera toward the door as the screen fades, then the game connects and starts.
 - The main menu porch can be dressed for the season. For Christmas it has pine garland with red bows along the railing, twinkling coloured lights around the window, and a wreath on the door. The decorations sit in one group in the scene, so they can be switched off after the holidays and back on next year.

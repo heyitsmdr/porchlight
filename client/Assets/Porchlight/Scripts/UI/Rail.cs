@@ -13,6 +13,7 @@ namespace Porchlight.Client.UI
         public string Icon;               // a name from Icon.Paths
         public string Theme;              // the system colour, a pl-sys--<theme> class in Porchlight.uss; null for the default
         public Key Hotkey = Key.None;     // shown in the hover label; the window or feature handles the key itself
+        public Key AltHotkey = Key.None;  // a second key, shown after the first
         public Func<bool> IsOpen;         // marks the button while its window is open
         public Action Toggle;
         public Func<int> Badge;           // a count to show on the button, such as unread letters; 0 for none
@@ -59,7 +60,8 @@ namespace Porchlight.Client.UI
         void ShowTip(RailEntry entry, VisualElement button)
         {
             tipLabel.text = entry.Label;
-            tipKey.text = entry.Hotkey != Key.None ? KeyName(entry.Hotkey) : "";
+            tipKey.text = entry.Hotkey == Key.None ? "" :
+                entry.AltHotkey == Key.None ? KeyName(entry.Hotkey) : $"{KeyName(entry.Hotkey)} / {KeyName(entry.AltHotkey)}";
             tipKey.style.display = entry.Hotkey != Key.None ? DisplayStyle.Flex : DisplayStyle.None;
             var origin = Tip.parent?.worldBound.position ?? Vector2.zero;
             Tip.style.left = worldBound.xMax - origin.x + 6f;
@@ -115,6 +117,7 @@ namespace Porchlight.Client.UI
             Icon = icon,
             Theme = string.IsNullOrEmpty(window.Spec.Theme) ? window.Spec.Id : window.Spec.Theme,
             Hotkey = window.Spec.Hotkey,
+            AltHotkey = window.Spec.AltHotkey,
             IsOpen = () => window.IsOpen,
             Toggle = () => WindowManager.Toggle(window),
             Badge = badge,

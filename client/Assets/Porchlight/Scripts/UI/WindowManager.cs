@@ -111,9 +111,11 @@ namespace Porchlight.Client.UI
             var kb = Keyboard.current;
             if (kb == null || Hud.Typing) return;
             foreach (var w in windows)
-                if (w.Spec.Hotkey != Key.None && kb[w.Spec.Hotkey].wasPressedThisFrame)
+                if (Pressed(kb, w.Spec.Hotkey) || Pressed(kb, w.Spec.AltHotkey))
                     Toggle(w);
         }
+
+        static bool Pressed(Keyboard kb, Key key) => key != Key.None && kb[key].wasPressedThisFrame;
 
         static bool TryParse(string s, out Vector2 pos)
         {

@@ -76,6 +76,17 @@ namespace Porchlight.Client.UI
             WindowLayer = Layer(root, "windows");
             OverlayLayer = Layer(root, "overlay");
             WindowManager.Attach(WindowLayer);
+
+            // Tab is a game key (it toggles the inventory), so outside a text
+            // field it must not walk focus through the UI, or it would land
+            // in a field and stop working. In a field it still moves to the next.
+            root.RegisterCallback<NavigationMoveEvent>(e =>
+            {
+                if (TextFocused) return;
+                if (e.direction != NavigationMoveEvent.Direction.Next && e.direction != NavigationMoveEvent.Direction.Previous) return;
+                e.StopPropagation();
+                root.focusController?.IgnoreEvent(e);
+            }, TrickleDown.TrickleDown);
             UiSounds.Attach(gameObject, root);
         }
 
@@ -96,6 +107,7 @@ namespace Porchlight.Client.UI
             if (kb != null && kb.escapeKey.wasPressedThisFrame && FocusedText() is { } field) field.Blur();
 
             WindowManager.Tick();
+            PopupMenu.Tick();
         }
 
         void OnDestroy()

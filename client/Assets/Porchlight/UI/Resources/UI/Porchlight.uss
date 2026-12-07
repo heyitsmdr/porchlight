@@ -493,35 +493,68 @@
     -unity-font-style: bold;
 }
 
-/* A right-click menu on something in a window: the thing's name, then its actions. */
+/* The right-click menu, for things in the world and in windows (UI/PopupMenu.cs):
+   the thing's name, then its actions. It pops in like a window. */
 .pl-root .pl-ctx {
     position: absolute;
-    min-width: 170px;
-    padding: 8px;
+    min-width: 190px;
+    max-width: 300px;
+    padding: 8px 8px 12px 8px;
+    transform-origin: left top;
+    transition-property: opacity, scale;
+    transition-duration: 0.1s, 0.18s;
+    transition-timing-function: ease-out, ease-out-back;
+}
+
+.pl-root .pl-ctx--hidden {
+    opacity: 0;
+    scale: 0.92 0.92;
+}
+
+/* The panel behind the rows: a solid edge and a drop shadow lift it off
+   the game. The filter is on this empty box, not on .pl-ctx, so the text
+   stays sharp (see .pl-window__shadow). */
+.pl-root .pl-ctx__body {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
     background-color: var(--pl-panel);
-    border-radius: 14px;
-    border-bottom-width: 4px;
+    border-width: 2px;
+    border-bottom-width: 5px;
     border-color: var(--pl-edge);
+    border-radius: 16px;
+    filter: drop-shadow(0 8px 18px rgba(24, 16, 40, 0.6));
 }
 
 .pl-root .pl-ctx__title {
-    margin: 2px 6px 6px 6px;
-    color: var(--pl-text-dim);
-    font-size: 11px;
-    -unity-font-style: bold;
+    margin: 0 0 6px 0;
+    padding: 5px 10px;
+    background-color: var(--pl-sys-soft);
+    border-radius: 10px;
+    color: var(--pl-sys-dark);
+    font-size: 12px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
+    white-space: normal;
 }
 
 .pl-root .pl-ctx__item {
-    margin: 2px 0 0 0;
+    margin: 3px 0 0 0;
     -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.pl-root .pl-ctx__item:hover {
+    background-color: var(--pl-sys-soft);
 }
 
 .pl-root .pl-ctx__note {
-    margin: 2px 6px;
+    margin: 3px 4px 0 4px;
+    padding: 4px 6px;
     color: var(--pl-text-muted);
     font-size: 12px;
     white-space: normal;
-    max-width: 220px;
 }
 
 /* A row of controls along the top of a pane. */

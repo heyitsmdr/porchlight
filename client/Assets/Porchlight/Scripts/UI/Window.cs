@@ -13,6 +13,7 @@ namespace Porchlight.Client.UI
         public string Icon;                    // a name from Icon.Paths, shown in the header; null for none
         public string Theme;                   // the system colour, a pl-sys--<theme> class in Porchlight.uss; defaults to Id
         public Key Hotkey = Key.None;          // toggles the window; Key.None for none
+        public Key AltHotkey = Key.None;       // a second key that toggles it too, such as Tab for the inventory
         public Vector2 Position = new Vector2(120, 120);
         public Vector2 Size = new Vector2(480, 360);
 
