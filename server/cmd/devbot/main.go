@@ -207,7 +207,7 @@ func run(ctx context.Context, url, name string, log *slog.Logger) error {
 				log.Info("moved in", "name", name, "house", home.HouseNumber, "street", street, "coins", coins)
 			case *pb.ServerMessage_TileUpdate:
 				if home != nil && msg.TileUpdate.PlotId == home.Id {
-					// home.Tiles holds the soil cells; keep it in step.
+					// home.Tiles holds the garden box cells; keep it in step.
 					t := msg.TileUpdate.Tile
 					kept := home.Tiles[:0]
 					for _, old := range home.Tiles {
@@ -215,7 +215,7 @@ func run(ctx context.Context, url, name string, log *slog.Logger) error {
 							kept = append(kept, old)
 						}
 					}
-					if t.Soil {
+					if t.GardenBox {
 						kept = append(kept, t)
 					}
 					home.Tiles = kept

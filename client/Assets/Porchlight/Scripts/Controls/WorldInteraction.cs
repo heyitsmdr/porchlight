@@ -4,6 +4,7 @@ using Porchlight.Client.Networking;
 using Porchlight.Client.World;
 using Porchlight.Protocol;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Rect = UnityEngine.Rect;
 
 namespace Porchlight.Client.Controls
@@ -11,11 +12,15 @@ namespace Porchlight.Client.Controls
     /// <summary>
     /// Pointing at things in the world. Double-click is the default way to
     /// use anything; right-click tap opens its menu. Two kinds of target:
-    /// - plot cells: soil tiles, and the bare ground of a plot (a cursor shows
-    ///   the cell). Hover and left click highlight them, and their actions
-    ///   are sent to the server as intents; nothing changes until it replies;
+    /// - plot cells: garden boxes, and the bare ground of a plot (a cursor
+    ///   shows the cell). Hover and left click highlight them, and their
+    ///   actions are sent to the server as intents; nothing changes until it replies;
     /// - <see cref="Interactable"/> objects such as the mailbox, which supply
     ///   their own main action and menu and show their own hover effect.
+    /// While placing garden boxes (<see cref="BeginPlacing"/>), a see-through
+    /// box follows the pointer on the player's own plot instead, and left
+    /// click places one. Dragging a garden box out of the inventory starts
+    /// placing with the button still held, and letting go places it.
     /// The menu is drawn with IMGUI as a placeholder until there is real UI.
     /// </summary>
     public sealed class WorldInteraction : MonoBehaviour
@@ -23,6 +28,9 @@ namespace Porchlight.Client.Controls
         const float MenuWidth = 220f;
         const float RowHeight = 26f;
         const int MenuWindowId = 0x3A20;
+        const string BoxItem = "garden_box";
+        static readonly Color GhostFree = new Color(0.45f, 0.92f, 0.5f, 0.42f);
+        static readonly Color GhostBlocked = new Color(0.95f, 0.42f, 0.36f, 0.42f);
 
         [SerializeField] Camera view;
         [SerializeField] PointerGestures gestures;
@@ -47,6 +55,18 @@ namespace Porchlight.Client.Controls
 
         bool MenuOpen => menuTile != null || menuThing != null || menuGround != null;
 
+        // Placing garden boxes: a see-through box on the pointer's cell.
+        bool placing;
+        bool placingFromDrag;      // started by dragging out of the inventory: letting go places one
+        GameObject ghost;
+        Renderer ghostRenderer;
+        PlotView lastPlacedPlot;   // the last cell sent, so a quick second click doesn't send it again
+        Vector2Int lastPlacedCell;
+        float lastPlacedTime;
+
+        /// <summary>True while the player is placing garden boxes.</summary>
+        public bool Placing => placing;
+
         public void Bind(Camera camera, PointerGestures pointerGestures, NeighborhoodClient neighborhoodClient, Holdings playerHoldings)
         {
             view = camera;
@@ -62,6 +82,12 @@ namespace Porchlight.Client.Controls
             // The Input System's pointer, not IMGUI's Event.mousePosition: IMGUI
             // only updates that on mouse events, which arrive after Update, so
             // it can be a click or more out of date here.
+            if (placing)
+            {
+                UpdatePlacing();
+                return;
+            }
+
             var pointer = Hud.ToGui(gestures.Position);
             var overMenu = MenuOpen && menuRect.Contains(pointer);
             TileView tile = null;
@@ -89,11 +115,105 @@ namespace Porchlight.Client.Controls
                 if (!gestures.LeftDoubleClick) return;
                 if (thing != null) thing.Primary?.Invoke();
                 else if (tile != null && MainAction(tile) is { } main) client.Send(main);
-                else if (ground != null && GroundAction(ground, cell) is { } till) client.Send(till);
             }
         }
 
-        /// <summary>What is under the pointer: an interactable object, a soil tile, or a plot's bare ground and its cell.</summary>
+        // ---- Placing garden boxes ----
+
+        /// <summary>Garden boxes in the backpack, ready to place.</summary>
+        long Boxes => holdings != null ? holdings.Count(ContainerKind.Backpack, BoxItem) : 0;
+
+        /// <summary>
+        /// Starts placing garden boxes from the backpack. It carries on while
+        /// any are left; right-click or Esc stops it. With
+        /// <paramref name="fromDrag"/>, the left button is already held (a
+        /// stack dragged out of the inventory): letting go places the first
+        /// one, or stops placing if it is let go over a window.
+        /// </summary>
+        public void BeginPlacing(bool fromDrag = false)
+        {
+            if (Boxes <= 0) return;
+            CloseMenu();
+            SetHoveredTile(null);
+            SetHoveredThing(null);
+            SetHoveredGround(null, Vector2Int.zero);
+            placing = true;
+            placingFromDrag = fromDrag;
+        }
+
+        public void StopPlacing()
+        {
+            placing = false;
+            placingFromDrag = false;
+            if (ghost != null) ghost.SetActive(false);
+        }
+
+        void UpdatePlacing()
+        {
+            var kb = Keyboard.current;
+            if (Boxes <= 0 || gestures.ContextTap || (kb != null && kb.escapeKey.wasPressedThisFrame))
+            {
+                StopPlacing();
+                return;
+            }
+            var mouse = Mouse.current;
+            var released = placingFromDrag && (mouse == null || !mouse.leftButton.isPressed);
+            if (released)
+            {
+                placingFromDrag = false;
+                if (gestures.OverUi)
+                {
+                    StopPlacing(); // dropped back on a window
+                    return;
+                }
+            }
+            PlotView plot = null;
+            var cell = Vector2Int.zero;
+            if (!gestures.CameraDragging && !gestures.OverUi)
+            {
+                Pick(out var tile, out var thing, out var ground, out var groundCell);
+                if (tile != null) { plot = tile.Plot; cell = new Vector2Int(tile.X, tile.Y); }
+                else if (ground != null) { plot = ground; cell = groundCell; }
+                if (thing != null || (plot != null && !plot.IsHome)) plot = null; // only your own plot
+            }
+            ShowGhost(plot, cell);
+            var place = released || (!placingFromDrag && gestures.LeftClick);
+            if (plot == null || !place || !CanPlace(plot, cell)) return;
+            if (plot == lastPlacedPlot && cell == lastPlacedCell && Time.unscaledTime - lastPlacedTime < 1f) return;
+            lastPlacedPlot = plot;
+            lastPlacedCell = cell;
+            lastPlacedTime = Time.unscaledTime;
+            client.Send(PlaceBox(plot, cell));
+        }
+
+        static bool CanPlace(PlotView plot, Vector2Int cell) => !plot.Blocked(cell.x, cell.y) && !plot.HasBox(cell.x, cell.y);
+
+        void ShowGhost(PlotView plot, Vector2Int cell)
+        {
+            if (plot == null)
+            {
+                if (ghost != null) ghost.SetActive(false);
+                return;
+            }
+            if (ghost == null)
+            {
+                ghost = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                ghost.name = "Garden box preview";
+                Destroy(ghost.GetComponent<Collider>());
+                ghost.transform.localScale = new Vector3(PlotView.TileSize, TileView.BoxHeight, PlotView.TileSize) * 1.002f;
+                ghostRenderer = ghost.GetComponent<Renderer>();
+                ghostRenderer.sharedMaterial = Art.Ghost();
+                ghostRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                ghostRenderer.receiveShadows = false;
+            }
+            ghost.SetActive(true);
+            ghost.transform.SetParent(plot.transform, false);
+            ghost.transform.localPosition = plot.Marker.CellLocal(cell.x, cell.y) + Vector3.up * (TileView.BoxHeight * 0.5f);
+            ghost.transform.localRotation = Quaternion.identity;
+            Shapes.SetColor(ghostRenderer, CanPlace(plot, cell) ? GhostFree : GhostBlocked);
+        }
+
+        /// <summary>What is under the pointer: an interactable object, a garden box, or a plot's bare ground and its cell.</summary>
         void Pick(out TileView tile, out Interactable thing, out PlotView ground, out Vector2Int cell)
         {
             tile = null;
@@ -170,19 +290,15 @@ namespace Porchlight.Client.Controls
             Harvest = new Protocol.Harvest { PlotId = tile.Plot.Id, X = tile.X, Y = tile.Y },
         };
 
-        static ClientMessage Till(PlotView plot, Vector2Int cell) => new ClientMessage
+        static ClientMessage PlaceBox(PlotView plot, Vector2Int cell) => new ClientMessage
         {
-            TillSoil = new TillSoil { PlotId = plot.Id, X = cell.x, Y = cell.y },
+            PlaceGardenBox = new PlaceGardenBox { PlotId = plot.Id, X = cell.x, Y = cell.y },
         };
 
-        static ClientMessage RemoveSoil(TileView tile) => new ClientMessage
+        static ClientMessage PickUpBox(TileView tile) => new ClientMessage
         {
-            RemoveSoil = new Protocol.RemoveSoil { PlotId = tile.Plot.Id, X = tile.X, Y = tile.Y },
+            PickUpGardenBox = new PickUpGardenBox { PlotId = tile.Plot.Id, X = tile.X, Y = tile.Y },
         };
-
-        /// <summary>Double-clicking bare ground on your own plot tills it.</summary>
-        static ClientMessage GroundAction(PlotView plot, Vector2Int cell) =>
-            plot.IsHome && !plot.Blocked(cell.x, cell.y) ? Till(plot, cell) : null;
 
         System.Action Send(ClientMessage intent) => () => client.Send(intent);
 
@@ -195,7 +311,13 @@ namespace Porchlight.Client.Controls
             }
             if (plot.HouseCellsContain(cell)) menuItems.Add(new MenuOption("Your house stands here"));
             else if (plot.Blocked(cell.x, cell.y)) menuItems.Add(new MenuOption("Keep the front walk clear"));
-            else menuItems.Add(new MenuOption("Till soil", Send(Till(plot, cell))));
+            else
+            {
+                var boxes = Boxes;
+                menuItems.Add(boxes > 0
+                    ? new MenuOption($"Place garden box ({boxes} in backpack)", Send(PlaceBox(plot, cell)))
+                    : new MenuOption("No garden boxes: buy some at the produce stand"));
+            }
         }
 
         void BuildTileMenu(TileView tile)
@@ -213,17 +335,21 @@ namespace Porchlight.Client.Controls
                 menuItems.Add(seeds > 0
                     ? new MenuOption($"Plant tomato ({seeds} seeds)", Send(Plant(tile, "tomato")))
                     : new MenuOption("No tomato seeds: buy some at the produce stand"));
-                menuItems.Add(new MenuOption("Remove soil", Send(RemoveSoil(tile))));
-            }
-            else if (crop.Stage == CropStage.Ripe)
-            {
-                menuItems.Add(new MenuOption($"Harvest {crop.Kind}", Send(Harvest(tile))));
+                menuItems.Add(new MenuOption("Pick up garden box", Send(PickUpBox(tile))));
             }
             else
             {
-                var left = tile.TimeUntilRipe;
-                menuItems.Add(new MenuOption(
-                    $"{Capitalize(crop.Kind)}, {crop.Stage.ToString().ToLowerInvariant()}: ripe in {(int)left.TotalMinutes}:{left.Seconds:00}"));
+                if (crop.Stage == CropStage.Ripe)
+                {
+                    menuItems.Add(new MenuOption($"Harvest {crop.Kind}", Send(Harvest(tile))));
+                }
+                else
+                {
+                    var left = tile.TimeUntilRipe;
+                    menuItems.Add(new MenuOption(
+                        $"{Capitalize(crop.Kind)}, {crop.Stage.ToString().ToLowerInvariant()}: ripe in {(int)left.TotalMinutes}:{left.Seconds:00}"));
+                }
+                menuItems.Add(new MenuOption("Harvest it to pick up the box"));
             }
         }
 
@@ -272,6 +398,15 @@ namespace Porchlight.Client.Controls
         void OnGUI()
         {
             Hud.BeginGUI();
+            if (placing)
+            {
+                var boxes = Boxes;
+                var how = placingFromDrag ? "Let go on your plot to place one" : "Left-click your plot to place one";
+                var text = $"Placing garden boxes: {boxes} left. {how}; right-click or Esc to stop.";
+                var size = GUI.skin.box.CalcSize(new GUIContent(text)) + new Vector2(24f, 12f);
+                GUI.Box(new Rect((Hud.Width - size.x) * 0.5f, 64f, size.x, size.y), text);
+                return;
+            }
             if (!MenuOpen) return;
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
             {

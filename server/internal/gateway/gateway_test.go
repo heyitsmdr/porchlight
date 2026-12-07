@@ -246,13 +246,15 @@ func TestIdentityAndPersistence(t *testing.T) {
 	if home.OwnerName != "Alice B" {
 		t.Errorf("owner name %q, want the new name", home.OwnerName)
 	}
-	// The plot's soil bed starts at cell 4, 7 (OneStreet), so cell 5, 8 is
-	// its second row and column; tiles list soil cells row by row.
+	// The plot's starting garden box starts at cell 4, 7 (OneStreet), so
+	// cell 5, 8 is its second row and column; tiles list box cells row by row.
 	if home.Tiles[1*3+1].X != 5 || home.Tiles[1*3+1].Crop == nil {
 		t.Error("Alice's crop didn't survive the restart")
 	}
-	// Her coins, seeds and wallet history did too.
-	if again.Wallet.GetBalance() != 50 || len(again.Containers) != 2 || len(again.Items) != 1 || again.Items[0].Quantity != 4 {
+	// Her coins, seeds, garden boxes and wallet history did too.
+	if again.Wallet.GetBalance() != 50 || len(again.Containers) != 2 || len(again.Items) != 2 ||
+		again.Items[0].TypeId != "tomato_seed" || again.Items[0].Quantity != 4 ||
+		again.Items[1].TypeId != "garden_box" || again.Items[1].Quantity != 4 {
 		t.Errorf("holdings didn't survive the restart: wallet %v, containers %v, items %v",
 			again.Wallet, again.Containers, again.Items)
 	}

@@ -58,7 +58,7 @@ type PlotSnapshot struct {
 	// Grid is true for plots saved with a cell grid. Older plots had only a
 	// garden, whose tiles Crops counts from the garden's corner.
 	Grid  bool
-	Soil  []Cell // cells with soil
+	Boxes []Cell // cells with a garden box
 	Crops []CropSnapshot
 }
 
@@ -89,8 +89,8 @@ func (n *Neighborhood) snapshot() *Snapshot {
 	for i, p := range n.plots {
 		ps := PlotSnapshot{ID: p.ID, Street: p.Street, Number: p.Number, HouseSize: p.HouseSize, OwnerID: p.OwnerID, OwnerName: p.OwnerName, Grid: true}
 		for _, t := range p.Tiles {
-			if t.Soil {
-				ps.Soil = append(ps.Soil, Cell{X: t.X, Y: t.Y})
+			if t.Box {
+				ps.Boxes = append(ps.Boxes, Cell{X: t.X, Y: t.Y})
 			}
 			if t.Crop != nil {
 				ps.Crops = append(ps.Crops, CropSnapshot{

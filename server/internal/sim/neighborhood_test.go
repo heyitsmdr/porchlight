@@ -75,7 +75,7 @@ func TestRestoreFollowsAddresses(t *testing.T) {
 		t.Fatalf("house 1 didn't follow its address: %+v", ann)
 	}
 	// Saved before the grid: garden tile 1, 1 moves to the soil bed's cell 5+1, 7+1.
-	if tile, _ := ann.Tile(6, 8); tile.Crop == nil || !tile.Soil {
+	if tile, _ := ann.Tile(6, 8); tile.Crop == nil || !tile.Box {
 		t.Fatal("house 1 lost its crop")
 	}
 	if len(n.plots) != 3 || n.plots[2].Number != 3 || n.plots[2].OwnerID != "" {
@@ -115,14 +115,14 @@ func TestHouseSizes(t *testing.T) {
 	if err := n.setHouseSize(n.plots[1], maps.HouseL); !errors.Is(err, ErrHouseTooBig) {
 		t.Fatalf("want ErrHouseTooBig for an L house on an M plot, got %v", err)
 	}
-	// An M house covers cells 3-8 across; soil at cell 3, 2 is in its way.
-	if _, err := n.plots[1].Till(3, 2); err != nil {
+	// An M house covers cells 3-8 across; a box at cell 3, 2 is in its way.
+	if _, err := n.plots[1].PlaceBox(3, 2); err != nil {
 		t.Fatal(err)
 	}
 	if err := n.setHouseSize(n.plots[1], maps.HouseM); !errors.Is(err, ErrHouseBlocked) {
-		t.Fatalf("want ErrHouseBlocked with soil where the house would go, got %v", err)
+		t.Fatalf("want ErrHouseBlocked with a box where the house would go, got %v", err)
 	}
-	if _, err := n.plots[1].RemoveSoil(3, 2); err != nil {
+	if _, err := n.plots[1].RemoveBox(3, 2); err != nil {
 		t.Fatal(err)
 	}
 	if err := n.setHouseSize(n.plots[1], maps.HouseM); err != nil || n.plots[1].HouseSize != maps.HouseM {
@@ -174,21 +174,21 @@ func TestRestoreDropsCropOutsideOldGarden(t *testing.T) {
 	}
 }
 
-func TestNewPlotsStartWithSoilBed(t *testing.T) {
+func TestNewPlotsStartWithGardenBox(t *testing.T) {
 	m := maps.OneStreet("Elm Street", 1, 8, 6)
 	n := NewNeighborhood(Config{ID: "dev", Map: m, Log: quiet()})
 	p := n.plots[0]
 	soil := 0
 	for _, tile := range p.Tiles {
-		if tile.Soil {
+		if tile.Box {
 			soil++
 			if !m.Plots[0].Soil.Contains(tile.X, tile.Y) {
-				t.Fatalf("soil at %d, %d is outside the starting bed", tile.X, tile.Y)
+				t.Fatalf("a box at %d, %d is outside the starting bed", tile.X, tile.Y)
 			}
 		}
 	}
 	if soil != 48 || p.Width != 12 || p.Height != 14 {
-		t.Fatalf("want an 8 x 6 bed on a 12 x 14 grid, got %d soil on %d x %d", soil, p.Width, p.Height)
+		t.Fatalf("want an 8 x 6 bed on a 12 x 14 grid, got %d box cells on %d x %d", soil, p.Width, p.Height)
 	}
 }
 
@@ -197,7 +197,7 @@ func TestRestoreGridPlot(t *testing.T) {
 	n, err := Restore(Config{Map: m, Log: quiet()}, &Snapshot{
 		ID: "dev", Map: m.Name,
 		Plots: []PlotSnapshot{{ID: 1, Street: 1, Number: 1, Grid: true,
-			Soil:  []Cell{{0, 3}, {11, 0}, {5, 3}, {5, 1}}, // beside the house, a front corner, under the house, on the walk
+			Boxes: []Cell{{0, 3}, {11, 0}, {5, 3}, {5, 1}}, // beside the house, a front corner, under the house, on the walk
 			Crops: []CropSnapshot{{X: 0, Y: 3, Kind: "tomato"}, {X: 5, Y: 3, Kind: "tomato"}},
 		}},
 	})
@@ -206,19 +206,19 @@ func TestRestoreGridPlot(t *testing.T) {
 	}
 	p := n.plots[0]
 	for _, c := range []Cell{{0, 3}, {11, 0}} {
-		if tile, _ := p.Tile(c.X, c.Y); !tile.Soil {
-			t.Errorf("lost the soil at %v", c)
+		if tile, _ := p.Tile(c.X, c.Y); !tile.Box {
+			t.Errorf("lost the box at %v", c)
 		}
 	}
 	for _, c := range []Cell{{5, 3}, {5, 1}, {5, 7}} {
-		if tile, _ := p.Tile(c.X, c.Y); tile.Soil || tile.Crop != nil {
-			t.Errorf("want no soil at %v (under the house, on the walk, or the starting bed of an already-saved plot)", c)
+		if tile, _ := p.Tile(c.X, c.Y); tile.Box || tile.Crop != nil {
+			t.Errorf("want no box at %v (under the house, on the walk, or the starting bed of an already-saved plot)", c)
 		}
 	}
 	if tile, _ := p.Tile(0, 3); tile.Crop == nil {
 		t.Error("lost the crop beside the house")
 	}
 	if !n.dirty {
-		t.Error("dropping soil should mark the neighborhood to save")
+		t.Error("dropping a box should mark the neighborhood to save")
 	}
 }

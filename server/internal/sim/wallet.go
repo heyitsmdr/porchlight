@@ -13,6 +13,7 @@ import (
 const (
 	startingCoins = 50
 	startingSeeds = 5
+	startingBoxes = 4 // garden boxes, to place
 )
 
 // EntryKind is what a wallet journal entry was for.
@@ -167,6 +168,7 @@ func (n *Neighborhood) settle(p Player) {
 	backpack := inv.addContainer(Backpack)
 	inv.addContainer(HouseStorage)
 	inv.Add(backpack, seedOf("tomato"), startingSeeds)
+	inv.Add(backpack, gardenBox, startingBoxes)
 	n.post(w, JournalEntry{
 		Kind: EntryStartingFunds, Amount: startingCoins,
 		Description: "Welcome to " + n.townName(), Counterparty: n.townName() + " welcome committee",

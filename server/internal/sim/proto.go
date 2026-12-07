@@ -27,7 +27,7 @@ func plotToProto(p *Plot, now time.Time) *pb.Plot {
 		MailboxOpen: p.mailboxOpen,
 	}
 	for i := range p.Tiles {
-		if p.Tiles[i].Soil {
+		if p.Tiles[i].Box {
 			out.Tiles = append(out.Tiles, tileToProto(&p.Tiles[i], now))
 		}
 	}
@@ -35,7 +35,7 @@ func plotToProto(p *Plot, now time.Time) *pb.Plot {
 }
 
 func tileToProto(t *Tile, now time.Time) *pb.Tile {
-	out := &pb.Tile{X: int32(t.X), Y: int32(t.Y), Soil: t.Soil}
+	out := &pb.Tile{X: int32(t.X), Y: int32(t.Y), GardenBox: t.Box}
 	if t.Crop != nil {
 		out.Crop = &pb.Crop{
 			Kind:        t.Crop.Kind,

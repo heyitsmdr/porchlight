@@ -25,7 +25,7 @@ namespace Porchlight.Protocol {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Chxwb3JjaGxpZ2h0L3YxL21lc3NhZ2VzLnByb3RvEg1wb3JjaGxpZ2h0LnYx",
-            "IrwGCg1DbGllbnRNZXNzYWdlEiMKBGpvaW4YASABKAsyEy5wb3JjaGxpZ2h0",
+            "ItUGCg1DbGllbnRNZXNzYWdlEiMKBGpvaW4YASABKAsyEy5wb3JjaGxpZ2h0",
             "LnYxLkpvaW5IABIuCgpwbGFudF9zZWVkGAIgASgLMhgucG9yY2hsaWdodC52",
             "MS5QbGFudFNlZWRIABIpCgdoYXJ2ZXN0GAMgASgLMhYucG9yY2hsaWdodC52",
             "MS5IYXJ2ZXN0SAASIwoEbW92ZRgEIAEoCzITLnBvcmNobGlnaHQudjEuTW92",
@@ -40,142 +40,143 @@ namespace Porchlight.Protocol {
             "aXRlbXMYDCABKAsyHi5wb3JjaGxpZ2h0LnYxLlRha2VMZXR0ZXJJdGVtc0gA",
             "EjQKDWRlbGV0ZV9sZXR0ZXIYDSABKAsyGy5wb3JjaGxpZ2h0LnYxLkRlbGV0",
             "ZUxldHRlckgAEjAKC3VzZV9tYWlsYm94GA4gASgLMhkucG9yY2hsaWdodC52",
-            "MS5Vc2VNYWlsYm94SAASLAoJdGlsbF9zb2lsGA8gASgLMhcucG9yY2hsaWdo",
-            "dC52MS5UaWxsU29pbEgAEjAKC3JlbW92ZV9zb2lsGBAgASgLMhkucG9yY2hs",
-            "aWdodC52MS5SZW1vdmVTb2lsSAASJQoFZW1vdGUYESABKAsyFC5wb3JjaGxp",
-            "Z2h0LnYxLkVtb3RlSABCBQoDbXNnIt0FCg1TZXJ2ZXJNZXNzYWdlEikKB3dl",
-            "bGNvbWUYASABKAsyFi5wb3JjaGxpZ2h0LnYxLldlbGNvbWVIABIwCgt0aWxl",
-            "X3VwZGF0ZRgCIAEoCzIZLnBvcmNobGlnaHQudjEuVGlsZVVwZGF0ZUgAEiUK",
-            "BWVycm9yGAMgASgLMhQucG9yY2hsaWdodC52MS5FcnJvckgAEjAKC3Bsb3Rf",
-            "dXBkYXRlGAQgASgLMhkucG9yY2hsaWdodC52MS5QbG90VXBkYXRlSAASNAoN",
-            "cGxheWVyX2pvaW5lZBgFIAEoCzIbLnBvcmNobGlnaHQudjEuUGxheWVySm9p",
-            "bmVkSAASMAoLcGxheWVyX2xlZnQYBiABKAsyGS5wb3JjaGxpZ2h0LnYxLlBs",
-            "YXllckxlZnRIABIyCgxwbGF5ZXJfbW92ZWQYByABKAsyGi5wb3JjaGxpZ2h0",
-            "LnYxLlBsYXllck1vdmVkSAASOgoQaW52ZW50b3J5X3VwZGF0ZRgIIAEoCzIe",
-            "LnBvcmNobGlnaHQudjEuSW52ZW50b3J5VXBkYXRlSAASNAoNd2FsbGV0X3Vw",
-            "ZGF0ZRgJIAEoCzIbLnBvcmNobGlnaHQudjEuV2FsbGV0VXBkYXRlSAASNgoO",
-            "d2FsbGV0X2pvdXJuYWwYCiABKAsyHC5wb3JjaGxpZ2h0LnYxLldhbGxldEpv",
-            "dXJuYWxIABInCgZub3RpY2UYCyABKAsyFS5wb3JjaGxpZ2h0LnYxLk5vdGlj",
-            "ZUgAEjAKC21haWxfdXBkYXRlGAwgASgLMhkucG9yY2hsaWdodC52MS5NYWls",
-            "VXBkYXRlSAASNAoNcGxheWVyX2Vtb3RlZBgNIAEoCzIbLnBvcmNobGlnaHQu",
-            "djEuUGxheWVyRW1vdGVkSAASOAoPb2JzdGFjbGVfdXBkYXRlGA4gASgLMh0u",
-            "cG9yY2hsaWdodC52MS5PYnN0YWNsZVVwZGF0ZUgAQgUKA21zZyI+CgRKb2lu",
-            "EhMKC3BsYXllcl9uYW1lGAEgASgJEhMKCWRldl90b2tlbhgCIAEoCUgAQgwK",
-            "CmNyZWRlbnRpYWwiRQoJUGxhbnRTZWVkEgkKAXgYASABKAUSCQoBeRgCIAEo",
-            "BRIRCgljcm9wX2tpbmQYAyABKAkSDwoHcGxvdF9pZBgEIAEoBSIwCgdIYXJ2",
-            "ZXN0EgkKAXgYASABKAUSCQoBeRgCIAEoBRIPCgdwbG90X2lkGAMgASgFIjEK",
-            "CFRpbGxTb2lsEg8KB3Bsb3RfaWQYASABKAUSCQoBeBgCIAEoBRIJCgF5GAMg",
-            "ASgFIjMKClJlbW92ZVNvaWwSDwoHcGxvdF9pZBgBIAEoBRIJCgF4GAIgASgF",
-            "EgkKAXkYAyABKAUiLQoETW92ZRIJCgF4GAEgASgCEgkKAXoYAiABKAISDwoH",
-            "aGVhZGluZxgDIAEoAiIVCgVFbW90ZRIMCgRuYW1lGAEgASgJIlwKCE1vdmVJ",
-            "dGVtEg8KB2l0ZW1faWQYASABKAMSEAoIcXVhbnRpdHkYAiABKAMSFwoPdG9f",
-            "Y29udGFpbmVyX2lkGAMgASgDEhQKDGludG9faXRlbV9pZBgEIAEoAyIgCghT",
-            "dGFja0FsbBIUCgxjb250YWluZXJfaWQYASABKAMiPQoHQnV5SXRlbRIPCgdz",
-            "aG9wX2lkGAEgASgJEg8KB3R5cGVfaWQYAiABKAkSEAoIcXVhbnRpdHkYAyAB",
-            "KAMiPgoIU2VsbEl0ZW0SDwoHc2hvcF9pZBgBIAEoCRIPCgdpdGVtX2lkGAIg",
-            "ASgDEhAKCHF1YW50aXR5GAMgASgDIjQKEEdldFdhbGxldEpvdXJuYWwSEQoJ",
-            "YmVmb3JlX2lkGAEgASgDEg0KBWxpbWl0GAIgASgFInUKCFNlbmRNYWlsEhcK",
-            "D3RvX2hvdXNlX251bWJlchgBIAEoBRIMCgRib2R5GAIgASgJEiwKBWl0ZW1z",
-            "GAMgAygLMh0ucG9yY2hsaWdodC52MS5NYWlsQXR0YWNobWVudBIUCgx0b19z",
-            "dHJlZXRfaWQYBCABKAUiMwoOTWFpbEF0dGFjaG1lbnQSDwoHaXRlbV9pZBgB",
-            "IAEoAxIQCghxdWFudGl0eRgCIAEoAyIfCgpPcGVuTGV0dGVyEhEKCWxldHRl",
-            "cl9pZBgBIAEoAyIkCg9UYWtlTGV0dGVySXRlbXMSEQoJbGV0dGVyX2lkGAEg",
-            "ASgDIiEKDERlbGV0ZUxldHRlchIRCglsZXR0ZXJfaWQYASABKAMiGgoKVXNl",
-            "TWFpbGJveBIMCgRvcGVuGAEgASgIIswECgdXZWxjb21lEhYKDnNlcnZlcl90",
-            "aW1lX21zGAEgASgDEhEKCXBsYXllcl9pZBgDIAEoCRIUCgxob21lX3Bsb3Rf",
-            "aWQYBCABKAUSIgoFcGxvdHMYBiADKAsyEy5wb3JjaGxpZ2h0LnYxLlBsb3QS",
-            "IwoGYm91bmRzGAggASgLMhMucG9yY2hsaWdodC52MS5SZWN0EiYKB3BsYXll",
-            "cnMYCSADKAsyFS5wb3JjaGxpZ2h0LnYxLlBsYXllchIrCgppdGVtX3R5cGVz",
-            "GAogAygLMhcucG9yY2hsaWdodC52MS5JdGVtVHlwZRIsCgpjb250YWluZXJz",
-            "GAsgAygLMhgucG9yY2hsaWdodC52MS5Db250YWluZXISIgoFaXRlbXMYDCAD",
-            "KAsyEy5wb3JjaGxpZ2h0LnYxLkl0ZW0SJQoGd2FsbGV0GA0gASgLMhUucG9y",
-            "Y2hsaWdodC52MS5XYWxsZXQSIgoFc2hvcHMYDiADKAsyEy5wb3JjaGxpZ2h0",
-            "LnYxLlNob3ASIwoEbWFpbBgPIAMoCzIVLnBvcmNobGlnaHQudjEuTGV0dGVy",
-            "EgsKA21hcBgQIAEoCRITCgttYXBfdmVyc2lvbhgRIAEoCRImCgdzdHJlZXRz",
-            "GBIgAygLMhUucG9yY2hsaWdodC52MS5TdHJlZXQSKgoJb2JzdGFjbGVzGBMg",
-            "AygLMhcucG9yY2hsaWdodC52MS5PYnN0YWNsZRIYChBjaGFyYWN0ZXJfcmFk",
-            "aXVzGBQgASgCSgQIAhADSgQIBRAGSgQIBxAIImkKCE9ic3RhY2xlEgkKAXgY",
-            "ASABKAISCQoBehgCIAEoAhIOCgZyYWRpdXMYAyABKAISEgoKaGFsZl93aWR0",
-            "aBgEIAEoAhISCgpoYWxmX2RlcHRoGAUgASgCEg8KB2hlYWRpbmcYBiABKAIi",
-            "PAoOT2JzdGFjbGVVcGRhdGUSKgoJb2JzdGFjbGVzGAEgAygLMhcucG9yY2hs",
-            "aWdodC52MS5PYnN0YWNsZSIiCgZTdHJlZXQSCgoCaWQYASABKAUSDAoEbmFt",
-            "ZRgCIAEoCSJHCghJdGVtVHlwZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJ",
-            "EhAKCHdlaWdodF9nGAQgASgDSgQIAxAEUgl2b2x1bWVfbWwieAoJQ29udGFp",
-            "bmVyEgoKAmlkGAEgASgDEioKBGtpbmQYAiABKA4yHC5wb3JjaGxpZ2h0LnYx",
-            "LkNvbnRhaW5lcktpbmQSDAoEbmFtZRgDIAEoCRISCgpjYXBhY2l0eV9nGAUg",
-            "ASgDSgQIBBAFUgtjYXBhY2l0eV9tbCJLCgRJdGVtEgoKAmlkGAEgASgDEg8K",
-            "B3R5cGVfaWQYAiABKAkSEAoIcXVhbnRpdHkYAyABKAMSFAoMY29udGFpbmVy",
-            "X2lkGAQgASgDIk8KD0ludmVudG9yeVVwZGF0ZRIiCgVpdGVtcxgBIAMoCzIT",
-            "LnBvcmNobGlnaHQudjEuSXRlbRIYChByZW1vdmVkX2l0ZW1faWRzGAIgAygD",
-            "IlcKBldhbGxldBIPCgdiYWxhbmNlGAEgASgDEhEKCXJlbnRfb3dlZBgCIAEo",
-            "AxIUCgxuZXh0X3JlbnRfbXMYAyABKAMSEwoLcmVudF9hbW91bnQYBCABKAMi",
-            "2wEKC1dhbGxldEVudHJ5EgoKAmlkGAEgASgDEg8KB3RpbWVfbXMYAiABKAMS",
-            "LAoEa2luZBgDIAEoDjIeLnBvcmNobGlnaHQudjEuV2FsbGV0RW50cnlLaW5k",
-            "Eg4KBmFtb3VudBgEIAEoAxIPCgdiYWxhbmNlGAUgASgDEhMKC2Rlc2NyaXB0",
-            "aW9uGAYgASgJEhQKDGNvdW50ZXJwYXJ0eRgHIAEoCRIPCgd0eXBlX2lkGAgg",
-            "ASgJEhAKCHF1YW50aXR5GAkgASgDEhIKCnVuaXRfcHJpY2UYCiABKAMiYAoM",
-            "V2FsbGV0VXBkYXRlEiUKBndhbGxldBgBIAEoCzIVLnBvcmNobGlnaHQudjEu",
-            "V2FsbGV0EikKBWVudHJ5GAIgASgLMhoucG9yY2hsaWdodC52MS5XYWxsZXRF",
-            "bnRyeSJdCg1XYWxsZXRKb3VybmFsEisKB2VudHJpZXMYASADKAsyGi5wb3Jj",
-            "aGxpZ2h0LnYxLldhbGxldEVudHJ5EgwKBG1vcmUYAiABKAgSEQoJYmVmb3Jl",
-            "X2lkGAMgASgDIm8KBFNob3ASCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIJ",
-            "CgF4GAMgASgCEgkKAXoYBCABKAISDQoFcmVhY2gYBSABKAISKAoGb2ZmZXJz",
-            "GAYgAygLMhgucG9yY2hsaWdodC52MS5TaG9wT2ZmZXIiQwoJU2hvcE9mZmVy",
-            "Eg8KB3R5cGVfaWQYASABKAkSEgoKc2VsbF9wcmljZRgCIAEoAxIRCglidXlf",
-            "cHJpY2UYAyABKAMisAEKBkxldHRlchIKCgJpZBgBIAEoAxIRCglmcm9tX25h",
-            "bWUYAiABKAkSFAoMZnJvbV9hZGRyZXNzGAMgASgJEgwKBGJvZHkYBCABKAkS",
-            "EgoKc2VudF9hdF9tcxgFIAEoAxIXCg9kZWxpdmVyZWRfYXRfbXMYBiABKAMS",
-            "DAoEcmVhZBgHIAEoCBIoCgVpdGVtcxgIIAMoCzIZLnBvcmNobGlnaHQudjEu",
-            "TGV0dGVySXRlbSIvCgpMZXR0ZXJJdGVtEg8KB3R5cGVfaWQYASABKAkSEAoI",
-            "cXVhbnRpdHkYAiABKAMiYQoKTWFpbFVwZGF0ZRImCgdsZXR0ZXJzGAEgAygL",
-            "MhUucG9yY2hsaWdodC52MS5MZXR0ZXISGgoScmVtb3ZlZF9sZXR0ZXJfaWRz",
-            "GAIgAygDEg8KB2Fycml2ZWQYAyABKAgiGQoGTm90aWNlEg8KB21lc3NhZ2UY",
-            "ASABKAkiOgoEUmVjdBIJCgF4GAEgASgCEgkKAXoYAiABKAISDQoFd2lkdGgY",
-            "AyABKAISDQoFZGVwdGgYBCABKAIiXwoGUGxheWVyEgoKAmlkGAEgASgJEgwK",
-            "BG5hbWUYAiABKAkSCQoBeBgDIAEoAhIJCgF6GAQgASgCEg8KB2hlYWRpbmcY",
-            "BSABKAISFAoMaG9tZV9wbG90X2lkGAYgASgFIuUCCgRQbG90Eg0KBXdpZHRo",
-            "GAEgASgFEg4KBmhlaWdodBgCIAEoBRIiCgV0aWxlcxgDIAMoCzITLnBvcmNo",
-            "bGlnaHQudjEuVGlsZRIKCgJpZBgEIAEoBRIUCgxob3VzZV9udW1iZXIYBSAB",
-            "KAUSEAoIb3duZXJfaWQYBiABKAkSEgoKb3duZXJfbmFtZRgHIAEoCRIOCgZk",
-            "b29yX3gYDSABKAISDgoGZG9vcl96GA4gASgCEhUKDXN0b3JhZ2VfcmVhY2gY",
-            "DyABKAISFAoMbWFpbF9mbGFnX3VwGBAgASgIEhQKDG1haWxib3hfb3BlbhgR",
-            "IAEoCBIRCglzdHJlZXRfaWQYEiABKAUSEgoKaG91c2Vfc2l6ZRgTIAEoCRIW",
-            "Cg5tYXhfaG91c2Vfc2l6ZRgUIAEoCRISCgpmcm9udF95YXJkGBUgASgFSgQI",
-            "CBAJSgQICRAKSgQIChALSgQICxAMSgQIDBANIk0KBFRpbGUSCQoBeBgBIAEo",
-            "BRIJCgF5GAIgASgFEiEKBGNyb3AYAyABKAsyEy5wb3JjaGxpZ2h0LnYxLkNy",
-            "b3ASDAoEc29pbBgEIAEoCCJoCgRDcm9wEgwKBGtpbmQYASABKAkSJwoFc3Rh",
-            "Z2UYAiABKA4yGC5wb3JjaGxpZ2h0LnYxLkNyb3BTdGFnZRIVCg1wbGFudGVk",
-            "X2F0X21zGAMgASgDEhIKCnJpcGVfYXRfbXMYBCABKAMiWAoKVGlsZVVwZGF0",
-            "ZRIWCg5zZXJ2ZXJfdGltZV9tcxgBIAEoAxIhCgR0aWxlGAIgASgLMhMucG9y",
-            "Y2hsaWdodC52MS5UaWxlEg8KB3Bsb3RfaWQYAyABKAUiRwoKUGxvdFVwZGF0",
-            "ZRIWCg5zZXJ2ZXJfdGltZV9tcxgBIAEoAxIhCgRwbG90GAIgASgLMhMucG9y",
-            "Y2hsaWdodC52MS5QbG90IjUKDFBsYXllckpvaW5lZBIlCgZwbGF5ZXIYASAB",
-            "KAsyFS5wb3JjaGxpZ2h0LnYxLlBsYXllciIfCgpQbGF5ZXJMZWZ0EhEKCXBs",
-            "YXllcl9pZBgBIAEoCSJHCgtQbGF5ZXJNb3ZlZBIRCglwbGF5ZXJfaWQYASAB",
-            "KAkSCQoBeBgCIAEoAhIJCgF6GAMgASgCEg8KB2hlYWRpbmcYBCABKAIiLwoM",
-            "UGxheWVyRW1vdGVkEhEKCXBsYXllcl9pZBgBIAEoCRIMCgRuYW1lGAIgASgJ",
-            "IhgKBUVycm9yEg8KB21lc3NhZ2UYASABKAkqbgoNQ29udGFpbmVyS2luZBIe",
-            "ChpDT05UQUlORVJfS0lORF9VTlNQRUNJRklFRBAAEhsKF0NPTlRBSU5FUl9L",
-            "SU5EX0JBQ0tQQUNLEAESIAocQ09OVEFJTkVSX0tJTkRfSE9VU0VfU1RPUkFH",
-            "RRACKrIBCg9XYWxsZXRFbnRyeUtpbmQSIQodV0FMTEVUX0VOVFJZX0tJTkRf",
-            "VU5TUEVDSUZJRUQQABIkCiBXQUxMRVRfRU5UUllfS0lORF9TVEFSVElOR19G",
-            "VU5EUxABEh4KGldBTExFVF9FTlRSWV9LSU5EX1BVUkNIQVNFEAISGgoWV0FM",
-            "TEVUX0VOVFJZX0tJTkRfU0FMRRADEhoKFldBTExFVF9FTlRSWV9LSU5EX1JF",
-            "TlQQBCqAAQoJQ3JvcFN0YWdlEhoKFkNST1BfU1RBR0VfVU5TUEVDSUZJRUQQ",
-            "ABITCg9DUk9QX1NUQUdFX1NFRUQQARIVChFDUk9QX1NUQUdFX1NQUk9VVBAC",
-            "EhYKEkNST1BfU1RBR0VfR1JPV0lORxADEhMKD0NST1BfU1RBR0VfUklQRRAE",
-            "QkpaMmdpdGh1Yi5jb20vaGV5aXRzbWRyL3BvcmNobGlnaHQvc2VydmVyL2lu",
-            "dGVybmFsL3BiqgITUG9yY2hsaWdodC5Qcm90b2NvbGIGcHJvdG8z"));
+            "MS5Vc2VNYWlsYm94SAASOQoQcGxhY2VfZ2FyZGVuX2JveBgPIAEoCzIdLnBv",
+            "cmNobGlnaHQudjEuUGxhY2VHYXJkZW5Cb3hIABI8ChJwaWNrX3VwX2dhcmRl",
+            "bl9ib3gYECABKAsyHi5wb3JjaGxpZ2h0LnYxLlBpY2tVcEdhcmRlbkJveEgA",
+            "EiUKBWVtb3RlGBEgASgLMhQucG9yY2hsaWdodC52MS5FbW90ZUgAQgUKA21z",
+            "ZyLdBQoNU2VydmVyTWVzc2FnZRIpCgd3ZWxjb21lGAEgASgLMhYucG9yY2hs",
+            "aWdodC52MS5XZWxjb21lSAASMAoLdGlsZV91cGRhdGUYAiABKAsyGS5wb3Jj",
+            "aGxpZ2h0LnYxLlRpbGVVcGRhdGVIABIlCgVlcnJvchgDIAEoCzIULnBvcmNo",
+            "bGlnaHQudjEuRXJyb3JIABIwCgtwbG90X3VwZGF0ZRgEIAEoCzIZLnBvcmNo",
+            "bGlnaHQudjEuUGxvdFVwZGF0ZUgAEjQKDXBsYXllcl9qb2luZWQYBSABKAsy",
+            "Gy5wb3JjaGxpZ2h0LnYxLlBsYXllckpvaW5lZEgAEjAKC3BsYXllcl9sZWZ0",
+            "GAYgASgLMhkucG9yY2hsaWdodC52MS5QbGF5ZXJMZWZ0SAASMgoMcGxheWVy",
+            "X21vdmVkGAcgASgLMhoucG9yY2hsaWdodC52MS5QbGF5ZXJNb3ZlZEgAEjoK",
+            "EGludmVudG9yeV91cGRhdGUYCCABKAsyHi5wb3JjaGxpZ2h0LnYxLkludmVu",
+            "dG9yeVVwZGF0ZUgAEjQKDXdhbGxldF91cGRhdGUYCSABKAsyGy5wb3JjaGxp",
+            "Z2h0LnYxLldhbGxldFVwZGF0ZUgAEjYKDndhbGxldF9qb3VybmFsGAogASgL",
+            "MhwucG9yY2hsaWdodC52MS5XYWxsZXRKb3VybmFsSAASJwoGbm90aWNlGAsg",
+            "ASgLMhUucG9yY2hsaWdodC52MS5Ob3RpY2VIABIwCgttYWlsX3VwZGF0ZRgM",
+            "IAEoCzIZLnBvcmNobGlnaHQudjEuTWFpbFVwZGF0ZUgAEjQKDXBsYXllcl9l",
+            "bW90ZWQYDSABKAsyGy5wb3JjaGxpZ2h0LnYxLlBsYXllckVtb3RlZEgAEjgK",
+            "D29ic3RhY2xlX3VwZGF0ZRgOIAEoCzIdLnBvcmNobGlnaHQudjEuT2JzdGFj",
+            "bGVVcGRhdGVIAEIFCgNtc2ciPgoESm9pbhITCgtwbGF5ZXJfbmFtZRgBIAEo",
+            "CRITCglkZXZfdG9rZW4YAiABKAlIAEIMCgpjcmVkZW50aWFsIkUKCVBsYW50",
+            "U2VlZBIJCgF4GAEgASgFEgkKAXkYAiABKAUSEQoJY3JvcF9raW5kGAMgASgJ",
+            "Eg8KB3Bsb3RfaWQYBCABKAUiMAoHSGFydmVzdBIJCgF4GAEgASgFEgkKAXkY",
+            "AiABKAUSDwoHcGxvdF9pZBgDIAEoBSI3Cg5QbGFjZUdhcmRlbkJveBIPCgdw",
+            "bG90X2lkGAEgASgFEgkKAXgYAiABKAUSCQoBeRgDIAEoBSI4Cg9QaWNrVXBH",
+            "YXJkZW5Cb3gSDwoHcGxvdF9pZBgBIAEoBRIJCgF4GAIgASgFEgkKAXkYAyAB",
+            "KAUiLQoETW92ZRIJCgF4GAEgASgCEgkKAXoYAiABKAISDwoHaGVhZGluZxgD",
+            "IAEoAiIVCgVFbW90ZRIMCgRuYW1lGAEgASgJIlwKCE1vdmVJdGVtEg8KB2l0",
+            "ZW1faWQYASABKAMSEAoIcXVhbnRpdHkYAiABKAMSFwoPdG9fY29udGFpbmVy",
+            "X2lkGAMgASgDEhQKDGludG9faXRlbV9pZBgEIAEoAyIgCghTdGFja0FsbBIU",
+            "Cgxjb250YWluZXJfaWQYASABKAMiPQoHQnV5SXRlbRIPCgdzaG9wX2lkGAEg",
+            "ASgJEg8KB3R5cGVfaWQYAiABKAkSEAoIcXVhbnRpdHkYAyABKAMiPgoIU2Vs",
+            "bEl0ZW0SDwoHc2hvcF9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgDEhAKCHF1",
+            "YW50aXR5GAMgASgDIjQKEEdldFdhbGxldEpvdXJuYWwSEQoJYmVmb3JlX2lk",
+            "GAEgASgDEg0KBWxpbWl0GAIgASgFInUKCFNlbmRNYWlsEhcKD3RvX2hvdXNl",
+            "X251bWJlchgBIAEoBRIMCgRib2R5GAIgASgJEiwKBWl0ZW1zGAMgAygLMh0u",
+            "cG9yY2hsaWdodC52MS5NYWlsQXR0YWNobWVudBIUCgx0b19zdHJlZXRfaWQY",
+            "BCABKAUiMwoOTWFpbEF0dGFjaG1lbnQSDwoHaXRlbV9pZBgBIAEoAxIQCghx",
+            "dWFudGl0eRgCIAEoAyIfCgpPcGVuTGV0dGVyEhEKCWxldHRlcl9pZBgBIAEo",
+            "AyIkCg9UYWtlTGV0dGVySXRlbXMSEQoJbGV0dGVyX2lkGAEgASgDIiEKDERl",
+            "bGV0ZUxldHRlchIRCglsZXR0ZXJfaWQYASABKAMiGgoKVXNlTWFpbGJveBIM",
+            "CgRvcGVuGAEgASgIIswECgdXZWxjb21lEhYKDnNlcnZlcl90aW1lX21zGAEg",
+            "ASgDEhEKCXBsYXllcl9pZBgDIAEoCRIUCgxob21lX3Bsb3RfaWQYBCABKAUS",
+            "IgoFcGxvdHMYBiADKAsyEy5wb3JjaGxpZ2h0LnYxLlBsb3QSIwoGYm91bmRz",
+            "GAggASgLMhMucG9yY2hsaWdodC52MS5SZWN0EiYKB3BsYXllcnMYCSADKAsy",
+            "FS5wb3JjaGxpZ2h0LnYxLlBsYXllchIrCgppdGVtX3R5cGVzGAogAygLMhcu",
+            "cG9yY2hsaWdodC52MS5JdGVtVHlwZRIsCgpjb250YWluZXJzGAsgAygLMhgu",
+            "cG9yY2hsaWdodC52MS5Db250YWluZXISIgoFaXRlbXMYDCADKAsyEy5wb3Jj",
+            "aGxpZ2h0LnYxLkl0ZW0SJQoGd2FsbGV0GA0gASgLMhUucG9yY2hsaWdodC52",
+            "MS5XYWxsZXQSIgoFc2hvcHMYDiADKAsyEy5wb3JjaGxpZ2h0LnYxLlNob3AS",
+            "IwoEbWFpbBgPIAMoCzIVLnBvcmNobGlnaHQudjEuTGV0dGVyEgsKA21hcBgQ",
+            "IAEoCRITCgttYXBfdmVyc2lvbhgRIAEoCRImCgdzdHJlZXRzGBIgAygLMhUu",
+            "cG9yY2hsaWdodC52MS5TdHJlZXQSKgoJb2JzdGFjbGVzGBMgAygLMhcucG9y",
+            "Y2hsaWdodC52MS5PYnN0YWNsZRIYChBjaGFyYWN0ZXJfcmFkaXVzGBQgASgC",
+            "SgQIAhADSgQIBRAGSgQIBxAIImkKCE9ic3RhY2xlEgkKAXgYASABKAISCQoB",
+            "ehgCIAEoAhIOCgZyYWRpdXMYAyABKAISEgoKaGFsZl93aWR0aBgEIAEoAhIS",
+            "CgpoYWxmX2RlcHRoGAUgASgCEg8KB2hlYWRpbmcYBiABKAIiPAoOT2JzdGFj",
+            "bGVVcGRhdGUSKgoJb2JzdGFjbGVzGAEgAygLMhcucG9yY2hsaWdodC52MS5P",
+            "YnN0YWNsZSIiCgZTdHJlZXQSCgoCaWQYASABKAUSDAoEbmFtZRgCIAEoCSJH",
+            "CghJdGVtVHlwZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCHdlaWdo",
+            "dF9nGAQgASgDSgQIAxAEUgl2b2x1bWVfbWwieAoJQ29udGFpbmVyEgoKAmlk",
+            "GAEgASgDEioKBGtpbmQYAiABKA4yHC5wb3JjaGxpZ2h0LnYxLkNvbnRhaW5l",
+            "cktpbmQSDAoEbmFtZRgDIAEoCRISCgpjYXBhY2l0eV9nGAUgASgDSgQIBBAF",
+            "UgtjYXBhY2l0eV9tbCJLCgRJdGVtEgoKAmlkGAEgASgDEg8KB3R5cGVfaWQY",
+            "AiABKAkSEAoIcXVhbnRpdHkYAyABKAMSFAoMY29udGFpbmVyX2lkGAQgASgD",
+            "Ik8KD0ludmVudG9yeVVwZGF0ZRIiCgVpdGVtcxgBIAMoCzITLnBvcmNobGln",
+            "aHQudjEuSXRlbRIYChByZW1vdmVkX2l0ZW1faWRzGAIgAygDIlcKBldhbGxl",
+            "dBIPCgdiYWxhbmNlGAEgASgDEhEKCXJlbnRfb3dlZBgCIAEoAxIUCgxuZXh0",
+            "X3JlbnRfbXMYAyABKAMSEwoLcmVudF9hbW91bnQYBCABKAMi2wEKC1dhbGxl",
+            "dEVudHJ5EgoKAmlkGAEgASgDEg8KB3RpbWVfbXMYAiABKAMSLAoEa2luZBgD",
+            "IAEoDjIeLnBvcmNobGlnaHQudjEuV2FsbGV0RW50cnlLaW5kEg4KBmFtb3Vu",
+            "dBgEIAEoAxIPCgdiYWxhbmNlGAUgASgDEhMKC2Rlc2NyaXB0aW9uGAYgASgJ",
+            "EhQKDGNvdW50ZXJwYXJ0eRgHIAEoCRIPCgd0eXBlX2lkGAggASgJEhAKCHF1",
+            "YW50aXR5GAkgASgDEhIKCnVuaXRfcHJpY2UYCiABKAMiYAoMV2FsbGV0VXBk",
+            "YXRlEiUKBndhbGxldBgBIAEoCzIVLnBvcmNobGlnaHQudjEuV2FsbGV0EikK",
+            "BWVudHJ5GAIgASgLMhoucG9yY2hsaWdodC52MS5XYWxsZXRFbnRyeSJdCg1X",
+            "YWxsZXRKb3VybmFsEisKB2VudHJpZXMYASADKAsyGi5wb3JjaGxpZ2h0LnYx",
+            "LldhbGxldEVudHJ5EgwKBG1vcmUYAiABKAgSEQoJYmVmb3JlX2lkGAMgASgD",
+            "Im8KBFNob3ASCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIJCgF4GAMgASgC",
+            "EgkKAXoYBCABKAISDQoFcmVhY2gYBSABKAISKAoGb2ZmZXJzGAYgAygLMhgu",
+            "cG9yY2hsaWdodC52MS5TaG9wT2ZmZXIiQwoJU2hvcE9mZmVyEg8KB3R5cGVf",
+            "aWQYASABKAkSEgoKc2VsbF9wcmljZRgCIAEoAxIRCglidXlfcHJpY2UYAyAB",
+            "KAMisAEKBkxldHRlchIKCgJpZBgBIAEoAxIRCglmcm9tX25hbWUYAiABKAkS",
+            "FAoMZnJvbV9hZGRyZXNzGAMgASgJEgwKBGJvZHkYBCABKAkSEgoKc2VudF9h",
+            "dF9tcxgFIAEoAxIXCg9kZWxpdmVyZWRfYXRfbXMYBiABKAMSDAoEcmVhZBgH",
+            "IAEoCBIoCgVpdGVtcxgIIAMoCzIZLnBvcmNobGlnaHQudjEuTGV0dGVySXRl",
+            "bSIvCgpMZXR0ZXJJdGVtEg8KB3R5cGVfaWQYASABKAkSEAoIcXVhbnRpdHkY",
+            "AiABKAMiYQoKTWFpbFVwZGF0ZRImCgdsZXR0ZXJzGAEgAygLMhUucG9yY2hs",
+            "aWdodC52MS5MZXR0ZXISGgoScmVtb3ZlZF9sZXR0ZXJfaWRzGAIgAygDEg8K",
+            "B2Fycml2ZWQYAyABKAgiGQoGTm90aWNlEg8KB21lc3NhZ2UYASABKAkiOgoE",
+            "UmVjdBIJCgF4GAEgASgCEgkKAXoYAiABKAISDQoFd2lkdGgYAyABKAISDQoF",
+            "ZGVwdGgYBCABKAIiXwoGUGxheWVyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiAB",
+            "KAkSCQoBeBgDIAEoAhIJCgF6GAQgASgCEg8KB2hlYWRpbmcYBSABKAISFAoM",
+            "aG9tZV9wbG90X2lkGAYgASgFIuUCCgRQbG90Eg0KBXdpZHRoGAEgASgFEg4K",
+            "BmhlaWdodBgCIAEoBRIiCgV0aWxlcxgDIAMoCzITLnBvcmNobGlnaHQudjEu",
+            "VGlsZRIKCgJpZBgEIAEoBRIUCgxob3VzZV9udW1iZXIYBSABKAUSEAoIb3du",
+            "ZXJfaWQYBiABKAkSEgoKb3duZXJfbmFtZRgHIAEoCRIOCgZkb29yX3gYDSAB",
+            "KAISDgoGZG9vcl96GA4gASgCEhUKDXN0b3JhZ2VfcmVhY2gYDyABKAISFAoM",
+            "bWFpbF9mbGFnX3VwGBAgASgIEhQKDG1haWxib3hfb3BlbhgRIAEoCBIRCglz",
+            "dHJlZXRfaWQYEiABKAUSEgoKaG91c2Vfc2l6ZRgTIAEoCRIWCg5tYXhfaG91",
+            "c2Vfc2l6ZRgUIAEoCRISCgpmcm9udF95YXJkGBUgASgFSgQICBAJSgQICRAK",
+            "SgQIChALSgQICxAMSgQIDBANIlMKBFRpbGUSCQoBeBgBIAEoBRIJCgF5GAIg",
+            "ASgFEiEKBGNyb3AYAyABKAsyEy5wb3JjaGxpZ2h0LnYxLkNyb3ASEgoKZ2Fy",
+            "ZGVuX2JveBgEIAEoCCJoCgRDcm9wEgwKBGtpbmQYASABKAkSJwoFc3RhZ2UY",
+            "AiABKA4yGC5wb3JjaGxpZ2h0LnYxLkNyb3BTdGFnZRIVCg1wbGFudGVkX2F0",
+            "X21zGAMgASgDEhIKCnJpcGVfYXRfbXMYBCABKAMiWAoKVGlsZVVwZGF0ZRIW",
+            "Cg5zZXJ2ZXJfdGltZV9tcxgBIAEoAxIhCgR0aWxlGAIgASgLMhMucG9yY2hs",
+            "aWdodC52MS5UaWxlEg8KB3Bsb3RfaWQYAyABKAUiRwoKUGxvdFVwZGF0ZRIW",
+            "Cg5zZXJ2ZXJfdGltZV9tcxgBIAEoAxIhCgRwbG90GAIgASgLMhMucG9yY2hs",
+            "aWdodC52MS5QbG90IjUKDFBsYXllckpvaW5lZBIlCgZwbGF5ZXIYASABKAsy",
+            "FS5wb3JjaGxpZ2h0LnYxLlBsYXllciIfCgpQbGF5ZXJMZWZ0EhEKCXBsYXll",
+            "cl9pZBgBIAEoCSJHCgtQbGF5ZXJNb3ZlZBIRCglwbGF5ZXJfaWQYASABKAkS",
+            "CQoBeBgCIAEoAhIJCgF6GAMgASgCEg8KB2hlYWRpbmcYBCABKAIiLwoMUGxh",
+            "eWVyRW1vdGVkEhEKCXBsYXllcl9pZBgBIAEoCRIMCgRuYW1lGAIgASgJIhgK",
+            "BUVycm9yEg8KB21lc3NhZ2UYASABKAkqbgoNQ29udGFpbmVyS2luZBIeChpD",
+            "T05UQUlORVJfS0lORF9VTlNQRUNJRklFRBAAEhsKF0NPTlRBSU5FUl9LSU5E",
+            "X0JBQ0tQQUNLEAESIAocQ09OVEFJTkVSX0tJTkRfSE9VU0VfU1RPUkFHRRAC",
+            "KrIBCg9XYWxsZXRFbnRyeUtpbmQSIQodV0FMTEVUX0VOVFJZX0tJTkRfVU5T",
+            "UEVDSUZJRUQQABIkCiBXQUxMRVRfRU5UUllfS0lORF9TVEFSVElOR19GVU5E",
+            "UxABEh4KGldBTExFVF9FTlRSWV9LSU5EX1BVUkNIQVNFEAISGgoWV0FMTEVU",
+            "X0VOVFJZX0tJTkRfU0FMRRADEhoKFldBTExFVF9FTlRSWV9LSU5EX1JFTlQQ",
+            "BCqAAQoJQ3JvcFN0YWdlEhoKFkNST1BfU1RBR0VfVU5TUEVDSUZJRUQQABIT",
+            "Cg9DUk9QX1NUQUdFX1NFRUQQARIVChFDUk9QX1NUQUdFX1NQUk9VVBACEhYK",
+            "EkNST1BfU1RBR0VfR1JPV0lORxADEhMKD0NST1BfU1RBR0VfUklQRRAEQkpa",
+            "MmdpdGh1Yi5jb20vaGV5aXRzbWRyL3BvcmNobGlnaHQvc2VydmVyL2ludGVy",
+            "bmFsL3BiqgITUG9yY2hsaWdodC5Qcm90b2NvbGIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Porchlight.Protocol.ContainerKind), typeof(global::Porchlight.Protocol.WalletEntryKind), typeof(global::Porchlight.Protocol.CropStage), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ClientMessage), global::Porchlight.Protocol.ClientMessage.Parser, new[]{ "Join", "PlantSeed", "Harvest", "Move", "MoveItem", "StackAll", "BuyItem", "SellItem", "GetWalletJournal", "SendMail", "OpenLetter", "TakeLetterItems", "DeleteLetter", "UseMailbox", "TillSoil", "RemoveSoil", "Emote" }, new[]{ "Msg" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ClientMessage), global::Porchlight.Protocol.ClientMessage.Parser, new[]{ "Join", "PlantSeed", "Harvest", "Move", "MoveItem", "StackAll", "BuyItem", "SellItem", "GetWalletJournal", "SendMail", "OpenLetter", "TakeLetterItems", "DeleteLetter", "UseMailbox", "PlaceGardenBox", "PickUpGardenBox", "Emote" }, new[]{ "Msg" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ServerMessage), global::Porchlight.Protocol.ServerMessage.Parser, new[]{ "Welcome", "TileUpdate", "Error", "PlotUpdate", "PlayerJoined", "PlayerLeft", "PlayerMoved", "InventoryUpdate", "WalletUpdate", "WalletJournal", "Notice", "MailUpdate", "PlayerEmoted", "ObstacleUpdate" }, new[]{ "Msg" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Join), global::Porchlight.Protocol.Join.Parser, new[]{ "PlayerName", "DevToken" }, new[]{ "Credential" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlantSeed), global::Porchlight.Protocol.PlantSeed.Parser, new[]{ "X", "Y", "CropKind", "PlotId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Harvest), global::Porchlight.Protocol.Harvest.Parser, new[]{ "X", "Y", "PlotId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.TillSoil), global::Porchlight.Protocol.TillSoil.Parser, new[]{ "PlotId", "X", "Y" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.RemoveSoil), global::Porchlight.Protocol.RemoveSoil.Parser, new[]{ "PlotId", "X", "Y" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlaceGardenBox), global::Porchlight.Protocol.PlaceGardenBox.Parser, new[]{ "PlotId", "X", "Y" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PickUpGardenBox), global::Porchlight.Protocol.PickUpGardenBox.Parser, new[]{ "PlotId", "X", "Y" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Move), global::Porchlight.Protocol.Move.Parser, new[]{ "X", "Z", "Heading" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Emote), global::Porchlight.Protocol.Emote.Parser, new[]{ "Name" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.MoveItem), global::Porchlight.Protocol.MoveItem.Parser, new[]{ "ItemId", "Quantity", "ToContainerId", "IntoItemId" }, null, null, null, null),
@@ -210,7 +211,7 @@ namespace Porchlight.Protocol {
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Rect), global::Porchlight.Protocol.Rect.Parser, new[]{ "X", "Z", "Width", "Depth" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Player), global::Porchlight.Protocol.Player.Parser, new[]{ "Id", "Name", "X", "Z", "Heading", "HomePlotId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Plot), global::Porchlight.Protocol.Plot.Parser, new[]{ "Width", "Height", "Tiles", "Id", "HouseNumber", "OwnerId", "OwnerName", "DoorX", "DoorZ", "StorageReach", "MailFlagUp", "MailboxOpen", "StreetId", "HouseSize", "MaxHouseSize", "FrontYard" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Tile), global::Porchlight.Protocol.Tile.Parser, new[]{ "X", "Y", "Crop", "Soil" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Tile), global::Porchlight.Protocol.Tile.Parser, new[]{ "X", "Y", "Crop", "GardenBox" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Crop), global::Porchlight.Protocol.Crop.Parser, new[]{ "Kind", "Stage", "PlantedAtMs", "RipeAtMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.TileUpdate), global::Porchlight.Protocol.TileUpdate.Parser, new[]{ "ServerTimeMs", "Tile", "PlotId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlotUpdate), global::Porchlight.Protocol.PlotUpdate.Parser, new[]{ "ServerTimeMs", "Plot" }, null, null, null, null),
@@ -334,11 +335,11 @@ namespace Porchlight.Protocol {
         case MsgOneofCase.UseMailbox:
           UseMailbox = other.UseMailbox.Clone();
           break;
-        case MsgOneofCase.TillSoil:
-          TillSoil = other.TillSoil.Clone();
+        case MsgOneofCase.PlaceGardenBox:
+          PlaceGardenBox = other.PlaceGardenBox.Clone();
           break;
-        case MsgOneofCase.RemoveSoil:
-          RemoveSoil = other.RemoveSoil.Clone();
+        case MsgOneofCase.PickUpGardenBox:
+          PickUpGardenBox = other.PickUpGardenBox.Clone();
           break;
         case MsgOneofCase.Emote:
           Emote = other.Emote.Clone();
@@ -522,27 +523,27 @@ namespace Porchlight.Protocol {
       }
     }
 
-    /// <summary>Field number for the "till_soil" field.</summary>
-    public const int TillSoilFieldNumber = 15;
+    /// <summary>Field number for the "place_garden_box" field.</summary>
+    public const int PlaceGardenBoxFieldNumber = 15;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::Porchlight.Protocol.TillSoil TillSoil {
-      get { return msgCase_ == MsgOneofCase.TillSoil ? (global::Porchlight.Protocol.TillSoil) msg_ : null; }
+    public global::Porchlight.Protocol.PlaceGardenBox PlaceGardenBox {
+      get { return msgCase_ == MsgOneofCase.PlaceGardenBox ? (global::Porchlight.Protocol.PlaceGardenBox) msg_ : null; }
       set {
         msg_ = value;
-        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.TillSoil;
+        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.PlaceGardenBox;
       }
     }
 
-    /// <summary>Field number for the "remove_soil" field.</summary>
-    public const int RemoveSoilFieldNumber = 16;
+    /// <summary>Field number for the "pick_up_garden_box" field.</summary>
+    public const int PickUpGardenBoxFieldNumber = 16;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::Porchlight.Protocol.RemoveSoil RemoveSoil {
-      get { return msgCase_ == MsgOneofCase.RemoveSoil ? (global::Porchlight.Protocol.RemoveSoil) msg_ : null; }
+    public global::Porchlight.Protocol.PickUpGardenBox PickUpGardenBox {
+      get { return msgCase_ == MsgOneofCase.PickUpGardenBox ? (global::Porchlight.Protocol.PickUpGardenBox) msg_ : null; }
       set {
         msg_ = value;
-        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.RemoveSoil;
+        msgCase_ = value == null ? MsgOneofCase.None : MsgOneofCase.PickUpGardenBox;
       }
     }
 
@@ -576,8 +577,8 @@ namespace Porchlight.Protocol {
       TakeLetterItems = 12,
       DeleteLetter = 13,
       UseMailbox = 14,
-      TillSoil = 15,
-      RemoveSoil = 16,
+      PlaceGardenBox = 15,
+      PickUpGardenBox = 16,
       Emote = 17,
     }
     private MsgOneofCase msgCase_ = MsgOneofCase.None;
@@ -623,8 +624,8 @@ namespace Porchlight.Protocol {
       if (!object.Equals(TakeLetterItems, other.TakeLetterItems)) return false;
       if (!object.Equals(DeleteLetter, other.DeleteLetter)) return false;
       if (!object.Equals(UseMailbox, other.UseMailbox)) return false;
-      if (!object.Equals(TillSoil, other.TillSoil)) return false;
-      if (!object.Equals(RemoveSoil, other.RemoveSoil)) return false;
+      if (!object.Equals(PlaceGardenBox, other.PlaceGardenBox)) return false;
+      if (!object.Equals(PickUpGardenBox, other.PickUpGardenBox)) return false;
       if (!object.Equals(Emote, other.Emote)) return false;
       if (MsgCase != other.MsgCase) return false;
       return Equals(_unknownFields, other._unknownFields);
@@ -648,8 +649,8 @@ namespace Porchlight.Protocol {
       if (msgCase_ == MsgOneofCase.TakeLetterItems) hash ^= TakeLetterItems.GetHashCode();
       if (msgCase_ == MsgOneofCase.DeleteLetter) hash ^= DeleteLetter.GetHashCode();
       if (msgCase_ == MsgOneofCase.UseMailbox) hash ^= UseMailbox.GetHashCode();
-      if (msgCase_ == MsgOneofCase.TillSoil) hash ^= TillSoil.GetHashCode();
-      if (msgCase_ == MsgOneofCase.RemoveSoil) hash ^= RemoveSoil.GetHashCode();
+      if (msgCase_ == MsgOneofCase.PlaceGardenBox) hash ^= PlaceGardenBox.GetHashCode();
+      if (msgCase_ == MsgOneofCase.PickUpGardenBox) hash ^= PickUpGardenBox.GetHashCode();
       if (msgCase_ == MsgOneofCase.Emote) hash ^= Emote.GetHashCode();
       hash ^= (int) msgCase_;
       if (_unknownFields != null) {
@@ -726,13 +727,13 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(114);
         output.WriteMessage(UseMailbox);
       }
-      if (msgCase_ == MsgOneofCase.TillSoil) {
+      if (msgCase_ == MsgOneofCase.PlaceGardenBox) {
         output.WriteRawTag(122);
-        output.WriteMessage(TillSoil);
+        output.WriteMessage(PlaceGardenBox);
       }
-      if (msgCase_ == MsgOneofCase.RemoveSoil) {
+      if (msgCase_ == MsgOneofCase.PickUpGardenBox) {
         output.WriteRawTag(130, 1);
-        output.WriteMessage(RemoveSoil);
+        output.WriteMessage(PickUpGardenBox);
       }
       if (msgCase_ == MsgOneofCase.Emote) {
         output.WriteRawTag(138, 1);
@@ -804,13 +805,13 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(114);
         output.WriteMessage(UseMailbox);
       }
-      if (msgCase_ == MsgOneofCase.TillSoil) {
+      if (msgCase_ == MsgOneofCase.PlaceGardenBox) {
         output.WriteRawTag(122);
-        output.WriteMessage(TillSoil);
+        output.WriteMessage(PlaceGardenBox);
       }
-      if (msgCase_ == MsgOneofCase.RemoveSoil) {
+      if (msgCase_ == MsgOneofCase.PickUpGardenBox) {
         output.WriteRawTag(130, 1);
-        output.WriteMessage(RemoveSoil);
+        output.WriteMessage(PickUpGardenBox);
       }
       if (msgCase_ == MsgOneofCase.Emote) {
         output.WriteRawTag(138, 1);
@@ -868,11 +869,11 @@ namespace Porchlight.Protocol {
       if (msgCase_ == MsgOneofCase.UseMailbox) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(UseMailbox);
       }
-      if (msgCase_ == MsgOneofCase.TillSoil) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(TillSoil);
+      if (msgCase_ == MsgOneofCase.PlaceGardenBox) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PlaceGardenBox);
       }
-      if (msgCase_ == MsgOneofCase.RemoveSoil) {
-        size += 2 + pb::CodedOutputStream.ComputeMessageSize(RemoveSoil);
+      if (msgCase_ == MsgOneofCase.PickUpGardenBox) {
+        size += 2 + pb::CodedOutputStream.ComputeMessageSize(PickUpGardenBox);
       }
       if (msgCase_ == MsgOneofCase.Emote) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(Emote);
@@ -974,17 +975,17 @@ namespace Porchlight.Protocol {
           }
           UseMailbox.MergeFrom(other.UseMailbox);
           break;
-        case MsgOneofCase.TillSoil:
-          if (TillSoil == null) {
-            TillSoil = new global::Porchlight.Protocol.TillSoil();
+        case MsgOneofCase.PlaceGardenBox:
+          if (PlaceGardenBox == null) {
+            PlaceGardenBox = new global::Porchlight.Protocol.PlaceGardenBox();
           }
-          TillSoil.MergeFrom(other.TillSoil);
+          PlaceGardenBox.MergeFrom(other.PlaceGardenBox);
           break;
-        case MsgOneofCase.RemoveSoil:
-          if (RemoveSoil == null) {
-            RemoveSoil = new global::Porchlight.Protocol.RemoveSoil();
+        case MsgOneofCase.PickUpGardenBox:
+          if (PickUpGardenBox == null) {
+            PickUpGardenBox = new global::Porchlight.Protocol.PickUpGardenBox();
           }
-          RemoveSoil.MergeFrom(other.RemoveSoil);
+          PickUpGardenBox.MergeFrom(other.PickUpGardenBox);
           break;
         case MsgOneofCase.Emote:
           if (Emote == null) {
@@ -1140,21 +1141,21 @@ namespace Porchlight.Protocol {
             break;
           }
           case 122: {
-            global::Porchlight.Protocol.TillSoil subBuilder = new global::Porchlight.Protocol.TillSoil();
-            if (msgCase_ == MsgOneofCase.TillSoil) {
-              subBuilder.MergeFrom(TillSoil);
+            global::Porchlight.Protocol.PlaceGardenBox subBuilder = new global::Porchlight.Protocol.PlaceGardenBox();
+            if (msgCase_ == MsgOneofCase.PlaceGardenBox) {
+              subBuilder.MergeFrom(PlaceGardenBox);
             }
             input.ReadMessage(subBuilder);
-            TillSoil = subBuilder;
+            PlaceGardenBox = subBuilder;
             break;
           }
           case 130: {
-            global::Porchlight.Protocol.RemoveSoil subBuilder = new global::Porchlight.Protocol.RemoveSoil();
-            if (msgCase_ == MsgOneofCase.RemoveSoil) {
-              subBuilder.MergeFrom(RemoveSoil);
+            global::Porchlight.Protocol.PickUpGardenBox subBuilder = new global::Porchlight.Protocol.PickUpGardenBox();
+            if (msgCase_ == MsgOneofCase.PickUpGardenBox) {
+              subBuilder.MergeFrom(PickUpGardenBox);
             }
             input.ReadMessage(subBuilder);
-            RemoveSoil = subBuilder;
+            PickUpGardenBox = subBuilder;
             break;
           }
           case 138: {
@@ -1312,21 +1313,21 @@ namespace Porchlight.Protocol {
             break;
           }
           case 122: {
-            global::Porchlight.Protocol.TillSoil subBuilder = new global::Porchlight.Protocol.TillSoil();
-            if (msgCase_ == MsgOneofCase.TillSoil) {
-              subBuilder.MergeFrom(TillSoil);
+            global::Porchlight.Protocol.PlaceGardenBox subBuilder = new global::Porchlight.Protocol.PlaceGardenBox();
+            if (msgCase_ == MsgOneofCase.PlaceGardenBox) {
+              subBuilder.MergeFrom(PlaceGardenBox);
             }
             input.ReadMessage(subBuilder);
-            TillSoil = subBuilder;
+            PlaceGardenBox = subBuilder;
             break;
           }
           case 130: {
-            global::Porchlight.Protocol.RemoveSoil subBuilder = new global::Porchlight.Protocol.RemoveSoil();
-            if (msgCase_ == MsgOneofCase.RemoveSoil) {
-              subBuilder.MergeFrom(RemoveSoil);
+            global::Porchlight.Protocol.PickUpGardenBox subBuilder = new global::Porchlight.Protocol.PickUpGardenBox();
+            if (msgCase_ == MsgOneofCase.PickUpGardenBox) {
+              subBuilder.MergeFrom(PickUpGardenBox);
             }
             input.ReadMessage(subBuilder);
-            RemoveSoil = subBuilder;
+            PickUpGardenBox = subBuilder;
             break;
           }
           case 138: {
@@ -3152,21 +3153,22 @@ namespace Porchlight.Protocol {
   }
 
   /// <summary>
-  /// Puts soil on a free cell of the player's own plot, or takes bare soil
-  /// off one. Free for now, until things are placed with a placement system.
-  /// Cells under the house or on the front walk can't take soil.
+  /// Builds a garden box on a free cell of the player's own plot, using one
+  /// garden box item from the backpack. Cells under the house, on the front
+  /// walk or with a box already can't take one. Boxes on neighbouring cells
+  /// join into one bed; the client draws the wood around it.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-  public sealed partial class TillSoil : pb::IMessage<TillSoil>
+  public sealed partial class PlaceGardenBox : pb::IMessage<PlaceGardenBox>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
   #endif
   {
-    private static readonly pb::MessageParser<TillSoil> _parser = new pb::MessageParser<TillSoil>(() => new TillSoil());
+    private static readonly pb::MessageParser<PlaceGardenBox> _parser = new pb::MessageParser<PlaceGardenBox>(() => new PlaceGardenBox());
     private pb::UnknownFieldSet _unknownFields;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<TillSoil> Parser { get { return _parser; } }
+    public static pb::MessageParser<PlaceGardenBox> Parser { get { return _parser; } }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3182,7 +3184,7 @@ namespace Porchlight.Protocol {
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public TillSoil() {
+    public PlaceGardenBox() {
       OnConstruction();
     }
 
@@ -3190,7 +3192,7 @@ namespace Porchlight.Protocol {
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public TillSoil(TillSoil other) : this() {
+    public PlaceGardenBox(PlaceGardenBox other) : this() {
       plotId_ = other.plotId_;
       x_ = other.x_;
       y_ = other.y_;
@@ -3199,8 +3201,8 @@ namespace Porchlight.Protocol {
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public TillSoil Clone() {
-      return new TillSoil(this);
+    public PlaceGardenBox Clone() {
+      return new PlaceGardenBox(this);
     }
 
     /// <summary>Field number for the "plot_id" field.</summary>
@@ -3242,12 +3244,12 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
-      return Equals(other as TillSoil);
+      return Equals(other as PlaceGardenBox);
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(TillSoil other) {
+    public bool Equals(PlaceGardenBox other) {
       if (ReferenceEquals(other, null)) {
         return false;
       }
@@ -3346,7 +3348,7 @@ namespace Porchlight.Protocol {
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(TillSoil other) {
+    public void MergeFrom(PlaceGardenBox other) {
       if (other == null) {
         return;
       }
@@ -3428,17 +3430,21 @@ namespace Porchlight.Protocol {
 
   }
 
+  /// <summary>
+  /// Takes the garden box off one cell of the player's own plot and puts it
+  /// back in the backpack as an item. Refused while anything is planted in it.
+  /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-  public sealed partial class RemoveSoil : pb::IMessage<RemoveSoil>
+  public sealed partial class PickUpGardenBox : pb::IMessage<PickUpGardenBox>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
   #endif
   {
-    private static readonly pb::MessageParser<RemoveSoil> _parser = new pb::MessageParser<RemoveSoil>(() => new RemoveSoil());
+    private static readonly pb::MessageParser<PickUpGardenBox> _parser = new pb::MessageParser<PickUpGardenBox>(() => new PickUpGardenBox());
     private pb::UnknownFieldSet _unknownFields;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<RemoveSoil> Parser { get { return _parser; } }
+    public static pb::MessageParser<PickUpGardenBox> Parser { get { return _parser; } }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3454,7 +3460,7 @@ namespace Porchlight.Protocol {
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public RemoveSoil() {
+    public PickUpGardenBox() {
       OnConstruction();
     }
 
@@ -3462,7 +3468,7 @@ namespace Porchlight.Protocol {
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public RemoveSoil(RemoveSoil other) : this() {
+    public PickUpGardenBox(PickUpGardenBox other) : this() {
       plotId_ = other.plotId_;
       x_ = other.x_;
       y_ = other.y_;
@@ -3471,8 +3477,8 @@ namespace Porchlight.Protocol {
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public RemoveSoil Clone() {
-      return new RemoveSoil(this);
+    public PickUpGardenBox Clone() {
+      return new PickUpGardenBox(this);
     }
 
     /// <summary>Field number for the "plot_id" field.</summary>
@@ -3514,12 +3520,12 @@ namespace Porchlight.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
-      return Equals(other as RemoveSoil);
+      return Equals(other as PickUpGardenBox);
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(RemoveSoil other) {
+    public bool Equals(PickUpGardenBox other) {
       if (ReferenceEquals(other, null)) {
         return false;
       }
@@ -3618,7 +3624,7 @@ namespace Porchlight.Protocol {
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(RemoveSoil other) {
+    public void MergeFrom(PickUpGardenBox other) {
       if (other == null) {
         return;
       }
@@ -13549,7 +13555,7 @@ namespace Porchlight.Protocol {
         = pb::FieldCodec.ForMessage(26, global::Porchlight.Protocol.Tile.Parser);
     private readonly pbc::RepeatedField<global::Porchlight.Protocol.Tile> tiles_ = new pbc::RepeatedField<global::Porchlight.Protocol.Tile>();
     /// <summary>
-    /// The cells with soil, and what grows in them. Other cells are bare.
+    /// The cells with a garden box, and what grows in them. Other cells are bare.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -14271,7 +14277,7 @@ namespace Porchlight.Protocol {
       x_ = other.x_;
       y_ = other.y_;
       crop_ = other.crop_ != null ? other.crop_.Clone() : null;
-      soil_ = other.soil_;
+      gardenBox_ = other.gardenBox_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -14320,18 +14326,19 @@ namespace Porchlight.Protocol {
       }
     }
 
-    /// <summary>Field number for the "soil" field.</summary>
-    public const int SoilFieldNumber = 4;
-    private bool soil_;
+    /// <summary>Field number for the "garden_box" field.</summary>
+    public const int GardenBoxFieldNumber = 4;
+    private bool gardenBox_;
     /// <summary>
-    /// Whether the cell has soil. A TileUpdate with soil unset means it was removed.
+    /// Whether the cell has a garden box (soil to plant in). A TileUpdate with
+    /// garden_box unset means it was picked up.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Soil {
-      get { return soil_; }
+    public bool GardenBox {
+      get { return gardenBox_; }
       set {
-        soil_ = value;
+        gardenBox_ = value;
       }
     }
 
@@ -14353,7 +14360,7 @@ namespace Porchlight.Protocol {
       if (X != other.X) return false;
       if (Y != other.Y) return false;
       if (!object.Equals(Crop, other.Crop)) return false;
-      if (Soil != other.Soil) return false;
+      if (GardenBox != other.GardenBox) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -14364,7 +14371,7 @@ namespace Porchlight.Protocol {
       if (X != 0) hash ^= X.GetHashCode();
       if (Y != 0) hash ^= Y.GetHashCode();
       if (crop_ != null) hash ^= Crop.GetHashCode();
-      if (Soil != false) hash ^= Soil.GetHashCode();
+      if (GardenBox != false) hash ^= GardenBox.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -14395,9 +14402,9 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(26);
         output.WriteMessage(Crop);
       }
-      if (Soil != false) {
+      if (GardenBox != false) {
         output.WriteRawTag(32);
-        output.WriteBool(Soil);
+        output.WriteBool(GardenBox);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
@@ -14421,9 +14428,9 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(26);
         output.WriteMessage(Crop);
       }
-      if (Soil != false) {
+      if (GardenBox != false) {
         output.WriteRawTag(32);
-        output.WriteBool(Soil);
+        output.WriteBool(GardenBox);
       }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
@@ -14444,7 +14451,7 @@ namespace Porchlight.Protocol {
       if (crop_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Crop);
       }
-      if (Soil != false) {
+      if (GardenBox != false) {
         size += 1 + 1;
       }
       if (_unknownFields != null) {
@@ -14471,8 +14478,8 @@ namespace Porchlight.Protocol {
         }
         Crop.MergeFrom(other.Crop);
       }
-      if (other.Soil != false) {
-        Soil = other.Soil;
+      if (other.GardenBox != false) {
+        GardenBox = other.GardenBox;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -14509,7 +14516,7 @@ namespace Porchlight.Protocol {
             break;
           }
           case 32: {
-            Soil = input.ReadBool();
+            GardenBox = input.ReadBool();
             break;
           }
         }
@@ -14547,7 +14554,7 @@ namespace Porchlight.Protocol {
             break;
           }
           case 32: {
-            Soil = input.ReadBool();
+            GardenBox = input.ReadBool();
             break;
           }
         }

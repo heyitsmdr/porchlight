@@ -87,7 +87,7 @@ func (s *Store) LoadNeighborhood(ctx context.Context, id string) (*sim.Snapshot,
 			return nil, err
 		}
 		if i, ok := byID[plotID]; ok {
-			snap.Plots[i].Soil = append(snap.Plots[i].Soil, c)
+			snap.Plots[i].Boxes = append(snap.Plots[i].Boxes, c)
 		}
 	}
 	rows.Close()
@@ -168,7 +168,7 @@ func (s *Store) SaveNeighborhood(ctx context.Context, snap *sim.Snapshot) error 
 				snap.ID, p.ID, p.Street, p.Number, houseSize, p.Grid, owner); err != nil {
 				return err
 			}
-			for _, c := range p.Soil {
+			for _, c := range p.Boxes { // the soil table holds garden box cells
 				if _, err := tx.ExecContext(ctx,
 					`INSERT INTO soil (neighborhood_id, plot_id, x, y) VALUES (?, ?, ?, ?)`,
 					snap.ID, p.ID, c.X, c.Y); err != nil {

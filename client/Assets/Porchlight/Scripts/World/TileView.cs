@@ -6,13 +6,23 @@ using UnityEngine;
 namespace Porchlight.Client.World
 {
     /// <summary>
-    /// One soil tile and whatever is growing in it. Placeholder shapes until
-    /// there is art: a brown slab, and a crop that grows from a seed to a red tomato.
+    /// One cell of a garden box and whatever is growing in it. Placeholder
+    /// shapes until there is art: soil filling the cell, wooden boards on the
+    /// sides with no box next door, and a crop that grows from a seed to a
+    /// red tomato. Boxes side by side read as one bed because each draws wood
+    /// only on its open sides (see <see cref="SetOpenSides"/>), plus a post
+    /// to fill each inside corner.
     /// </summary>
     public sealed class TileView : MonoBehaviour
     {
+        /// <summary>How tall the box stands, and how thick its boards are, in metres.</summary>
+        public const float BoxHeight = 0.25f;
+        public const float BoardThickness = 0.08f;
+        const float SoilTop = 0.19f;
+
         static readonly Color SoilColor = new Color(0.36f, 0.25f, 0.16f);
         static readonly Color SoilHighlight = new Color(0.52f, 0.38f, 0.25f);
+        static readonly Color WoodColor = new Color(0.66f, 0.47f, 0.29f);
         static readonly Color SeedColor = new Color(0.55f, 0.42f, 0.25f);
         static readonly Color SproutColor = new Color(0.55f, 0.8f, 0.35f);
         static readonly Color GrowingColor = new Color(0.2f, 0.6f, 0.2f);
@@ -20,10 +30,20 @@ namespace Porchlight.Client.World
 
         NeighborhoodClient client;
         Renderer soil;
+        Transform wood;
         Transform cropRoot;
         Renderer cropRenderer;
-        MaterialPropertyBlock props;
         bool highlighted;
+        Sides open = (Sides)(-1);
+        Corners posts = (Corners)(-1);
+
+        /// <summary>The sides of a cell, in grid terms: x across, y from the street back.</summary>
+        [Flags]
+        public enum Sides { None = 0, PlusX = 1, MinusX = 2, PlusY = 4, MinusY = 8 }
+
+        /// <summary>The corners of a cell, named by the grid directions they sit between.</summary>
+        [Flags]
+        public enum Corners { None = 0, PlusXPlusY = 1, PlusXMinusY = 2, MinusXPlusY = 4, MinusXMinusY = 8 }
 
         /// <summary>The plot this tile belongs to.</summary>
         public PlotView Plot { get; private set; }
@@ -35,21 +55,24 @@ namespace Porchlight.Client.World
 
         public static TileView Create(Transform parent, PlotView plot, int x, int y, Vector3 localPos, NeighborhoodClient client)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = $"Tile {x},{y}";
+            // An unscaled root holds the collider over the whole box, so the
+            // pointer finds the cell anywhere on it, boards included.
+            var go = new GameObject($"Garden box {x},{y}");
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos + Vector3.down * 0.02f;
-            go.transform.localScale = new Vector3(PlotView.TileSize * 0.94f, 0.1f, PlotView.TileSize * 0.94f);
+            go.transform.localPosition = localPos;
+            var box = go.AddComponent<BoxCollider>();
+            box.size = new Vector3(PlotView.TileSize, BoxHeight, PlotView.TileSize);
+            box.center = new Vector3(0f, BoxHeight * 0.5f, 0f);
 
             var view = go.AddComponent<TileView>();
             view.Plot = plot;
             view.X = x;
             view.Y = y;
             view.client = client;
-            view.soil = go.GetComponent<Renderer>();
-            view.props = new MaterialPropertyBlock();
+            view.soil = Shapes.Box(go.transform, "Soil", Vector3.zero, new Vector3(1f, SoilTop, 1f), SoilColor).GetComponent<Renderer>();
+            view.wood = new GameObject("Wood").transform;
+            view.wood.SetParent(go.transform, false);
 
-            // Update sizes the crop in world units, so the slab's flat scale doesn't squash it.
             var crop = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             crop.name = "Crop";
             Destroy(crop.GetComponent<Collider>()); // clicks go to the tile
@@ -57,7 +80,7 @@ namespace Porchlight.Client.World
             view.cropRoot = crop.transform;
             view.cropRenderer = crop.GetComponent<Renderer>();
 
-            view.SetColor(view.soil, SoilColor);
+            view.SetOpenSides(Sides.PlusX | Sides.MinusX | Sides.PlusY | Sides.MinusY, Corners.None);
             view.Apply(null);
             return view;
         }
@@ -66,15 +89,61 @@ namespace Porchlight.Client.World
         {
             Crop = crop;
             cropRoot.gameObject.SetActive(crop != null);
-            if (crop != null) SetColor(cropRenderer, ColorFor(crop.Stage));
+            if (crop != null) Shapes.SetColor(cropRenderer, ColorFor(crop.Stage));
         }
 
         public void SetHighlighted(bool on)
         {
             if (highlighted == on) return;
             highlighted = on;
-            SetColor(soil, on ? SoilHighlight : SoilColor);
+            Shapes.SetColor(soil, on ? SoilHighlight : SoilColor);
         }
+
+        /// <summary>
+        /// Rebuilds the wood for the sides with no box next door, and a post
+        /// in each inside corner (where both neighbours along the corner have
+        /// a box but the one across it doesn't), so the bed's edge has no gaps.
+        /// </summary>
+        public void SetOpenSides(Sides sides, Corners insideCorners)
+        {
+            if (sides == open && insideCorners == posts) return;
+            open = sides;
+            posts = insideCorners;
+            for (var i = wood.childCount - 1; i >= 0; i--) Destroy(wood.GetChild(i).gameObject);
+
+            // Cell +x is local +x and cell +y is local -z (see PlotMarker.CellLocal).
+            const float half = 0.5f, t = BoardThickness, edge = half - t * 0.5f;
+            var size = new Vector3(1f, BoxHeight, t);
+            // Boards along x run the whole side; boards along z stop short of
+            // the boards along x at the corners, so none overlap.
+            if (Has(Sides.MinusY)) Board("Board -y", new Vector3(0f, 0f, edge), size);
+            if (Has(Sides.PlusY)) Board("Board +y", new Vector3(0f, 0f, -edge), size);
+            var front = Has(Sides.MinusY) ? t : 0f; // the +z end
+            var back = Has(Sides.PlusY) ? t : 0f;   // the -z end
+            var length = 1f - front - back;
+            var mid = (back - front) * 0.5f;
+            if (Has(Sides.PlusX)) Board("Board +x", new Vector3(edge, 0f, mid), new Vector3(t, BoxHeight, length));
+            if (Has(Sides.MinusX)) Board("Board -x", new Vector3(-edge, 0f, mid), new Vector3(t, BoxHeight, length));
+
+            var post = new Vector3(t, BoxHeight, t);
+            if ((insideCorners & Corners.PlusXPlusY) != 0) Board("Post", new Vector3(edge, 0f, -edge), post);
+            if ((insideCorners & Corners.PlusXMinusY) != 0) Board("Post", new Vector3(edge, 0f, edge), post);
+            if ((insideCorners & Corners.MinusXPlusY) != 0) Board("Post", new Vector3(-edge, 0f, -edge), post);
+            if ((insideCorners & Corners.MinusXMinusY) != 0) Board("Post", new Vector3(-edge, 0f, edge), post);
+
+            // The soil stops just inside the boards, so their outer faces aren't shared with it.
+            var inset = t - 0.002f;
+            var minX = Has(Sides.MinusX) ? -half + inset : -half;
+            var maxX = Has(Sides.PlusX) ? half - inset : half;
+            var minZ = Has(Sides.PlusY) ? -half + inset : -half;
+            var maxZ = Has(Sides.MinusY) ? half - inset : half;
+            soil.transform.localPosition = new Vector3((minX + maxX) * 0.5f, SoilTop * 0.5f, (minZ + maxZ) * 0.5f);
+            soil.transform.localScale = new Vector3(maxX - minX, SoilTop, maxZ - minZ);
+        }
+
+        bool Has(Sides side) => (open & side) != 0;
+
+        void Board(string name, Vector3 baseCenter, Vector3 size) => Shapes.Box(wood, name, baseCenter, size, WoodColor);
 
         /// <summary>0 at planting, 1 when ripe, interpolated on the client's estimate of server time.</summary>
         public float Growth
@@ -96,18 +165,9 @@ namespace Porchlight.Client.World
         void Update()
         {
             if (Crop == null) return;
-            // Sizes are in world units; undo the slab's scale.
             var size = Mathf.Lerp(0.12f, 0.6f, Growth) * PlotView.TileSize;
-            var parentScale = transform.lossyScale;
-            cropRoot.localScale = new Vector3(size / parentScale.x, size / parentScale.y, size / parentScale.z);
-            cropRoot.position = transform.position + Vector3.up * (0.05f + size * 0.5f);
-        }
-
-        void SetColor(Renderer r, Color c)
-        {
-            r.GetPropertyBlock(props);
-            props.SetColor("_BaseColor", c);
-            r.SetPropertyBlock(props);
+            cropRoot.localScale = Vector3.one * size;
+            cropRoot.localPosition = Vector3.up * (SoilTop + size * 0.5f);
         }
 
         static Color ColorFor(CropStage stage) => stage switch

@@ -8,7 +8,7 @@ namespace Porchlight.Client.World
 {
     /// <summary>
     /// Draws one plot from server state, on its marker in the map scene: the
-    /// house and porch light, soil on the cells that have it, and an address
+    /// house and porch light, garden boxes on the cells that have one, and an address
     /// label. The map decides where the plot is and the server decides what
     /// is on it; this holds no game rules. The lawn and path are scenery in
     /// the map. An invisible ground collider over the lot lets the pointer
@@ -72,7 +72,7 @@ namespace Porchlight.Client.World
             return view;
         }
 
-        /// <summary>Applies a full plot from the server: owner, house and every soil cell.</summary>
+        /// <summary>Applies a full plot from the server: owner, house and every garden box.</summary>
         public void Apply(Plot plot)
         {
             StreetId = plot.StreetId;
@@ -86,39 +86,74 @@ namespace Porchlight.Client.World
             house.CanEnter = IsHome;
             house.SetMailFlag(plot.MailFlagUp);
             house.SetMailboxOpen(plot.MailboxOpen);
-            // The plot lists every soil cell, so any other soil here has gone.
+            // The plot lists every garden box, so any other box here has gone.
             var listed = new HashSet<(int, int)>();
             foreach (var tile in plot.Tiles)
             {
                 listed.Add((tile.X, tile.Y));
-                ApplyTile(tile);
+                ApplyTile(tile, false);
             }
             foreach (var key in new List<(int, int)>(tiles.Keys))
-                if (!listed.Contains(key)) ApplyTile(new Tile { X = key.Item1, Y = key.Item2 });
+                if (!listed.Contains(key)) ApplyTile(new Tile { X = key.Item1, Y = key.Item2 }, false);
+            foreach (var view in tiles.Values) RefreshWood(view);
             RefreshLabel();
         }
 
-        /// <summary>Applies one cell from the server: soil appears, changes or goes.</summary>
-        public void ApplyTile(Tile tile)
+        /// <summary>Applies one cell from the server: a garden box appears, changes or goes.</summary>
+        public void ApplyTile(Tile tile) => ApplyTile(tile, true);
+
+        void ApplyTile(Tile tile, bool refreshWood)
         {
             var key = (tile.X, tile.Y);
             tiles.TryGetValue(key, out var view);
-            if (!tile.Soil)
+            var had = view != null;
+            if (!tile.GardenBox)
             {
                 if (view != null) Destroy(view.gameObject);
                 tiles.Remove(key);
-                return;
             }
-            if (view == null)
+            else
             {
-                view = TileView.Create(transform, this, tile.X, tile.Y, Marker.CellLocal(tile.X, tile.Y), client);
-                tiles[key] = view;
+                if (view == null)
+                {
+                    view = TileView.Create(transform, this, tile.X, tile.Y, Marker.CellLocal(tile.X, tile.Y), client);
+                    tiles[key] = view;
+                }
+                view.Apply(tile.Crop);
             }
-            view.Apply(tile.Crop);
+            // A box coming or going changes the wood around it and its neighbours.
+            if (!refreshWood || had == tile.GardenBox) return;
+            for (var dy = -1; dy <= 1; dy++)
+            for (var dx = -1; dx <= 1; dx++)
+                if (tiles.TryGetValue((tile.X + dx, tile.Y + dy), out var near)) RefreshWood(near);
         }
 
-        /// <summary>Whether a cell has soil.</summary>
-        public bool HasSoil(int x, int y) => tiles.ContainsKey((x, y));
+        /// <summary>Whether a cell has a garden box.</summary>
+        public bool HasBox(int x, int y) => tiles.ContainsKey((x, y));
+
+        /// <summary>
+        /// Boxes that share a side form one bed: wood goes only on sides with
+        /// no box next door, and a post fills each inside corner.
+        /// </summary>
+        void RefreshWood(TileView view)
+        {
+            int x = view.X, y = view.Y;
+            bool px = HasBox(x + 1, y), mx = HasBox(x - 1, y), py = HasBox(x, y + 1), my = HasBox(x, y - 1);
+            var sides = TileView.Sides.None;
+            if (!px) sides |= TileView.Sides.PlusX;
+            if (!mx) sides |= TileView.Sides.MinusX;
+            if (!py) sides |= TileView.Sides.PlusY;
+            if (!my) sides |= TileView.Sides.MinusY;
+            var corners = TileView.Corners.None;
+            if (px && py && !HasBox(x + 1, y + 1)) corners |= TileView.Corners.PlusXPlusY;
+            if (px && my && !HasBox(x + 1, y - 1)) corners |= TileView.Corners.PlusXMinusY;
+            if (mx && py && !HasBox(x - 1, y + 1)) corners |= TileView.Corners.MinusXPlusY;
+            if (mx && my && !HasBox(x - 1, y - 1)) corners |= TileView.Corners.MinusXMinusY;
+            view.SetOpenSides(sides, corners);
+        }
+
+        /// <summary>The garden box on a cell, or null.</summary>
+        public TileView TileAt(int x, int y) => tiles.TryGetValue((x, y), out var view) ? view : null;
 
         /// <summary>Whether the house, at its current size, covers a cell.</summary>
         public bool HouseCellsContain(Vector2Int cell) => Marker.HouseCells(HouseSize).Contains(cell);
@@ -137,7 +172,7 @@ namespace Porchlight.Client.World
         }
 
         // An invisible slab over the whole lot, just above the lawn, so the
-        // pointer can find empty cells; soil tiles sit above it and win.
+        // pointer can find empty cells; garden boxes stand above it and win.
         void BuildGround()
         {
             var lot = Marker.LotLocal;

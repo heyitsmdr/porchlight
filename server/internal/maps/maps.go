@@ -75,7 +75,7 @@ type Plot struct {
 	// the front walk sit centred on cell edges.
 	Lot       Size `json:"lot"`
 	FrontYard int  `json:"frontYard"` // rows of cells between the street edge and the house
-	// Soil is the soil bed a new plot starts with.
+	// Soil is the garden box a new plot starts with, one box over all its cells.
 	Soil Cells `json:"soil"`
 	// MaxHouse is the biggest house the plot has room for.
 	MaxHouse HouseSize `json:"maxHouse"`

@@ -64,12 +64,14 @@ func (c *Crop) StageAt(now time.Time) Stage {
 	}
 }
 
-// Tile is one cell of a plot's grid, 1 m square. Soil is placed on cells;
-// crops grow only in soil.
+// Tile is one cell of a plot's grid, 1 m square. Garden boxes, raised beds
+// of soil, are placed on cells one at a time; crops grow only in them.
+// Boxes on neighbouring cells form one bed, which is only how they look:
+// each cell's box is placed and picked up on its own.
 type Tile struct {
 	X, Y int
-	Soil bool
-	Crop *Crop // nil when nothing is planted; only ever set on soil
+	Box  bool  // whether the cell has a garden box
+	Crop *Crop // nil when nothing is planted; only ever set in a box
 
 	// reported is the stage clients were last told about, so Advance only
 	// reports tiles whose stage actually changed.
@@ -88,8 +90,9 @@ func (t *Tile) Stage(now time.Time) Stage {
 var (
 	ErrOutOfBounds    = errors.New("that cell is outside the plot")
 	ErrOccupied       = errors.New("something is already planted there")
-	ErrNoSoil         = errors.New("there's no soil there; till it first")
-	ErrAlreadySoil    = errors.New("that cell is already soil")
+	ErrNoBox          = errors.New("there's no garden box there")
+	ErrAlreadyBox     = errors.New("there's already a garden box there")
+	ErrStillGrowing   = errors.New("something is planted there; harvest it before picking up the box")
 	ErrInTheWay       = errors.New("the house or the front walk is in the way")
 	ErrHouseBlocked   = errors.New("clear the cells the bigger house would cover first")
 	ErrUnknownCrop    = errors.New("unknown crop")
@@ -101,7 +104,7 @@ var (
 )
 
 // Plot is a player's piece of land: a grid of 1 m cells (see maps.Plot for
-// how the grid is laid out), with the house on some and soil on others.
+// how the grid is laid out), with the house on some and garden boxes on others.
 type Plot struct {
 	ID     int // stable within its neighborhood, starting at 1
 	Street int // street ID on the map
@@ -109,7 +112,7 @@ type Plot struct {
 
 	// Door is where the owner appears and uses their storage and mailbox, from the map.
 	Door maps.Spot
-	// Site is the plot's entry on the map: its grid, front yard and starting soil.
+	// Site is the plot's entry on the map: its grid, front yard and starting garden box.
 	Site maps.Plot
 
 	// HouseSize is the size class of the house on the plot. It never goes
@@ -131,7 +134,7 @@ type Plot struct {
 	mailFlagUp, mailboxOpen bool
 }
 
-// NewPlot makes an empty plot: a grid of cells with no soil.
+// NewPlot makes an empty plot: a grid of cells with no garden boxes.
 func NewPlot(width, height int, growTimes map[string]time.Duration) *Plot {
 	p := &Plot{Width: width, Height: height, GrowTimes: growTimes}
 	p.Tiles = make([]Tile, width*height)
@@ -160,55 +163,75 @@ func (p *Plot) Blocked(x, y int) bool {
 	return p.Site.HouseCells(p.HouseSize).Contains(x, y) || p.Site.WalkCells().Contains(x, y)
 }
 
-// Till puts soil on a free cell.
-func (p *Plot) Till(x, y int) (*Tile, error) {
+// CanPlaceBox reports whether a garden box could go on cell x, y.
+func (p *Plot) CanPlaceBox(x, y int) error {
 	t, err := p.Tile(x, y)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	if t.Soil {
-		return nil, ErrAlreadySoil
+	if t.Box {
+		return ErrAlreadyBox
 	}
 	if p.Blocked(x, y) {
-		return nil, ErrInTheWay
+		return ErrInTheWay
 	}
-	t.Soil = true
-	return t, nil
+	return nil
 }
 
-// RemoveSoil takes the soil off a cell. Nothing may be planted in it.
-func (p *Plot) RemoveSoil(x, y int) (*Tile, error) {
-	t, err := p.Tile(x, y)
-	if err != nil {
+// PlaceBox puts a garden box on a free cell.
+func (p *Plot) PlaceBox(x, y int) (*Tile, error) {
+	if err := p.CanPlaceBox(x, y); err != nil {
 		return nil, err
 	}
-	if !t.Soil {
-		return nil, ErrNoSoil
-	}
-	if t.Crop != nil {
-		return nil, ErrOccupied
-	}
-	t.Soil = false
+	t, _ := p.Tile(x, y)
+	t.Box = true
 	return t, nil
 }
 
-// TillCells puts soil on every free cell of c, for a new plot's starting bed.
-func (p *Plot) TillCells(c maps.Cells) {
+// CanRemoveBox reports whether the garden box on cell x, y could be picked
+// up: there must be one, with nothing planted in it.
+func (p *Plot) CanRemoveBox(x, y int) error {
+	t, err := p.Tile(x, y)
+	if err != nil {
+		return err
+	}
+	if !t.Box {
+		return ErrNoBox
+	}
+	if t.Crop != nil {
+		return ErrStillGrowing
+	}
+	return nil
+}
+
+// RemoveBox takes the garden box off a cell. Nothing may be planted in it.
+func (p *Plot) RemoveBox(x, y int) (*Tile, error) {
+	if err := p.CanRemoveBox(x, y); err != nil {
+		return nil, err
+	}
+	t, _ := p.Tile(x, y)
+	t.Box = false
+	return t, nil
+}
+
+// PlaceBoxes puts a garden box on every free cell of c, for a new plot's
+// starting bed.
+func (p *Plot) PlaceBoxes(c maps.Cells) {
 	for y := c.Y; y < c.Y+c.Depth; y++ {
 		for x := c.X; x < c.X+c.Width; x++ {
-			_, _ = p.Till(x, y)
+			_, _ = p.PlaceBox(x, y)
 		}
 	}
 }
 
-// Plant puts a crop in soil with nothing growing.
+// Plant puts a crop in a garden box with nothing growing.
 func (p *Plot) Plant(x, y int, kind string, now time.Time) (*Tile, error) {
 	t, err := p.Tile(x, y)
 	if err != nil {
 		return nil, err
 	}
-	if !t.Soil {
-		return nil, ErrNoSoil
+	if !t.Box {
+		return nil, ErrNoBox
 	}
 	if t.Crop != nil {
 		return nil, ErrOccupied

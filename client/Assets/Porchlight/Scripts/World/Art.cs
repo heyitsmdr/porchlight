@@ -17,6 +17,7 @@ namespace Porchlight.Client.World
         static Material palette;
         static Material windowGlass;
         static Material cellCursor;
+        static Material ghost;
         static MaterialPropertyBlock block;
 
         /// <summary>
@@ -87,6 +88,24 @@ namespace Porchlight.Client.World
             cellCursor.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             cellCursor.SetTexture("_BaseMap", SoftSquare(64));
             return cellCursor;
+        }
+
+        /// <summary>
+        /// A material for placement previews: unlit, plain and see-through.
+        /// Tint it with _BaseColor; its alpha sets how strong it is.
+        /// </summary>
+        public static Material Ghost()
+        {
+            if (ghost != null) return ghost;
+            ghost = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Placement ghost" };
+            ghost.SetFloat("_Surface", 1f); // transparent
+            ghost.SetFloat("_Blend", 0f);   // alpha
+            ghost.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            ghost.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            ghost.SetFloat("_ZWrite", 0f);
+            ghost.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            ghost.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            return ghost;
         }
 
         // A white rounded square whose alpha eases from full in the middle to

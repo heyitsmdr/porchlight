@@ -206,8 +206,8 @@ type ClientMessage struct {
 	//	*ClientMessage_TakeLetterItems
 	//	*ClientMessage_DeleteLetter
 	//	*ClientMessage_UseMailbox
-	//	*ClientMessage_TillSoil
-	//	*ClientMessage_RemoveSoil
+	//	*ClientMessage_PlaceGardenBox
+	//	*ClientMessage_PickUpGardenBox
 	//	*ClientMessage_Emote
 	Msg           isClientMessage_Msg `protobuf_oneof:"msg"`
 	unknownFields protoimpl.UnknownFields
@@ -377,19 +377,19 @@ func (x *ClientMessage) GetUseMailbox() *UseMailbox {
 	return nil
 }
 
-func (x *ClientMessage) GetTillSoil() *TillSoil {
+func (x *ClientMessage) GetPlaceGardenBox() *PlaceGardenBox {
 	if x != nil {
-		if x, ok := x.Msg.(*ClientMessage_TillSoil); ok {
-			return x.TillSoil
+		if x, ok := x.Msg.(*ClientMessage_PlaceGardenBox); ok {
+			return x.PlaceGardenBox
 		}
 	}
 	return nil
 }
 
-func (x *ClientMessage) GetRemoveSoil() *RemoveSoil {
+func (x *ClientMessage) GetPickUpGardenBox() *PickUpGardenBox {
 	if x != nil {
-		if x, ok := x.Msg.(*ClientMessage_RemoveSoil); ok {
-			return x.RemoveSoil
+		if x, ok := x.Msg.(*ClientMessage_PickUpGardenBox); ok {
+			return x.PickUpGardenBox
 		}
 	}
 	return nil
@@ -464,12 +464,12 @@ type ClientMessage_UseMailbox struct {
 	UseMailbox *UseMailbox `protobuf:"bytes,14,opt,name=use_mailbox,json=useMailbox,proto3,oneof"`
 }
 
-type ClientMessage_TillSoil struct {
-	TillSoil *TillSoil `protobuf:"bytes,15,opt,name=till_soil,json=tillSoil,proto3,oneof"`
+type ClientMessage_PlaceGardenBox struct {
+	PlaceGardenBox *PlaceGardenBox `protobuf:"bytes,15,opt,name=place_garden_box,json=placeGardenBox,proto3,oneof"`
 }
 
-type ClientMessage_RemoveSoil struct {
-	RemoveSoil *RemoveSoil `protobuf:"bytes,16,opt,name=remove_soil,json=removeSoil,proto3,oneof"`
+type ClientMessage_PickUpGardenBox struct {
+	PickUpGardenBox *PickUpGardenBox `protobuf:"bytes,16,opt,name=pick_up_garden_box,json=pickUpGardenBox,proto3,oneof"`
 }
 
 type ClientMessage_Emote struct {
@@ -504,9 +504,9 @@ func (*ClientMessage_DeleteLetter) isClientMessage_Msg() {}
 
 func (*ClientMessage_UseMailbox) isClientMessage_Msg() {}
 
-func (*ClientMessage_TillSoil) isClientMessage_Msg() {}
+func (*ClientMessage_PlaceGardenBox) isClientMessage_Msg() {}
 
-func (*ClientMessage_RemoveSoil) isClientMessage_Msg() {}
+func (*ClientMessage_PickUpGardenBox) isClientMessage_Msg() {}
 
 func (*ClientMessage_Emote) isClientMessage_Msg() {}
 
@@ -997,10 +997,11 @@ func (x *Harvest) GetPlotId() int32 {
 	return 0
 }
 
-// Puts soil on a free cell of the player's own plot, or takes bare soil
-// off one. Free for now, until things are placed with a placement system.
-// Cells under the house or on the front walk can't take soil.
-type TillSoil struct {
+// Builds a garden box on a free cell of the player's own plot, using one
+// garden box item from the backpack. Cells under the house, on the front
+// walk or with a box already can't take one. Boxes on neighbouring cells
+// join into one bed; the client draws the wood around it.
+type PlaceGardenBox struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PlotId        int32                  `protobuf:"varint,1,opt,name=plot_id,json=plotId,proto3" json:"plot_id,omitempty"`
 	X             int32                  `protobuf:"varint,2,opt,name=x,proto3" json:"x,omitempty"`
@@ -1009,20 +1010,20 @@ type TillSoil struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *TillSoil) Reset() {
-	*x = TillSoil{}
+func (x *PlaceGardenBox) Reset() {
+	*x = PlaceGardenBox{}
 	mi := &file_porchlight_v1_messages_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *TillSoil) String() string {
+func (x *PlaceGardenBox) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*TillSoil) ProtoMessage() {}
+func (*PlaceGardenBox) ProtoMessage() {}
 
-func (x *TillSoil) ProtoReflect() protoreflect.Message {
+func (x *PlaceGardenBox) ProtoReflect() protoreflect.Message {
 	mi := &file_porchlight_v1_messages_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1034,33 +1035,35 @@ func (x *TillSoil) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use TillSoil.ProtoReflect.Descriptor instead.
-func (*TillSoil) Descriptor() ([]byte, []int) {
+// Deprecated: Use PlaceGardenBox.ProtoReflect.Descriptor instead.
+func (*PlaceGardenBox) Descriptor() ([]byte, []int) {
 	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *TillSoil) GetPlotId() int32 {
+func (x *PlaceGardenBox) GetPlotId() int32 {
 	if x != nil {
 		return x.PlotId
 	}
 	return 0
 }
 
-func (x *TillSoil) GetX() int32 {
+func (x *PlaceGardenBox) GetX() int32 {
 	if x != nil {
 		return x.X
 	}
 	return 0
 }
 
-func (x *TillSoil) GetY() int32 {
+func (x *PlaceGardenBox) GetY() int32 {
 	if x != nil {
 		return x.Y
 	}
 	return 0
 }
 
-type RemoveSoil struct {
+// Takes the garden box off one cell of the player's own plot and puts it
+// back in the backpack as an item. Refused while anything is planted in it.
+type PickUpGardenBox struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PlotId        int32                  `protobuf:"varint,1,opt,name=plot_id,json=plotId,proto3" json:"plot_id,omitempty"`
 	X             int32                  `protobuf:"varint,2,opt,name=x,proto3" json:"x,omitempty"`
@@ -1069,20 +1072,20 @@ type RemoveSoil struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *RemoveSoil) Reset() {
-	*x = RemoveSoil{}
+func (x *PickUpGardenBox) Reset() {
+	*x = PickUpGardenBox{}
 	mi := &file_porchlight_v1_messages_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *RemoveSoil) String() string {
+func (x *PickUpGardenBox) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*RemoveSoil) ProtoMessage() {}
+func (*PickUpGardenBox) ProtoMessage() {}
 
-func (x *RemoveSoil) ProtoReflect() protoreflect.Message {
+func (x *PickUpGardenBox) ProtoReflect() protoreflect.Message {
 	mi := &file_porchlight_v1_messages_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1094,26 +1097,26 @@ func (x *RemoveSoil) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use RemoveSoil.ProtoReflect.Descriptor instead.
-func (*RemoveSoil) Descriptor() ([]byte, []int) {
+// Deprecated: Use PickUpGardenBox.ProtoReflect.Descriptor instead.
+func (*PickUpGardenBox) Descriptor() ([]byte, []int) {
 	return file_porchlight_v1_messages_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *RemoveSoil) GetPlotId() int32 {
+func (x *PickUpGardenBox) GetPlotId() int32 {
 	if x != nil {
 		return x.PlotId
 	}
 	return 0
 }
 
-func (x *RemoveSoil) GetX() int32 {
+func (x *PickUpGardenBox) GetX() int32 {
 	if x != nil {
 		return x.X
 	}
 	return 0
 }
 
-func (x *RemoveSoil) GetY() int32 {
+func (x *PickUpGardenBox) GetY() int32 {
 	if x != nil {
 		return x.Y
 	}
@@ -3354,7 +3357,7 @@ type Plot struct {
 	// The plot's grid in 1 m cells: across, and from the street back.
 	Width  int32 `protobuf:"varint,1,opt,name=width,proto3" json:"width,omitempty"`
 	Height int32 `protobuf:"varint,2,opt,name=height,proto3" json:"height,omitempty"`
-	// The cells with soil, and what grows in them. Other cells are bare.
+	// The cells with a garden box, and what grows in them. Other cells are bare.
 	Tiles []*Tile `protobuf:"bytes,3,rep,name=tiles,proto3" json:"tiles,omitempty"`
 	// Stable within the neighborhood, starting at 1.
 	Id          int32 `protobuf:"varint,4,opt,name=id,proto3" json:"id,omitempty"`
@@ -3534,8 +3537,9 @@ type Tile struct {
 	Y     int32                  `protobuf:"varint,2,opt,name=y,proto3" json:"y,omitempty"`
 	// Unset when nothing is planted.
 	Crop *Crop `protobuf:"bytes,3,opt,name=crop,proto3" json:"crop,omitempty"`
-	// Whether the cell has soil. A TileUpdate with soil unset means it was removed.
-	Soil          bool `protobuf:"varint,4,opt,name=soil,proto3" json:"soil,omitempty"`
+	// Whether the cell has a garden box (soil to plant in). A TileUpdate with
+	// garden_box unset means it was picked up.
+	GardenBox     bool `protobuf:"varint,4,opt,name=garden_box,json=gardenBox,proto3" json:"garden_box,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3591,9 +3595,9 @@ func (x *Tile) GetCrop() *Crop {
 	return nil
 }
 
-func (x *Tile) GetSoil() bool {
+func (x *Tile) GetGardenBox() bool {
 	if x != nil {
-		return x.Soil
+		return x.GardenBox
 	}
 	return false
 }
@@ -4044,7 +4048,7 @@ var File_porchlight_v1_messages_proto protoreflect.FileDescriptor
 
 const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\n" +
-	"\x1cporchlight/v1/messages.proto\x12\rporchlight.v1\"\xf3\a\n" +
+	"\x1cporchlight/v1/messages.proto\x12\rporchlight.v1\"\x97\b\n" +
 	"\rClientMessage\x12)\n" +
 	"\x04join\x18\x01 \x01(\v2\x13.porchlight.v1.JoinH\x00R\x04join\x129\n" +
 	"\n" +
@@ -4063,10 +4067,9 @@ const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\x11take_letter_items\x18\f \x01(\v2\x1e.porchlight.v1.TakeLetterItemsH\x00R\x0ftakeLetterItems\x12B\n" +
 	"\rdelete_letter\x18\r \x01(\v2\x1b.porchlight.v1.DeleteLetterH\x00R\fdeleteLetter\x12<\n" +
 	"\vuse_mailbox\x18\x0e \x01(\v2\x19.porchlight.v1.UseMailboxH\x00R\n" +
-	"useMailbox\x126\n" +
-	"\ttill_soil\x18\x0f \x01(\v2\x17.porchlight.v1.TillSoilH\x00R\btillSoil\x12<\n" +
-	"\vremove_soil\x18\x10 \x01(\v2\x19.porchlight.v1.RemoveSoilH\x00R\n" +
-	"removeSoil\x12,\n" +
+	"useMailbox\x12I\n" +
+	"\x10place_garden_box\x18\x0f \x01(\v2\x1d.porchlight.v1.PlaceGardenBoxH\x00R\x0eplaceGardenBox\x12M\n" +
+	"\x12pick_up_garden_box\x18\x10 \x01(\v2\x1e.porchlight.v1.PickUpGardenBoxH\x00R\x0fpickUpGardenBox\x12,\n" +
 	"\x05emote\x18\x11 \x01(\v2\x14.porchlight.v1.EmoteH\x00R\x05emoteB\x05\n" +
 	"\x03msg\"\x8c\a\n" +
 	"\rServerMessage\x122\n" +
@@ -4104,13 +4107,12 @@ const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\aHarvest\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x05R\x01y\x12\x17\n" +
-	"\aplot_id\x18\x03 \x01(\x05R\x06plotId\"?\n" +
-	"\bTillSoil\x12\x17\n" +
+	"\aplot_id\x18\x03 \x01(\x05R\x06plotId\"E\n" +
+	"\x0ePlaceGardenBox\x12\x17\n" +
 	"\aplot_id\x18\x01 \x01(\x05R\x06plotId\x12\f\n" +
 	"\x01x\x18\x02 \x01(\x05R\x01x\x12\f\n" +
-	"\x01y\x18\x03 \x01(\x05R\x01y\"A\n" +
-	"\n" +
-	"RemoveSoil\x12\x17\n" +
+	"\x01y\x18\x03 \x01(\x05R\x01y\"F\n" +
+	"\x0fPickUpGardenBox\x12\x17\n" +
 	"\aplot_id\x18\x01 \x01(\x05R\x06plotId\x12\f\n" +
 	"\x01x\x18\x02 \x01(\x05R\x01x\x12\f\n" +
 	"\x01y\x18\x03 \x01(\x05R\x01y\"<\n" +
@@ -4309,12 +4311,13 @@ const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\n" +
 	"front_yard\x18\x15 \x01(\x05R\tfrontYardJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
 	"J\x04\b\n" +
-	"\x10\vJ\x04\b\v\x10\fJ\x04\b\f\x10\r\"_\n" +
+	"\x10\vJ\x04\b\v\x10\fJ\x04\b\f\x10\r\"j\n" +
 	"\x04Tile\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x05R\x01y\x12'\n" +
-	"\x04crop\x18\x03 \x01(\v2\x13.porchlight.v1.CropR\x04crop\x12\x12\n" +
-	"\x04soil\x18\x04 \x01(\bR\x04soil\"\x8c\x01\n" +
+	"\x04crop\x18\x03 \x01(\v2\x13.porchlight.v1.CropR\x04crop\x12\x1d\n" +
+	"\n" +
+	"garden_box\x18\x04 \x01(\bR\tgardenBox\"\x8c\x01\n" +
 	"\x04Crop\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12.\n" +
 	"\x05stage\x18\x02 \x01(\x0e2\x18.porchlight.v1.CropStageR\x05stage\x12\"\n" +
@@ -4385,8 +4388,8 @@ var file_porchlight_v1_messages_proto_goTypes = []any{
 	(*Join)(nil),             // 5: porchlight.v1.Join
 	(*PlantSeed)(nil),        // 6: porchlight.v1.PlantSeed
 	(*Harvest)(nil),          // 7: porchlight.v1.Harvest
-	(*TillSoil)(nil),         // 8: porchlight.v1.TillSoil
-	(*RemoveSoil)(nil),       // 9: porchlight.v1.RemoveSoil
+	(*PlaceGardenBox)(nil),   // 8: porchlight.v1.PlaceGardenBox
+	(*PickUpGardenBox)(nil),  // 9: porchlight.v1.PickUpGardenBox
 	(*Move)(nil),             // 10: porchlight.v1.Move
 	(*Emote)(nil),            // 11: porchlight.v1.Emote
 	(*MoveItem)(nil),         // 12: porchlight.v1.MoveItem
@@ -4446,8 +4449,8 @@ var file_porchlight_v1_messages_proto_depIdxs = []int32{
 	20, // 11: porchlight.v1.ClientMessage.take_letter_items:type_name -> porchlight.v1.TakeLetterItems
 	21, // 12: porchlight.v1.ClientMessage.delete_letter:type_name -> porchlight.v1.DeleteLetter
 	22, // 13: porchlight.v1.ClientMessage.use_mailbox:type_name -> porchlight.v1.UseMailbox
-	8,  // 14: porchlight.v1.ClientMessage.till_soil:type_name -> porchlight.v1.TillSoil
-	9,  // 15: porchlight.v1.ClientMessage.remove_soil:type_name -> porchlight.v1.RemoveSoil
+	8,  // 14: porchlight.v1.ClientMessage.place_garden_box:type_name -> porchlight.v1.PlaceGardenBox
+	9,  // 15: porchlight.v1.ClientMessage.pick_up_garden_box:type_name -> porchlight.v1.PickUpGardenBox
 	11, // 16: porchlight.v1.ClientMessage.emote:type_name -> porchlight.v1.Emote
 	23, // 17: porchlight.v1.ServerMessage.welcome:type_name -> porchlight.v1.Welcome
 	46, // 18: porchlight.v1.ServerMessage.tile_update:type_name -> porchlight.v1.TileUpdate
@@ -4518,8 +4521,8 @@ func file_porchlight_v1_messages_proto_init() {
 		(*ClientMessage_TakeLetterItems)(nil),
 		(*ClientMessage_DeleteLetter)(nil),
 		(*ClientMessage_UseMailbox)(nil),
-		(*ClientMessage_TillSoil)(nil),
-		(*ClientMessage_RemoveSoil)(nil),
+		(*ClientMessage_PlaceGardenBox)(nil),
+		(*ClientMessage_PickUpGardenBox)(nil),
 		(*ClientMessage_Emote)(nil),
 	}
 	file_porchlight_v1_messages_proto_msgTypes[1].OneofWrappers = []any{

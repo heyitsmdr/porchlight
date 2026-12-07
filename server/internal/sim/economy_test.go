@@ -310,26 +310,82 @@ func TestFullBackpackLeavesCropGrowing(t *testing.T) {
 	}
 }
 
-func TestTillAndRemoveSoilIntents(t *testing.T) {
+func TestGardenBoxIntents(t *testing.T) {
 	e := newEcon(t)
 	ann, bo := e.join("Ann"), e.join("Bo")
 	e.drain(ann)
 	e.drain(bo)
 	plot := int32(e.n.homeOf(ann.Player.ID).ID)
-	till := func(s *Session, x, y int32) {
-		e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_TillSoil{TillSoil: &pb.TillSoil{PlotId: plot, X: x, Y: y}}})
+	inv := e.n.inventories[ann.Player.ID]
+	bp := inv.OfKind(Backpack)
+	if got := inv.Count(bp, gardenBox); got != startingBoxes {
+		t.Fatalf("want %d starting kits, got %d", startingBoxes, got)
 	}
-	till(ann, 0, 3) // beside the house
-	if u := e.recv(bo).GetTileUpdate(); u == nil || u.PlotId != plot || u.Tile.X != 0 || u.Tile.Y != 3 || !u.Tile.Soil {
-		t.Fatalf("neighbors should see the new soil, got %v", u)
+	place := func(s *Session, x, y int32) {
+		e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_PlaceGardenBox{PlaceGardenBox: &pb.PlaceGardenBox{PlotId: plot, X: x, Y: y}}})
+	}
+	pickUp := func(s *Session, x, y int32) {
+		e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_PickUpGardenBox{PickUpGardenBox: &pb.PickUpGardenBox{PlotId: plot, X: x, Y: y}}})
+	}
+
+	place(ann, 0, 3) // beside the house
+	if u := e.recv(bo).GetTileUpdate(); u == nil || u.PlotId != plot || u.Tile.X != 0 || u.Tile.Y != 3 || !u.Tile.GardenBox {
+		t.Fatalf("neighbors should see the new box, got %v", u)
+	}
+	if got := inv.Count(bp, gardenBox); got != startingBoxes-1 {
+		t.Fatalf("placing should use a garden box from the backpack: have %d", got)
 	}
 	e.drain(ann)
-	till(bo, 1, 3)
+	place(bo, 1, 3)
 	if m := e.recv(bo).GetError(); m == nil {
-		t.Fatal("tilling someone else's plot should fail")
+		t.Fatal("placing on someone else's plot should fail")
 	}
-	e.do(ann, &pb.ClientMessage{Msg: &pb.ClientMessage_RemoveSoil{RemoveSoil: &pb.RemoveSoil{PlotId: plot, X: 0, Y: 3}}})
-	if u := e.recv(bo).GetTileUpdate(); u == nil || u.Tile.Soil {
-		t.Fatalf("neighbors should see the soil go, got %v", u)
+
+	// Something growing keeps the box down until it's harvested.
+	e.do(ann, &pb.ClientMessage{Msg: &pb.ClientMessage_PlantSeed{PlantSeed: &pb.PlantSeed{PlotId: plot, X: 0, Y: 3, CropKind: "tomato"}}})
+	e.drain(bo)
+	e.now = e.now.Add(time.Minute) // ripe, but not harvested
+	pickUp(ann, 0, 3)
+	if msg := e.lastError(ann); !strings.Contains(msg, "harvest it") {
+		t.Fatalf("want a still-growing error, got %q", msg)
+	}
+	e.do(ann, &pb.ClientMessage{Msg: &pb.ClientMessage_Harvest{Harvest: &pb.Harvest{PlotId: plot, X: 0, Y: 3}}})
+	e.drain(ann)
+	e.drain(bo)
+	pickUp(ann, 0, 3)
+	if u := e.recv(bo).GetTileUpdate(); u == nil || u.Tile.GardenBox {
+		t.Fatalf("neighbors should see the box go, got %v", u)
+	}
+	if got := inv.Count(bp, gardenBox); got != startingBoxes {
+		t.Fatalf("picking up should put the box back in the backpack: have %d", got)
+	}
+
+	// With none in the backpack, nothing is placed.
+	inv.Take(bp, gardenBox, startingBoxes)
+	e.drain(ann)
+	place(ann, 0, 3)
+	if msg := e.lastError(ann); !strings.Contains(msg, "no garden boxes in your backpack") {
+		t.Fatalf("want a no-boxes error, got %q", msg)
+	}
+	if tile, _ := e.n.plot(plot).Tile(0, 3); tile.Box {
+		t.Fatal("no box should be placed without one in the backpack")
+	}
+}
+
+func TestPickUpNeedsRoomInTheBackpack(t *testing.T) {
+	e := newEcon(t)
+	s := e.join("Ann")
+	home := e.n.homeOf(s.Player.ID)
+	inv := e.n.inventories[s.Player.ID]
+	bp := inv.OfKind(Backpack)
+	x, y := home.Site.Soil.X, home.Site.Soil.Y // the starting box, empty
+	inv.Add(bp, "tomato", (bp.Kind.CapacityG()-inv.Used(bp))/ounces(6))
+	e.drain(s)
+	e.do(s, &pb.ClientMessage{Msg: &pb.ClientMessage_PickUpGardenBox{PickUpGardenBox: &pb.PickUpGardenBox{PlotId: int32(home.ID), X: int32(x), Y: int32(y)}}})
+	if msg := e.lastError(s); !strings.Contains(msg, "not enough room in your backpack") {
+		t.Fatalf("want a full-backpack error, got %q", msg)
+	}
+	if tile, _ := home.Tile(x, y); !tile.Box {
+		t.Fatal("the box should still be there")
 	}
 }

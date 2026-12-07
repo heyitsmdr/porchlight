@@ -10,49 +10,49 @@ import (
 
 var t0 = time.Date(2026, 12, 4, 12, 0, 0, 0, time.UTC)
 
-// newTestPlot is a bare 4 x 3 plot with soil on every cell.
+// newTestPlot is a bare 4 x 3 plot with a garden box on every cell.
 func newTestPlot() *Plot {
 	p := NewPlot(4, 3, map[string]time.Duration{"tomato": 100 * time.Second})
-	p.TillCells(maps.Cells{Width: 4, Depth: 3})
+	p.PlaceBoxes(maps.Cells{Width: 4, Depth: 3})
 	return p
 }
 
-func TestTillAndRemoveSoil(t *testing.T) {
+func TestPlaceAndRemoveBoxes(t *testing.T) {
 	site := maps.OneStreet("Elm Street", 1, 2, 2).Plots[0]
 	p := NewPlot(site.Lot.Width, site.Lot.Depth, map[string]time.Duration{"tomato": 100 * time.Second})
 	p.Site, p.HouseSize = site, maps.HouseS
-	if _, err := p.Plant(0, 3, "tomato", t0); !errors.Is(err, ErrNoSoil) {
+	if _, err := p.Plant(0, 3, "tomato", t0); !errors.Is(err, ErrNoBox) {
 		t.Fatalf("planting bare ground: got %v", err)
 	}
 	// Beside the small house (cells 4-7 across, rows 2-4) is free.
-	if _, err := p.Till(3, 3); err != nil {
-		t.Fatalf("till beside the house: %v", err)
+	if _, err := p.PlaceBox(3, 3); err != nil {
+		t.Fatalf("box beside the house: %v", err)
 	}
-	if _, err := p.Till(3, 3); !errors.Is(err, ErrAlreadySoil) {
-		t.Fatalf("till twice: got %v", err)
+	if _, err := p.PlaceBox(3, 3); !errors.Is(err, ErrAlreadyBox) {
+		t.Fatalf("box twice: got %v", err)
 	}
 	for _, c := range [][2]int{{4, 2}, {7, 4}, {5, 0}, {6, 1}} {
-		if _, err := p.Till(c[0], c[1]); !errors.Is(err, ErrInTheWay) {
-			t.Errorf("till %v under the house or on the walk: got %v", c, err)
+		if _, err := p.PlaceBox(c[0], c[1]); !errors.Is(err, ErrInTheWay) {
+			t.Errorf("box %v under the house or on the walk: got %v", c, err)
 		}
 	}
-	if _, err := p.Till(12, 0); !errors.Is(err, ErrOutOfBounds) {
-		t.Errorf("till off the lot: got %v", err)
+	if _, err := p.PlaceBox(12, 0); !errors.Is(err, ErrOutOfBounds) {
+		t.Errorf("box off the lot: got %v", err)
 	}
 	if _, err := p.Plant(3, 3, "tomato", t0); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := p.RemoveSoil(3, 3); !errors.Is(err, ErrOccupied) {
-		t.Fatalf("remove planted soil: got %v", err)
+	if _, err := p.RemoveBox(3, 3); !errors.Is(err, ErrStillGrowing) {
+		t.Fatalf("remove a planted box: got %v", err)
 	}
 	if _, _, err := p.Harvest(3, 3, t0.Add(100*time.Second)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := p.RemoveSoil(3, 3); err != nil {
-		t.Fatalf("remove bare soil: %v", err)
+	if _, err := p.RemoveBox(3, 3); err != nil {
+		t.Fatalf("remove an empty box: %v", err)
 	}
-	if _, err := p.RemoveSoil(3, 3); !errors.Is(err, ErrNoSoil) {
-		t.Fatalf("remove soil twice: got %v", err)
+	if _, err := p.RemoveBox(3, 3); !errors.Is(err, ErrNoBox) {
+		t.Fatalf("remove a box twice: got %v", err)
 	}
 }
 

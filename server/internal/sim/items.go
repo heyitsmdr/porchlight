@@ -16,14 +16,19 @@ type ItemType struct {
 
 // Weights are kept in whole grams so the rules stay exact; players see
 // pounds and ounces. pounds and ounces convert a US weight to grams.
-func pounds(lb float64) int64  { return int64(lb*453.59237 + 0.5) }
+func pounds(lb float64) int64 { return int64(lb*453.59237 + 0.5) }
 func ounces(oz float64) int64 { return int64(oz*28.349523125 + 0.5) }
 
 // ItemTypes is every item type in the game, in display order.
 var ItemTypes = []ItemType{
 	{ID: "tomato_seed", Name: "Tomato seed", WeightG: 1},
 	{ID: "tomato", Name: "Tomato", WeightG: ounces(6)},
+	{ID: gardenBox, Name: "Garden box", WeightG: pounds(2)},
 }
+
+// gardenBox is the item placed to build a garden box on one cell, and
+// what picking the box up gives back.
+const gardenBox = "garden_box"
 
 func itemType(id string) (ItemType, bool) {
 	for _, t := range ItemTypes {

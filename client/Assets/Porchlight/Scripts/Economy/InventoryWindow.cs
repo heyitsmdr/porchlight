@@ -22,16 +22,26 @@ namespace Porchlight.Client.Economy
     /// stack of the same type to merge them. With a number in the amount box,
     /// moves, merges, splits and sales take that many. Every change is an
     /// intent to the server, which checks reach and capacity itself.
+    ///
+    /// Right-clicking a stack opens a menu of what can be done with it, such
+    /// as Place for a garden box in the backpack. Dragging a garden box from
+    /// the backpack out of the window starts placing it in the world.
     /// </summary>
     public sealed class InventoryWindow : MonoBehaviour
     {
         const float DragThreshold = 4f;
+        const string BoxItem = "garden_box";
 
         enum Sort { Name, Quantity, Weight }
 
         Holdings holdings;
         Transform player;
         Window window;
+        Action<bool> beginPlacing; // true when a drag carries on into the world
+
+        // The right-click menu on a stack, while it is open.
+        VisualElement itemMenu;
+        int itemMenuFrame;
 
         /// <summary>The inventory's window, for the rail.</summary>
         public Window Window => window;
@@ -58,10 +68,11 @@ namespace Porchlight.Client.Economy
         Label ghost;
         VisualElement dropHighlight;
 
-        public void Bind(Holdings playerHoldings, Transform playerCharacter)
+        public void Bind(Holdings playerHoldings, Transform playerCharacter, Action<bool> placeGardenBoxes)
         {
             holdings = playerHoldings;
             player = playerCharacter;
+            beginPlacing = placeGardenBoxes;
             holdings.Changed += Refresh;
 
             window = WindowManager.Register(new WindowSpec
@@ -84,6 +95,7 @@ namespace Porchlight.Client.Economy
 
         void Update()
         {
+            UpdateItemMenu();
             if (window == null || !window.IsOpen) return;
             var key = ReachKey();
             if (key == reachKey) return;
@@ -320,6 +332,10 @@ namespace Porchlight.Client.Economy
             foreach (var child in row.Children()) child.pickingMode = PickingMode.Ignore;
 
             row.RegisterCallback<PointerDownEvent>(e => OnRowDown(e, row, it, reachable));
+            row.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (e.button == 1) OpenItemMenu(it, e.position);
+            });
             row.RegisterCallback<PointerMoveEvent>(e => OnRowMove(e, row));
             row.RegisterCallback<PointerUpEvent>(e => OnRowUp(e, row));
             row.RegisterCallback<PointerCaptureOutEvent>(_ => EndDrag());
@@ -394,6 +410,78 @@ namespace Porchlight.Client.Economy
             return q > 0 ? Math.Min(q, it.Quantity) : 0;
         }
 
+        // ---- Right-click menu on a stack ----
+
+        void OpenItemMenu(Item it, Vector2 position)
+        {
+            CloseItemMenu();
+            var options = new List<(string label, Action action)>();
+            if (it.TypeId == BoxItem)
+            {
+                if (InBackpack(it))
+                    options.Add(("Place", () =>
+                    {
+                        WindowManager.Close(window);
+                        beginPlacing?.Invoke(false);
+                    }));
+                else
+                    options.Add(("Move it to your backpack to place it", null));
+            }
+            if (options.Count == 0) return;
+
+            itemMenu = new VisualElement();
+            itemMenu.AddToClassList("pl-ctx");
+            itemMenu.AddToClassList(window.Spec.ThemeClass);
+            itemMenu.Add(Text(holdings.Type(it.TypeId).Name, "pl-ctx__title"));
+            foreach (var (label, action) in options)
+            {
+                if (action == null)
+                {
+                    itemMenu.Add(Text(label, "pl-ctx__note"));
+                    continue;
+                }
+                var b = Btn(label, () =>
+                {
+                    CloseItemMenu();
+                    action();
+                });
+                b.AddToClassList("pl-ctx__item");
+                itemMenu.Add(b);
+            }
+            itemMenu.style.left = position.x;
+            itemMenu.style.top = position.y;
+            UiRoot.OverlayLayer.Add(itemMenu);
+            itemMenuFrame = Time.frameCount;
+        }
+
+        bool InBackpack(Item it) =>
+            holdings.Containers.FirstOrDefault(c => c.Id == it.ContainerId)?.Kind == ContainerKind.Backpack;
+
+        void CloseItemMenu()
+        {
+            itemMenu?.RemoveFromHierarchy();
+            itemMenu = null;
+        }
+
+        // A click anywhere outside the menu, Esc, or the window closing shuts it.
+        void UpdateItemMenu()
+        {
+            if (itemMenu == null || Time.frameCount == itemMenuFrame) return;
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            if (!window.IsOpen || (kb != null && kb.escapeKey.wasPressedThisFrame))
+            {
+                CloseItemMenu();
+                return;
+            }
+            if (mouse == null || !(mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) return;
+            var panel = itemMenu.panel;
+            if (panel == null) return;
+            var screen = mouse.position.ReadValue();
+            var p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y));
+            if (!itemMenu.worldBound.Contains(p)) CloseItemMenu();
+        }
+
         // ---- Drag and drop ----
 
         void OnRowDown(PointerDownEvent e, VisualElement row, Item it, bool reachable)
@@ -423,6 +511,14 @@ namespace Porchlight.Client.Economy
                 ghost = Text($"{holdings.Type(it.TypeId).Name} × {n:N0}", "pl-drag-ghost");
                 ghost.pickingMode = PickingMode.Ignore;
                 UiRoot.OverlayLayer.Add(ghost);
+            }
+            // A garden box dragged out of the window goes on into the world, to be placed there.
+            if (it.TypeId == BoxItem && InBackpack(it) && !window.worldBound.Contains(e.position))
+            {
+                if (row.HasPointerCapture(pressPointer)) row.ReleasePointer(pressPointer);
+                EndDrag();
+                beginPlacing?.Invoke(true);
+                return;
             }
             ghost.style.left = e.position.x + 14;
             ghost.style.top = e.position.y + 6;

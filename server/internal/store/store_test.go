@@ -53,7 +53,7 @@ func TestNeighborhoodRoundTrip(t *testing.T) {
 	snap := &sim.Snapshot{
 		ID: "dev", Map: "ElmStreet", Streets: map[int]string{1: "Elm Street", 2: "Oak Lane"},
 		Plots: []sim.PlotSnapshot{
-			{ID: 1, Street: 1, Number: 1, OwnerID: alice.ID, Grid: true, Soil: []sim.Cell{{X: 2, Y: 1}, {X: 0, Y: 5}}, Crops: []sim.CropSnapshot{
+			{ID: 1, Street: 1, Number: 1, OwnerID: alice.ID, Grid: true, Boxes: []sim.Cell{{X: 2, Y: 1}, {X: 0, Y: 5}}, Crops: []sim.CropSnapshot{
 				{X: 2, Y: 1, Kind: "tomato", PlantedAt: planted, RipeAt: planted.Add(time.Minute)},
 			}},
 			{ID: 2, Street: 2, Number: 4, HouseSize: maps.HouseL},
@@ -88,9 +88,9 @@ func TestNeighborhoodRoundTrip(t *testing.T) {
 	if p.OwnerID != alice.ID || p.OwnerName != "Alice" || len(p.Crops) != 1 {
 		t.Fatalf("bad plot: %+v", p)
 	}
-	// Soil comes back row by row; a plot saved without the grid stays marked so.
-	if !p.Grid || len(p.Soil) != 2 || p.Soil[0] != (sim.Cell{X: 2, Y: 1}) || p.Soil[1] != (sim.Cell{X: 0, Y: 5}) || got.Plots[1].Grid {
-		t.Fatalf("bad soil: %+v, plot 2 grid %v", p.Soil, got.Plots[1].Grid)
+	// Garden boxes come back row by row; a plot saved without the grid stays marked so.
+	if !p.Grid || len(p.Boxes) != 2 || p.Boxes[0] != (sim.Cell{X: 2, Y: 1}) || p.Boxes[1] != (sim.Cell{X: 0, Y: 5}) || got.Plots[1].Grid {
+		t.Fatalf("bad boxes: %+v, plot 2 grid %v", p.Boxes, got.Plots[1].Grid)
 	}
 	if c := p.Crops[0]; c.X != 2 || c.Y != 1 || !c.PlantedAt.Equal(planted) || !c.RipeAt.Equal(planted.Add(time.Minute)) {
 		t.Fatalf("bad crop: %+v", c)

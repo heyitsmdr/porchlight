@@ -52,10 +52,10 @@ Each level has its own way in and its own elected government, from a mayor up to
 - Players can move up to bigger houses later, so the house on a plot can change size. Every plot must have room for the biggest house it allows.
 - Houses come in size classes, such as S, M, L and XL, where XL is a mansion. Each plot allows houses up to a size class, and the plot's info says so ("Supports houses up to XL"). A player who can afford a mansion needs a plot that allows one, so a bigger house can mean moving to a bigger plot.
 - The prototype's size classes and footprints (width by depth): S 4 × 3 m, M 6 × 4 m, L 8 × 5 m, XL 12 × 7 m. Every Elm Street plot allows houses up to M, and every house starts at S. Each plot's label shows its cap. Buying a bigger house isn't in the game yet.
-- The whole plot is a grid of 1 m cells, from the front yard to the back. Players place things on their own plot by the grid: beside the house, in front, behind it. A placement system for this comes later; how it works (blueprints or something else) isn't settled.
+- The whole plot is a grid of 1 m cells, from the front yard to the back. Players place things on their own plot by the grid: beside the house, in front, behind it. Garden boxes are the first thing placed this way (see *Gardening*). How bigger things such as buildings are placed (blueprints or something else) isn't settled.
 - The house takes only the cells of its current size, so the space beside a small house is free to use. Growing the house needs the cells it will cover cleared first. The plot still keeps room for the biggest house it allows.
-- Soil is one of the things placed on the grid, one cell each, so players can put soil wherever they want. Until the placement system exists, players till soil on any free cell of their plot and remove bare soil the same way.
-- New plots start with the soil bed behind the house that plots had before the grid (8 × 6 on Elm Street), so existing gardens and crops stay where they are. Players can change it from there.
+- Soil comes only in garden boxes, placed one cell at a time, so players can garden wherever they want on their plot. Tilling bare ground is gone.
+- New plots start with one big garden box behind the house, where plots had their soil bed before the grid (8 × 6 on Elm Street). Soil that players already had became garden boxes, crops and all. Players can change it from there.
 - The front walk from the street to the door stays clear.
 - Houses, mailboxes, street lamps and the produce stand are solid: characters can't walk through them. Walking into one slides you along it. The server enforces this, so neighbours can't pass through things either.
 - Your front door opens only for you, when you walk up to your own house. Neighbours walking up to it don't open it, and other houses' doors stay shut for you. Later, houses you have been given permission to enter will open for you too (a permissions system, not built yet).
@@ -77,6 +77,21 @@ Each level has its own way in and its own elected government, from a mayor up to
 - Plots that expansion hasn't opened yet show as empty lots.
 
 On the technical side, one neighborhood of 50 players fits easily on one server instance, so a few thousand players means roughly a hundred neighborhoods.
+
+## Gardening
+
+Crops grow in garden boxes: raised wooden beds of soil that players place on their own plot. Boxes are the first thing players place by the grid.
+
+**Decided**
+
+- A garden box takes one 1 m cell: a square of soil boxed in by wood on all four sides, standing about 25 cm high, with the soil a little below the top.
+- Boxes side by side join into one bed. Cells that share a side merge (not cells that only touch at a corner), and the wood runs around the outside of the whole soil area, in any shape: a row, an L, a ring.
+- A garden box is also an item, called "Garden box", carried in the backpack until it is placed. It weighs 2 lb and costs 15 coins at the produce stand. New players start with 4.
+- Right-clicking a garden box in the backpack offers Place. A see-through box then follows the pointer, snapped to the grid: green where it can go, red over the house, the front walk or another box. Left-click places one from the backpack. Placing carries on while there are boxes left; Esc or right-click stops.
+- Dragging a garden box out of the inventory window starts placing straight away, with the see-through box on the pointer. Letting go on your plot places it, and placing carries on as above. Letting go back over a window stops.
+- Garden boxes are placed from the backpack only, like seeds.
+- Right-clicking a box on your own plot offers Pick up. It takes that one cell of the box, puts it back in the backpack as a garden box item, and the wood of the rest redraws around what is left.
+- A cell can't be picked up while anything is planted in it, ripe or not, until it is harvested. A full backpack also stops it.
 
 ## Play modes
 
@@ -303,6 +318,7 @@ Everything a player owns sits somewhere specific, and managing it is a deep syst
 - Location matters. The backpack can be used anywhere, but house storage can only be used while standing at your own house. Selling and buying happen from the backpack at the shop.
 - Players can move items between containers, split stacks, merge stacks and stack everything in a container.
 - Harvested crops and purchases go into the backpack. Planting uses seeds from the backpack.
+- Right-clicking a stack in the inventory opens a menu of what can be done with it, such as Place for a garden box.
 
 **Proposed**
 
@@ -457,7 +473,7 @@ Each player has one character, seen by the whole street. Players change how it l
 - Houses need taller doors: the placeholder door is 1.6 m, the same height as a character. The starting house model's door is 1.98 m.
 - The walk is brisk and bouncy, close to a jog, because short legs have to cover the walking speed of 4 m/s. Steps speed up and slow down with the character, so feet don't slide.
 - Space makes the character do a quick hop on the spot, arms swung forward and out (not overhead). One arm leads and the other trails a little lower, and the lead swaps from jump to jump, so it never looks mechanical. Tapping Space again as it lands goes straight into the next hop. Neighbours see it too. A jump is only for show: it can't clear fences or reach anything.
-- Later animations follow what the player does: digging when tilling soil, planting, watering, opening the mailbox, waving to a neighbour.
+- Later animations follow what the player does: building a garden box, planting, watering, opening the mailbox, waving to a neighbour.
 
 ## User interface
 

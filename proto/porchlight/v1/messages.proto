@@ -29,8 +29,8 @@ message ClientMessage {
     TakeLetterItems take_letter_items = 12;
     DeleteLetter delete_letter = 13;
     UseMailbox use_mailbox = 14;
-    TillSoil till_soil = 15;
-    RemoveSoil remove_soil = 16;
+    PlaceGardenBox place_garden_box = 15;
+    PickUpGardenBox pick_up_garden_box = 16;
     Emote emote = 17;
   }
 }
@@ -87,16 +87,19 @@ message Harvest {
   int32 plot_id = 3;
 }
 
-// Puts soil on a free cell of the player's own plot, or takes bare soil
-// off one. Free for now, until things are placed with a placement system.
-// Cells under the house or on the front walk can't take soil.
-message TillSoil {
+// Builds a garden box on a free cell of the player's own plot, using one
+// garden box item from the backpack. Cells under the house, on the front
+// walk or with a box already can't take one. Boxes on neighbouring cells
+// join into one bed; the client draws the wood around it.
+message PlaceGardenBox {
   int32 plot_id = 1;
   int32 x = 2;
   int32 y = 3;
 }
 
-message RemoveSoil {
+// Takes the garden box off one cell of the player's own plot and puts it
+// back in the backpack as an item. Refused while anything is planted in it.
+message PickUpGardenBox {
   int32 plot_id = 1;
   int32 x = 2;
   int32 y = 3;
@@ -452,7 +455,7 @@ message Plot {
   // The plot's grid in 1 m cells: across, and from the street back.
   int32 width = 1;
   int32 height = 2;
-  // The cells with soil, and what grows in them. Other cells are bare.
+  // The cells with a garden box, and what grows in them. Other cells are bare.
   repeated Tile tiles = 3;
   // Stable within the neighborhood, starting at 1.
   int32 id = 4;
@@ -490,8 +493,9 @@ message Tile {
   int32 y = 2;
   // Unset when nothing is planted.
   Crop crop = 3;
-  // Whether the cell has soil. A TileUpdate with soil unset means it was removed.
-  bool soil = 4;
+  // Whether the cell has a garden box (soil to plant in). A TileUpdate with
+  // garden_box unset means it was picked up.
+  bool garden_box = 4;
 }
 
 enum CropStage {

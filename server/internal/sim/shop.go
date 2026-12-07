@@ -33,6 +33,7 @@ const (
 const (
 	seedPrice   = 2
 	tomatoPrice = 5
+	boxPrice    = 15 // a garden box
 )
 
 // Errors returned for shop intents the rules reject.
@@ -60,6 +61,7 @@ func (n *Neighborhood) placeShops() {
 				Offers: []ShopOffer{
 					{TypeID: seedOf("tomato"), SellPrice: seedPrice},
 					{TypeID: "tomato", BuyPrice: tomatoPrice},
+					{TypeID: gardenBox, SellPrice: boxPrice},
 				},
 			})
 		default:

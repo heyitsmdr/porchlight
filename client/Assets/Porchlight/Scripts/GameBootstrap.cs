@@ -109,9 +109,10 @@ namespace Porchlight.Client
             }
             neighborhood.Built += FaceHome;
 
-            gameObject.AddComponent<WorldInteraction>().Bind(cam, gestures, client, holdings);
+            var world = gameObject.AddComponent<WorldInteraction>();
+            world.Bind(cam, gestures, client, holdings);
             var inventory = gameObject.AddComponent<InventoryWindow>();
-            inventory.Bind(holdings, player.transform);
+            inventory.Bind(holdings, player.transform, world.BeginPlacing);
             gameObject.AddComponent<ShopWindow>().Bind(holdings, player.transform);
             var wallet = gameObject.AddComponent<WalletWindow>();
             wallet.Bind(holdings, () => client.ServerNowMs);
