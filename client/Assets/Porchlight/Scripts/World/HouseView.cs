@@ -8,7 +8,8 @@ namespace Porchlight.Client.World
     /// after dark while someone lives here, a porch lantern that is lit
     /// while the owner is online, and a mailbox. A small house is the
     /// <c>HouseSmall</c> model (art/blender/models/house_small.py), whose
-    /// front door swings open while a character stands near it; bigger
+    /// front door swings open while you stand near it, if you may go in
+    /// (<see cref="CanEnter"/>); bigger
     /// sizes are placeholder boxes until they have models.
     /// </summary>
     public sealed class HouseView : MonoBehaviour
@@ -33,7 +34,7 @@ namespace Porchlight.Client.World
         // (+90 about Z there arrives as -90 about Y here, because the export mirrors X).
         const float FrontDoorOpenDegrees = -90f;
         const float FrontDoorSeconds = 0.45f;
-        const float FrontDoorReach = 1.9f;   // metres from the doorstep at which a character opens it
+        const float FrontDoorReach = 1.9f;   // metres from the doorstep at which the door opens for you
         static readonly Vector3 Doorstep = new Vector3(0f, 0f, 0.5f);
 
         Renderer walls;              // placeholder walls; null on the model
@@ -57,6 +58,13 @@ namespace Porchlight.Client.World
         bool mailboxModel;
         bool flagUp, doorOpen;
         float flagT, doorT;   // 0 = down/closed, 1 = up/open
+
+        /// <summary>
+        /// Whether the signed-in player may go in: their own house for now,
+        /// later also houses they have been let into. The front door only
+        /// opens for them, and only here.
+        /// </summary>
+        public bool CanEnter { get; set; }
 
         /// <summary>The front of the house, from its plot marker: where the label and door are.</summary>
         public Vector3 Front { get; private set; }
@@ -225,15 +233,25 @@ namespace Porchlight.Client.World
             if (mailDoor != null) mailDoor.localRotation = Quaternion.Euler(DoorOpenDegrees * Mathf.SmoothStep(0f, 1f, doorT), 0f, 0f);
         }
 
-        // The model's front door swings open while any character, the player or a neighbour, is near
-        // the doorstep, and closes when they leave. Cosmetic only, so the server knows nothing of it.
+        // The model's front door swings open while you stand near the doorstep of a house you may
+        // go in, and closes when you leave. Neighbours walking up don't open it, so each player
+        // sees only their own way in open. Cosmetic only, so the server knows nothing of it.
         void UpdateFrontDoor()
         {
             if (frontDoor == null) return;
-            var target = CharacterView.AnyNear(transform.TransformPoint(Doorstep), FrontDoorReach) ? 1f : 0f;
+            var target = CanEnter && LocalPlayerNear() ? 1f : 0f;
             if (frontDoorT == target) return;
             frontDoorT = Mathf.MoveTowards(frontDoorT, target, Time.deltaTime / FrontDoorSeconds);
             frontDoor.localRotation = Quaternion.Euler(0f, FrontDoorOpenDegrees * Mathf.SmoothStep(0f, 1f, frontDoorT), 0f);
+        }
+
+        bool LocalPlayerNear()
+        {
+            var you = CharacterView.LocalPlayer;
+            if (you == null) return false;
+            var d = you.transform.position - transform.TransformPoint(Doorstep);
+            d.y = 0f;
+            return d.sqrMagnitude <= FrontDoorReach * FrontDoorReach;
         }
 
         void UpdateWindows()

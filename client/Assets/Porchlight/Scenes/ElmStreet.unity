@@ -723,6 +723,7 @@ GameObject:
   m_Component:
   - component: {fileID: 512473937}
   - component: {fileID: 512473938}
+  - component: {fileID: 512473939}
   m_Layer: 0
   m_Name: Produce stand
   m_TagString: Untagged
@@ -758,6 +759,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.ShopMarker
   shopId: produce-stand
+--- !u!114 &512473939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 512473936}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 656f315aaa7c57642aa34abe7d8d08c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.SolidProp
+  shape: 1
+  radius: 0.3
+  size: {x: 0.9, y: 2.5}
+  offset: {x: 0.6, y: 0}
 --- !u!1 &569583465
 GameObject:
   m_ObjectHideFlags: 0
@@ -1781,6 +1798,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 576c682d22a2a454ebdb2e16145a5dd2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1180365481}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 576c682d22a2a454ebdb2e16145a5dd2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1180365482}
   m_SourcePrefab: {fileID: 100100000, guid: 576c682d22a2a454ebdb2e16145a5dd2, type: 3}
 --- !u!4 &1180365479 stripped
 Transform:
@@ -1808,6 +1828,22 @@ MonoBehaviour:
   range: 11
   brightness: 3.5
   lightsUpFrom: 0.3
+--- !u!114 &1180365482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1180365480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 656f315aaa7c57642aa34abe7d8d08c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.SolidProp
+  shape: 0
+  radius: 0.3
+  size: {x: 1, y: 1}
+  offset: {x: 0, y: 0}
 --- !u!1 &1230422344
 GameObject:
   m_ObjectHideFlags: 0
@@ -2558,6 +2594,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 576c682d22a2a454ebdb2e16145a5dd2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1878126909}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 576c682d22a2a454ebdb2e16145a5dd2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1878126910}
   m_SourcePrefab: {fileID: 100100000, guid: 576c682d22a2a454ebdb2e16145a5dd2, type: 3}
 --- !u!4 &1878126907 stripped
 Transform:
@@ -2585,6 +2624,22 @@ MonoBehaviour:
   range: 11
   brightness: 3.5
   lightsUpFrom: 0.3
+--- !u!114 &1878126910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1878126908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 656f315aaa7c57642aa34abe7d8d08c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.SolidProp
+  shape: 0
+  radius: 0.3
+  size: {x: 1, y: 1}
+  offset: {x: 0, y: 0}
 --- !u!1001 &1881311504
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2644,6 +2699,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 576c682d22a2a454ebdb2e16145a5dd2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1881311507}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 576c682d22a2a454ebdb2e16145a5dd2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1881311508}
   m_SourcePrefab: {fileID: 100100000, guid: 576c682d22a2a454ebdb2e16145a5dd2, type: 3}
 --- !u!4 &1881311505 stripped
 Transform:
@@ -2671,6 +2729,22 @@ MonoBehaviour:
   range: 11
   brightness: 3.5
   lightsUpFrom: 0.3
+--- !u!114 &1881311508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1881311506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 656f315aaa7c57642aa34abe7d8d08c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Porchlight.Client::Porchlight.Client.Maps.SolidProp
+  shape: 0
+  radius: 0.3
+  size: {x: 1, y: 1}
+  offset: {x: 0, y: 0}
 --- !u!1 &1979938510
 GameObject:
   m_ObjectHideFlags: 0

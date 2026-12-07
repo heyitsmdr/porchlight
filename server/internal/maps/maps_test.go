@@ -10,7 +10,7 @@ import (
 func TestLoadAndVersion(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "Test.json")
-	data := `{"format":3,"name":"Test","bounds":{"x":0,"z":0,"width":10,"depth":10},
+	data := `{"format":4,"name":"Test","bounds":{"x":0,"z":0,"width":10,"depth":10},
 		"streets":[{"id":1,"name":"Elm Street"}],
 		"plots":[{"street":1,"house":1,"door":{"x":1,"z":2,"heading":180},"lot":{"width":14,"depth":20},"frontYard":2,"soil":{"x":3,"y":10,"width":8,"depth":6},"maxHouse":"XL"}],
 		"shops":[{"id":"produce-stand","x":5,"z":5}]}`

@@ -1,5 +1,5 @@
 {
-    "format": 3,
+    "format": 4,
     "name": "ElmStreet",
     "bounds": {
         "x": -26.0,
@@ -228,6 +228,40 @@
             "id": "produce-stand",
             "x": 28.0,
             "z": 0.0
+        }
+    ],
+    "obstacles": [
+        {
+            "x": -12.0,
+            "z": 2.6,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 0.0,
+            "z": -2.6,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 12.0,
+            "z": 2.6,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 28.6,
+            "z": 0.0,
+            "radius": 0.0,
+            "halfWidth": 0.45,
+            "halfDepth": 1.25,
+            "heading": 0.0
         }
     ]
 }

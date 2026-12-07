@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Porchlight.Protocol;
 using UnityEngine;
 using Rect = Porchlight.Protocol.Rect;
@@ -49,6 +50,12 @@ namespace Porchlight.Client.Networking
         /// <summary>The area players can walk in, from the last Welcome.</summary>
         public Rect Bounds { get; private set; }
 
+        /// <summary>Everything solid on the ground, from the last Welcome or ObstacleUpdate.</summary>
+        public IReadOnlyList<Obstacle> Obstacles { get; private set; } = Array.Empty<Obstacle>();
+
+        /// <summary>How far a character's centre keeps from an obstacle, from the last Welcome.</summary>
+        public float CharacterRadius { get; private set; }
+
         /// <summary>The server's clock, estimated from the last Welcome.</summary>
         public long ServerNowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + clockOffsetMs;
 
@@ -78,7 +85,12 @@ namespace Porchlight.Client.Networking
                         PlayerId = message.Welcome.PlayerId;
                         HomePlotId = message.Welcome.HomePlotId;
                         Bounds = message.Welcome.Bounds;
+                        Obstacles = message.Welcome.Obstacles;
+                        CharacterRadius = message.Welcome.CharacterRadius;
                         WelcomeReceived?.Invoke(message.Welcome);
+                        break;
+                    case ServerMessage.MsgOneofCase.ObstacleUpdate:
+                        Obstacles = message.ObstacleUpdate.Obstacles;
                         break;
                     case ServerMessage.MsgOneofCase.TileUpdate:
                         TileUpdated?.Invoke(message.TileUpdate);

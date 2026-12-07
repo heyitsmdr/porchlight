@@ -15,7 +15,7 @@ namespace Porchlight.Client.Maps
     /// </summary>
     public static class MapData
     {
-        public const int Format = 3;
+        public const int Format = 4;
 
         [Serializable] public sealed class File
         {
@@ -25,6 +25,7 @@ namespace Porchlight.Client.Maps
             public List<StreetEntry> streets = new List<StreetEntry>();
             public List<PlotEntry> plots = new List<PlotEntry>();
             public List<ShopEntry> shops = new List<ShopEntry>();
+            public List<ObstacleEntry> obstacles = new List<ObstacleEntry>();
         }
 
         [Serializable] public sealed class Area { public double x, z, width, depth; }
@@ -44,6 +45,9 @@ namespace Porchlight.Client.Maps
         }
 
         [Serializable] public sealed class ShopEntry { public string id; public double x, z; }
+
+        /// <summary>A solid prop: a circle when radius is set, otherwise a box (half sizes) facing heading.</summary>
+        [Serializable] public sealed class ObstacleEntry { public double x, z, radius, halfWidth, halfDepth, heading; }
 
         /// <summary>Collects a map's data, sorted so the file only changes when the map does.</summary>
         public static File Build(NeighborhoodMap map)
@@ -75,6 +79,20 @@ namespace Porchlight.Client.Maps
                 var at = s.transform.position;
                 file.shops.Add(new ShopEntry { id = s.shopId, x = R(at.x), z = R(at.z) });
             }
+            foreach (var s in map.Solids())
+            {
+                var at = s.CenterWorld;
+                var o = new ObstacleEntry { x = R(at.x), z = R(at.z) };
+                if (s.shape == SolidProp.Shape.Circle) o.radius = R(s.radius);
+                else
+                {
+                    o.halfWidth = R(s.size.x * 0.5f);
+                    o.halfDepth = R(s.size.y * 0.5f);
+                    o.heading = R(Mathf.Repeat(s.Heading, 360f));
+                }
+                file.obstacles.Add(o);
+            }
+            file.obstacles = file.obstacles.OrderBy(o => o.x).ThenBy(o => o.z).ToList();
             return file;
         }
 
@@ -119,6 +137,9 @@ namespace Porchlight.Client.Maps
                 else
                     seen[(p.street, p.house)] = p;
             }
+            foreach (var s in map.Solids())
+                if (s.shape == SolidProp.Shape.Circle ? s.radius <= 0f : s.size.x <= 0f || s.size.y <= 0f)
+                    problems.Add($"{s.name}: its solid shape has no size.");
             return problems;
         }
 

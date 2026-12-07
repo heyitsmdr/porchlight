@@ -23,6 +23,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/heyitsmdr/porchlight/server/internal/pb"
+	"github.com/heyitsmdr/porchlight/server/internal/sim"
 )
 
 const (
@@ -113,11 +114,12 @@ func run(ctx context.Context, url, name string, log *slog.Logger) error {
 		garden       = time.NewTicker(2 * time.Second)
 		lastStep     = time.Now()
 
-		job      errand
-		stand    *pb.Shop
-		backpack int64
-		items    = map[int64]*pb.Item{}
-		coins    int64
+		job       errand
+		stand     *pb.Shop
+		obstacles []*pb.Obstacle
+		backpack  int64
+		items     = map[int64]*pb.Item{}
+		coins     int64
 	)
 	defer walk.Stop()
 	defer garden.Stop()
@@ -181,6 +183,7 @@ func run(ctx context.Context, url, name string, log *slog.Logger) error {
 					}
 				}
 				doorX, doorZ = float64(home.DoorX), float64(home.DoorZ)
+				obstacles = w.Obstacles
 				if len(w.Shops) > 0 {
 					stand = w.Shops[0]
 				}
@@ -224,6 +227,8 @@ func run(ctx context.Context, url, name string, log *slog.Logger) error {
 				for _, id := range msg.InventoryUpdate.RemovedItemIds {
 					delete(items, id)
 				}
+			case *pb.ServerMessage_ObstacleUpdate:
+				obstacles = msg.ObstacleUpdate.Obstacles
 			case *pb.ServerMessage_WalletUpdate:
 				coins = msg.WalletUpdate.Wallet.GetBalance()
 			case *pb.ServerMessage_PlayerMoved:
@@ -282,6 +287,8 @@ func run(ctx context.Context, url, name string, log *slog.Logger) error {
 				}
 				heading = math.Atan2(dx, dz) * 180 / math.Pi
 			}
+			// Slide around anything solid, as the game client does, so the server takes the move.
+			x, z = sim.Collide(obstacles, x, z)
 			if err := send(&pb.ClientMessage{Msg: &pb.ClientMessage_Move{Move: &pb.Move{
 				X: float32(x), Z: float32(z), Heading: float32(heading),
 			}}}); err != nil {

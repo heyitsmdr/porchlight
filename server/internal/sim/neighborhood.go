@@ -49,6 +49,7 @@ type Neighborhood struct {
 	streets map[int]string // street ID to this neighborhood's name for it
 	plots   []*Plot        // plots[i].ID == i+1
 	shops   []*Shop
+	solids  []Obstacle // what characters can't walk through; nil until worked out (see obstacles)
 
 	tick      time.Duration
 	saveEvery time.Duration
@@ -295,6 +296,7 @@ func (n *Neighborhood) addPlot(mp maps.Plot, growTimes map[string]time.Duration)
 	p.ID, p.Street, p.Number, p.Door, p.Site = len(n.plots)+1, mp.Street, mp.House, mp.Door, mp
 	p.HouseSize, p.MaxHouse = maps.HouseS, mp.MaxHouse
 	n.plots = append(n.plots, p)
+	n.solids = nil
 	return p
 }
 
@@ -317,6 +319,10 @@ func (n *Neighborhood) setHouseSize(p *Plot, size maps.HouseSize) error {
 	p.HouseSize = size
 	n.dirty = true
 	n.broadcastPlot(p)
+	n.solids = nil
+	n.broadcast(&pb.ServerMessage{Msg: &pb.ServerMessage_ObstacleUpdate{
+		ObstacleUpdate: &pb.ObstacleUpdate{Obstacles: obstaclesToProto(n.obstacles())},
+	}})
 	return nil
 }
 
@@ -484,13 +490,15 @@ func (n *Neighborhood) join(s *Session) {
 
 	now := n.now()
 	w := &pb.Welcome{
-		ServerTimeMs: now.UnixMilli(),
-		PlayerId:     s.Player.ID,
-		HomePlotId:   int32(home.ID),
-		Plots:        make([]*pb.Plot, len(n.plots)),
-		Bounds:       rectToProto(n.Bounds()),
-		Map:          n.mapData.Name,
-		MapVersion:   n.mapData.Version,
+		ServerTimeMs:    now.UnixMilli(),
+		PlayerId:        s.Player.ID,
+		HomePlotId:      int32(home.ID),
+		Plots:           make([]*pb.Plot, len(n.plots)),
+		Bounds:          rectToProto(n.Bounds()),
+		Map:             n.mapData.Name,
+		MapVersion:      n.mapData.Version,
+		Obstacles:       obstaclesToProto(n.obstacles()),
+		CharacterRadius: CharacterRadius,
 	}
 	for _, st := range n.mapData.Streets {
 		w.Streets = append(w.Streets, &pb.Street{Id: int32(st.ID), Name: n.streetName(st.ID)})

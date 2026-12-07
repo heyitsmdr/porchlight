@@ -1,5 +1,6 @@
 using Porchlight.Client.Animation;
 using Porchlight.Client.Networking;
+using Porchlight.Client.World;
 using Porchlight.Protocol;
 using UnityEngine;
 
@@ -9,7 +10,8 @@ namespace Porchlight.Client.Controls
     /// Keeps the signed-in player's character in step with the server. The
     /// character moves locally straight away; this sends where it is a few
     /// times a second, places it where the server says on Welcome, and snaps
-    /// it back if the server refuses a move. Shared actions the character
+    /// it back if the server refuses a move. It keeps the character out of
+    /// the obstacles the server lists, as the server does (see Solids). Shared actions the character
     /// plays (a jump) go to the server as an Emote, for the neighbours.
     /// </summary>
     public sealed class LocalPlayerSync : MonoBehaviour
@@ -73,15 +75,16 @@ namespace Porchlight.Client.Controls
         {
             if (!placed || client.State != ConnectionState.Connected) return;
 
-            // Stay inside the walkable area, so the server never has to clamp us.
+            // Stay inside the walkable area and out of anything solid, sliding
+            // along it, the same way the server does, so it never has to correct us.
             var b = client.Bounds;
+            var p = Solids.Resolve(client.Obstacles, client.CharacterRadius, transform.position);
             if (b != null)
             {
-                var p = transform.position;
                 p.x = Mathf.Clamp(p.x, b.X, b.X + b.Width);
                 p.z = Mathf.Clamp(p.z, b.Z, b.Z + b.Depth);
-                transform.position = p;
             }
+            transform.position = p;
 
             if (Time.unscaledTime < nextSend) return;
             var heading = transform.eulerAngles.y;

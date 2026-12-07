@@ -89,6 +89,7 @@ namespace Porchlight.Client
             var player = new GameObject("Player"); // stands on the ground; movement changes only x and z
             player.transform.position = new Vector3(0f, 0f, -5f);
             var character = CharacterView.Create(player.transform);
+            CharacterView.LocalPlayer = character;
             player.AddComponent<LocalPlayerSync>().Bind(client, character.Animator);
 
             gameObject.AddComponent<DevConsole>();

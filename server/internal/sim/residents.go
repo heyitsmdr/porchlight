@@ -52,7 +52,11 @@ func (n *Neighborhood) move(r *Resident, m *pb.Move, now time.Time) bool {
 	if !finite(x) || !finite(z) || !finite(h) {
 		return false
 	}
-	x, z = n.Bounds().Clamp(x, z)
+	// Slide the move out of anything solid, as the client does, and refuse
+	// one that passes through something on the way.
+	b := n.Bounds()
+	x, z = b.Clamp(x, z)
+	x, z = b.Clamp(collide(n.obstacles(), x, z))
 
 	// Top up the allowance for the time since it was last used.
 	if !r.allowanceSince.IsZero() {
@@ -64,7 +68,7 @@ func (n *Neighborhood) move(r *Resident, m *pb.Move, now time.Time) bool {
 	r.allowanceSince = now
 
 	d := math.Hypot(x-r.X, z-r.Z)
-	if d > r.allowance {
+	if d > r.allowance || blocked(n.obstacles(), r.X, r.Z, x, z) {
 		return false
 	}
 	r.allowance -= d

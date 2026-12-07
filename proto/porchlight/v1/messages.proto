@@ -50,6 +50,7 @@ message ServerMessage {
     Notice notice = 11;
     MailUpdate mail_update = 12;
     PlayerEmoted player_emoted = 13;
+    ObstacleUpdate obstacle_update = 14;
   }
 }
 
@@ -241,6 +242,30 @@ message Welcome {
   string map_version = 17;
   // The neighborhood's streets: the map numbers them, the neighborhood names them.
   repeated Street streets = 18;
+  // Everything solid on the ground (houses, mailboxes, lamps, shops), which
+  // characters can't walk through. The client keeps its own character out
+  // of them the same way the server does, so moves aren't refused.
+  repeated Obstacle obstacles = 19;
+  // How far a character's centre keeps from an obstacle, in metres.
+  float character_radius = 20;
+}
+
+// A solid shape on the ground that characters can't walk through: a circle
+// when radius is set, otherwise a box half_width across and half_depth
+// along its heading (degrees clockwise from +Z, like a spot's heading).
+message Obstacle {
+  float x = 1;
+  float z = 2;
+  float radius = 3;
+  float half_width = 4;
+  float half_depth = 5;
+  float heading = 6;
+}
+
+// Every obstacle in the neighborhood, sent to everyone when any of them
+// changes (a house grows). It replaces Welcome.obstacles.
+message ObstacleUpdate {
+  repeated Obstacle obstacles = 1;
 }
 
 message Street {

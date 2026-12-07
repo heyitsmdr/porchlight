@@ -83,6 +83,7 @@ namespace Porchlight.Client.World
             var size = HouseSizes.Parse(plot.HouseSize);
             if (size != HouseSize) RebuildHouse(size);
             house.SetOccupied(!string.IsNullOrEmpty(OwnerId));
+            house.CanEnter = IsHome;
             house.SetMailFlag(plot.MailFlagUp);
             house.SetMailboxOpen(plot.MailboxOpen);
             // The plot lists every soil cell, so any other soil here has gone.

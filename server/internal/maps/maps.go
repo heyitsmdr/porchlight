@@ -15,12 +15,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 )
 
 // Format is the version of the map file layout this package reads.
-const Format = 3
+const Format = 4
 
 // Map is one exported neighborhood map.
 type Map struct {
@@ -32,6 +33,10 @@ type Map struct {
 	Streets []Street `json:"streets"`
 	Plots   []Plot   `json:"plots"`
 	Shops   []Shop   `json:"shops"`
+	// Obstacles are the solid props the scene places, such as street
+	// lamps and shop stands. Houses and mailboxes belong to plots, so the
+	// server adds them itself.
+	Obstacles []Obstacle `json:"obstacles"`
 
 	// Version is a hash of the file, so a client can tell when its scene
 	// and the server's map disagree. Not part of the file.
@@ -180,6 +185,18 @@ type Shop struct {
 	Z  float64 `json:"z"`
 }
 
+// Obstacle is a solid shape on the ground that characters can't walk
+// through: a circle when Radius is set, otherwise a box HalfWidth across
+// and HalfDepth along its Heading (degrees clockwise from +Z).
+type Obstacle struct {
+	X         float64 `json:"x"`
+	Z         float64 `json:"z"`
+	Radius    float64 `json:"radius"`
+	HalfWidth float64 `json:"halfWidth"`
+	HalfDepth float64 `json:"halfDepth"`
+	Heading   float64 `json:"heading"`
+}
+
 // Load reads a map file.
 func Load(path string) (*Map, error) {
 	data, err := os.ReadFile(path)
@@ -229,6 +246,11 @@ func (m *Map) Validate() error {
 	}
 	if len(m.Plots) == 0 {
 		return errors.New("no plots")
+	}
+	for i, o := range m.Obstacles {
+		if o.Radius <= 0 && (o.HalfWidth <= 0 || o.HalfDepth <= 0) {
+			return fmt.Errorf("obstacle %d at %.2f, %.2f has no size", i+1, o.X, o.Z)
+		}
 	}
 	seen := map[[2]int]bool{}
 	for _, p := range m.Plots {
@@ -297,7 +319,9 @@ func OneStreet(name string, plots, soilWidth, soilDepth int) *Map {
 		if i%2 == 1 {
 			door = Spot{X: x, Z: -3, Heading: 0}
 		}
-		mailbox := door
+		// The mailbox stands beside the walk, as PlotMarker.MailboxLocal puts it.
+		fx, fz := math.Sin(door.Heading*math.Pi/180), math.Cos(door.Heading*math.Pi/180)
+		mailbox := Spot{X: door.X - 0.9*fz + 0.2*fx, Z: door.Z + 0.9*fx + 0.2*fz, Heading: door.Heading}
 		m.Plots = append(m.Plots, Plot{
 			Street: 1, House: i + 1, Door: door, Mailbox: mailbox,
 			Lot:       Size{Width: 12, Depth: 8 + soilDepth},

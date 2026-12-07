@@ -57,6 +57,8 @@ Each level has its own way in and its own elected government, from a mayor up to
 - Soil is one of the things placed on the grid, one cell each, so players can put soil wherever they want. Until the placement system exists, players till soil on any free cell of their plot and remove bare soil the same way.
 - New plots start with the soil bed behind the house that plots had before the grid (8 × 6 on Elm Street), so existing gardens and crops stay where they are. Players can change it from there.
 - The front walk from the street to the door stays clear.
+- Houses, mailboxes, street lamps and the produce stand are solid: characters can't walk through them. Walking into one slides you along it. The server enforces this, so neighbours can't pass through things either.
+- Your front door opens only for you, when you walk up to your own house. Neighbours walking up to it don't open it, and other houses' doors stay shut for you. Later, houses you have been given permission to enter will open for you too (a permissions system, not built yet).
 - A neighborhood holds up to 50 plots. It starts partly built, around 30 plots, and the mayor's expansion contracts grow it toward the cap.
 - Once neighborhoods are full, the zone official founds a new one.
 - Every neighborhood has a town center, train station, airport and resource sites such as a quarry and a forest, all overseen by a mayor.
@@ -412,7 +414,7 @@ The game moves from placeholder shapes to real models over time. Models are buil
 - The game leans on light sources rather than bright, flat ambient light, especially at night.
 - For now, in-game models keep being made with the Blender scripts, aiming at the Two Point Museum style, so development keeps moving. Outsourcing characters and hero props comes later (see Proposed).
 - The game has a day and night cycle. At night the light comes from porch lights, windows, street lamps and other light sources, and night is where they matter most.
-- The starting house is a real model, built in Blender like the others, about the size of the old placeholder house (the S footprint, 4 × 3 m). It has a triangle (gable) roof, a front door that opens when a character walks up to it, a chimney that smoke will come out of under certain conditions later, and the porch lantern, still lit while the owner is online.
+- The starting house is a real model, built in Blender like the others, about the size of the old placeholder house (the S footprint, 4 × 3 m). It has a triangle (gable) roof, a front door that opens when you walk up to it, a chimney that smoke will come out of under certain conditions later, and the porch lantern, still lit while the owner is online.
 
 **Proposed**
 
@@ -429,7 +431,7 @@ The game moves from placeholder shapes to real models over time. Models are buil
 - Still to settle: the palette, scale and grid for modular pieces such as house parts, and polygon and texture budgets with 50 households in view.
 - A first style pass toward Two Point Museum: a brighter, more saturated palette (teal mailbox, slate-blue iron instead of black, warm wood, bright brass), a soft gradient on every part so it is darker at its foot, and a chunkier mailbox, porch lantern and street lamp. Previews are in `art/previews/`.
 - The prototype has a style test of all this: a reworked, chunkier mailbox, a porch lantern and street lamps, front windows that glow while someone lives there, and day, dusk and night looks (press T). Street lamps come on at dusk. It is a test to react to, not a final look.
-- The first starting house model (`HouseSmall`, previews in `art/previews/HouseSmall*.png`): warm tan walls with cream trim, a slate-blue roof whose gable faces the street with a round attic window, a cherry-red door with a round window, front windows with flower boxes, a window on each side, and a brick chimney at the back of one slope. The door swings inward into a dark doorway, opens for any character near the doorstep (the player or a neighbour), and closes when they leave. All windows, the attic window and the door's window glow at night while someone lives there. A vacant house is shown slightly dimmed. Bigger size classes keep the placeholder boxes until they have models.
+- The first starting house model (`HouseSmall`, previews in `art/previews/HouseSmall*.png`): warm tan walls with cream trim, a slate-blue roof whose gable faces the street with a round attic window, a cherry-red door with a round window, front windows with flower boxes, a window on each side, and a brick chimney at the back of one slope. The door swings inward into a dark doorway, opens when you are near your own doorstep, and closes when you leave. All windows, the attic window and the door's window glow at night while someone lives there. A vacant house is shown slightly dimmed. Bigger size classes keep the placeholder boxes until they have models.
 - Chimney smoke is not in yet; the model marks where it comes out. What makes it smoke is still open (a fireplace, cooking, the heating part of power, or simply someone being home).
 - A placeholder logo: a lit porch lantern on a night sky, used as the app icon, with a wordmark and a banner of a street at dusk. The wordmark uses Georgia Bold until the game has its own font, ideally a rounded one that matches the models. The files are in `art/brand/`.
 
