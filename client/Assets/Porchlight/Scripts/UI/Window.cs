@@ -22,7 +22,7 @@ namespace Porchlight.Client.UI
 
     /// <summary>
     /// The shell every window shares: a header in the window's system colour
-    /// with an icon, title, context text, header buttons, collapse and close,
+    /// with an icon, title, context text, header buttons and close,
     /// and a content area the feature fills. Drag the header to move it;
     /// clicking anywhere in it brings it to the front. Opening, closing and
     /// focus go through <see cref="WindowManager"/>.
@@ -43,7 +43,6 @@ namespace Porchlight.Client.UI
         public VisualElement Content { get; }
         public VisualElement HeaderActions { get; }
         public bool IsOpen { get; private set; }
-        public bool Collapsed { get; private set; }
 
         public event Action Opened;
         public event Action Closed;
@@ -82,7 +81,6 @@ namespace Porchlight.Client.UI
             header.Add(context);
             header.Add(spacer);
             header.Add(HeaderActions);
-            header.Add(IconButton("–", "Collapse", ToggleCollapsed));
             header.Add(IconButton("×", "Close", () => WindowManager.Close(this)));
 
             Content = new VisualElement();
@@ -111,7 +109,7 @@ namespace Porchlight.Client.UI
             set => context.text = value ?? "";
         }
 
-        /// <summary>Adds a small text button to the header, left of collapse and close.</summary>
+        /// <summary>Adds a small text button to the header, left of close.</summary>
         public Button AddHeaderButton(string text, Action click)
         {
             var b = new Button(click) { text = text };
@@ -126,13 +124,6 @@ namespace Porchlight.Client.UI
             var b = new Button(click) { text = glyph, tooltip = tooltip };
             b.AddToClassList("pl-icon-btn");
             return b;
-        }
-
-        public void ToggleCollapsed()
-        {
-            Collapsed = !Collapsed;
-            EnableInClassList("pl-window--collapsed", Collapsed);
-            style.height = Collapsed ? new StyleLength(StyleKeyword.Auto) : new StyleLength(Spec.Size.y);
         }
 
         /// <summary>

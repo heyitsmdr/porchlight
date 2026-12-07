@@ -203,13 +203,6 @@
     border-top-right-radius: var(--pl-radius-panel);
 }
 
-/* Collapsed, the header is the whole window and rounds its bottom too,
-   to sit inside the edge's curve. */
-.pl-window--collapsed .pl-window__header {
-    border-bottom-left-radius: 14px;
-    border-bottom-right-radius: 14px;
-}
-
 .pl-window__icon {
     width: 34px;
     height: 34px;
@@ -274,10 +267,6 @@
     overflow: hidden;
     border-bottom-left-radius: 14px;
     border-bottom-right-radius: 14px;
-}
-
-.pl-window--collapsed .pl-window__content {
-    display: none;
 }
 
 /* ---- Buttons ---- */

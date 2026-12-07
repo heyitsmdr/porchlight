@@ -461,12 +461,13 @@ The UI is a set of windows over the world, built from shared parts so each new s
 - HUD pieces (address, clock, coins) are white pills, each with a round coloured icon.
 - Rounded display type for titles and big figures, a rounded sans for body text, and tabular numerals so columns line up. The game uses Baloo 2 ExtraBold for titles, big figures and buttons, and Nunito for the rest. Both are free under the SIL Open Font License.
 - The world stays the colourful part of the screen; the UI is white and bright, not dark.
+- Windows have no collapse or minimize button. The header ends with a close button only.
 
 **Proposed**
 
 - Mail and inventory are the first windows built on the shared window shell in the game.
 - Apart from system colours, colours carry meaning only: green for gains, blue for water, red-orange for strain and overdue rent.
-- Every window uses one shell: a coloured header with an icon tile, title, context, collapse and close; optional tabs or filter chips; a content area; an optional footer. Windows can be dragged, collapsed, resized and snapped. Layouts are saved.
+- Every window uses one shell: a coloured header with an icon tile, title, context and close; optional tabs or filter chips; a content area; an optional footer. Windows can be dragged, resized and snapped. Layouts are saved.
 - A white rail attached to the left edge of the screen holds one round coloured button per window, with a hover label and hotkey for each, badges for unread items and a ring on open windows.
 - Fixed HUD pieces: address and breadcrumb top left; time, weather, solar, water, grid load and coins top right; a Nearby list and event feed on the right; the selected object bottom centre, with its actions as hotkeyed buttons; toasts bottom right.
 - Built so far in the game: the rail (inventory, wallet, mail, with an unread badge on mail), the address top left, the time and coins with the rent countdown top right (click the coins for the wallet), toasts for notices and errors, and a line while the server can't be reached. Solar, water and grid load join the top bar when those systems exist.
