@@ -42,9 +42,6 @@ namespace Porchlight.Client.UI
         public Rail()
         {
             AddToClassList("pl-rail");
-            var logo = new Icon("porchlight", 22f);
-            logo.AddToClassList("pl-rail__logo");
-            Add(logo);
             buttons = new VisualElement();
             buttons.AddToClassList("pl-rail__buttons");
             Add(buttons);

@@ -829,18 +829,13 @@
     left: 0;
     top: 84px;
     width: 64px;
-    padding: 12px 0 6px 0;
+    padding: 16px 0 6px 0;
     align-items: center;
     background-color: var(--pl-panel);
     border-bottom-width: 5px;
     border-color: var(--pl-edge);
     border-top-right-radius: 22px;
     border-bottom-right-radius: 22px;
-}
-
-.pl-root .pl-rail__logo {
-    color: #F08A3C;
-    margin-bottom: 10px;
 }
 
 .pl-rail__buttons {
