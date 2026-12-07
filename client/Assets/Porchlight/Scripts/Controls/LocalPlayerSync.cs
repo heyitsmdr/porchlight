@@ -1,3 +1,4 @@
+using Porchlight.Client.Animation;
 using Porchlight.Client.Networking;
 using Porchlight.Protocol;
 using UnityEngine;
@@ -8,7 +9,8 @@ namespace Porchlight.Client.Controls
     /// Keeps the signed-in player's character in step with the server. The
     /// character moves locally straight away; this sends where it is a few
     /// times a second, places it where the server says on Welcome, and snaps
-    /// it back if the server refuses a move.
+    /// it back if the server refuses a move. Shared actions the character
+    /// plays (a jump) go to the server as an Emote, for the neighbours.
     /// </summary>
     public sealed class LocalPlayerSync : MonoBehaviour
     {
@@ -18,23 +20,33 @@ namespace Porchlight.Client.Controls
         const float Height = 0f; // the character's origin is at its feet
 
         NeighborhoodClient client;
+        CharacterAnimator animator;
         bool placed;
         float nextSend;
         Vector3 lastSentPos;
         float lastSentHeading;
 
-        public void Bind(NeighborhoodClient neighborhoodClient)
+        public void Bind(NeighborhoodClient neighborhoodClient, CharacterAnimator characterAnimator)
         {
             client = neighborhoodClient;
             client.WelcomeReceived += OnWelcome;
             client.PlayerMoved += OnMoved;
+            animator = characterAnimator;
+            if (animator != null) animator.ActionStarted += OnAction;
         }
 
         void OnDestroy()
         {
+            if (animator != null) animator.ActionStarted -= OnAction;
             if (client == null) return;
             client.WelcomeReceived -= OnWelcome;
             client.PlayerMoved -= OnMoved;
+        }
+
+        void OnAction(CharacterAction action)
+        {
+            if (!action.Shared || client.State != ConnectionState.Connected) return;
+            client.Send(new ClientMessage { Emote = new Emote { Name = action.Id } });
         }
 
         void OnWelcome(Welcome welcome)

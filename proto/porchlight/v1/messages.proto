@@ -31,6 +31,7 @@ message ClientMessage {
     UseMailbox use_mailbox = 14;
     TillSoil till_soil = 15;
     RemoveSoil remove_soil = 16;
+    Emote emote = 17;
   }
 }
 
@@ -48,6 +49,7 @@ message ServerMessage {
     WalletJournal wallet_journal = 10;
     Notice notice = 11;
     MailUpdate mail_update = 12;
+    PlayerEmoted player_emoted = 13;
   }
 }
 
@@ -108,6 +110,14 @@ message Move {
   float z = 2;
   // Facing, in degrees clockwise from +z.
   float heading = 3;
+}
+
+// A one-off animation of the player's character that the rest of the
+// street should see, such as a jump. It is cosmetic: the server only checks
+// the name is one it knows and that the player isn't sending too many, then
+// passes it on as a PlayerEmoted. Names: "jump".
+message Emote {
+  string name = 1;
 }
 
 // Moves some or all of an item stack. The server refuses if the target
@@ -505,6 +515,13 @@ message PlayerMoved {
   float x = 2;
   float z = 3;
   float heading = 4;
+}
+
+// Another player's character played an emote (see Emote). Not sent back to
+// the player who sent it.
+message PlayerEmoted {
+  string player_id = 1;
+  string name = 2;
 }
 
 // The server rejected an intent.

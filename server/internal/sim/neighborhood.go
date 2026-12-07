@@ -623,6 +623,13 @@ func (n *Neighborhood) handle(in intent) {
 		} else {
 			n.send(in.session, movedToProto(r)) // snap the client back
 		}
+	case *pb.ClientMessage_Emote:
+		// Cosmetic: one that is refused is dropped without an error.
+		if r := n.residents[player.ID]; r != nil && r.emote(m.Emote.Name, now) {
+			n.broadcastExcept(in.session, &pb.ServerMessage{Msg: &pb.ServerMessage_PlayerEmoted{
+				PlayerEmoted: &pb.PlayerEmoted{PlayerId: player.ID, Name: m.Emote.Name},
+			}})
+		}
 	case *pb.ClientMessage_MoveItem:
 		err = n.moveItem(player, m.MoveItem)
 	case *pb.ClientMessage_StackAll:

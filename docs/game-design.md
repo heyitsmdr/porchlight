@@ -1,6 +1,6 @@
 # Porchlight — Design Document
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 > This file is the source of truth for Porchlight's design. An earlier online draft exists but is no longer maintained.
 
@@ -437,6 +437,7 @@ Each player has one character, seen by the whole street. Players change how it l
 
 - Characters are stylized people about 1.6 m tall, with a big round head about a quarter of their height. This is taller and more human than a chibi toy, so clothes show, while the head still reads from the overhead camera.
 - Faces have simple modelled features: small dark eyes with a highlight, a nose, a small mouth and eyebrows. Eye shape and brows are customization options.
+- Characters are animated. The first animations are standing (a slow breath), walking and jumping. More come later for in-game actions, so animations are built to be added one at a time.
 
 **Proposed**
 
@@ -448,6 +449,9 @@ Each player has one character, seen by the whole street. Players change how it l
 - Appearance is saved on the server and sent to everyone on the street, like a player's position. New players pick a look before they first step out of their house.
 - Clothes could later be items: bought at a shop, crafted from cloth, or mailed as gifts, so the wardrobe ties into the economy.
 - Houses need taller doors: the placeholder door is 1.6 m, the same height as a character.
+- The walk is brisk and bouncy, close to a jog, because short legs have to cover the walking speed of 4 m/s. Steps speed up and slow down with the character, so feet don't slide.
+- Space makes the character do a quick hop on the spot, arms swung forward and out (not overhead). One arm leads and the other trails a little lower, and the lead swaps from jump to jump, so it never looks mechanical. Tapping Space again as it lands goes straight into the next hop. Neighbours see it too. A jump is only for show: it can't clear fences or reach anything.
+- Later animations follow what the player does: digging when tilling soil, planting, watering, opening the mailbox, waving to a neighbour.
 
 ## User interface
 
@@ -526,4 +530,4 @@ The biggest open question is how deep the house itself goes. The rest are choice
 - [ ] Rethink pricing across the economy once more systems use money. The prototype prices are placeholders until then.
 - [ ] Finish the art direction: palette, scale and polygon budgets. The overall style is settled: Two Point Museum is the target (see *Art direction*). Character proportions may need revisiting to match it.
 - [ ] Decide how models are made beyond scripts once the game needs it: freelance artist, AI tools, or both. Scripts carry on for now (see *Art direction*).
-- [ ] React to the first character model, then decide how it animates (a skinned rig or rigid parts) and build the in-game slice: appearance on the server, neighbours drawn with it, and a simple customization window.
+- [ ] React to the first character model and its walk and jump, then build the rest of the in-game slice: appearance on the server and a simple customization window. It animates with a skinned rig (see architecture.md).

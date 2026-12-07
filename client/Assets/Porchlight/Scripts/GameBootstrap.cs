@@ -88,8 +88,8 @@ namespace Porchlight.Client
 
             var player = new GameObject("Player"); // stands on the ground; movement changes only x and z
             player.transform.position = new Vector3(0f, 0f, -5f);
-            CharacterView.Create(player.transform);
-            player.AddComponent<LocalPlayerSync>().Bind(client);
+            var character = CharacterView.Create(player.transform);
+            player.AddComponent<LocalPlayerSync>().Bind(client, character.Animator);
 
             gameObject.AddComponent<DevConsole>();
             AdminCommands.Register(timeOfDay);
@@ -97,7 +97,7 @@ namespace Porchlight.Client
             var overhead = cam.gameObject.AddComponent<OverheadCamera>();
             overhead.Bind(player.transform, gestures);
 
-            player.AddComponent<PlayerMover>().Bind(overhead);
+            player.AddComponent<PlayerMover>().Bind(overhead, character);
 
             // On first sign-in, look at the front of the player's own house, from the street.
             void FaceHome()

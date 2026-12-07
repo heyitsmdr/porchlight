@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Porchlight.Client.Animation;
 using Porchlight.Client.Networking;
 using Porchlight.Protocol;
 using UnityEngine;
@@ -7,8 +8,10 @@ namespace Porchlight.Client.World
 {
     /// <summary>
     /// Draws the other players who are online, moving them smoothly towards
-    /// the positions the server reports. The signed-in player's own
-    /// character is driven locally instead (see LocalPlayerSync).
+    /// the positions the server reports, and playing the emotes they send
+    /// (a jump). Their characters walk by themselves as they move (see
+    /// CharacterAnimator). The signed-in player's own character is driven
+    /// locally instead (see LocalPlayerSync).
     /// </summary>
     public sealed class ResidentsView : MonoBehaviour
     {
@@ -20,6 +23,7 @@ namespace Porchlight.Client.World
         sealed class Avatar
         {
             public GameObject Root;
+            public CharacterView Character;
             public Vector3 Target;
             public Quaternion Facing;
         }
@@ -31,6 +35,7 @@ namespace Porchlight.Client.World
             client.PlayerJoined += OnJoined;
             client.PlayerLeft += OnLeft;
             client.PlayerMoved += OnMoved;
+            client.PlayerEmoted += OnEmoted;
         }
 
         void OnDestroy()
@@ -40,6 +45,7 @@ namespace Porchlight.Client.World
             client.PlayerJoined -= OnJoined;
             client.PlayerLeft -= OnLeft;
             client.PlayerMoved -= OnMoved;
+            client.PlayerEmoted -= OnEmoted;
         }
 
         void OnWelcome(Welcome welcome)
@@ -56,12 +62,13 @@ namespace Porchlight.Client.World
 
             var root = new GameObject($"Neighbor {player.Name}");
             root.transform.SetParent(transform, false);
-            CharacterView.Create(root.transform);
+            var character = CharacterView.Create(root.transform);
             Label.Create(root.transform, Vector3.up * 2.1f, 0.05f).text = player.Name;
 
             var a = new Avatar
             {
                 Root = root,
+                Character = character,
                 Target = new Vector3(player.X, 0f, player.Z),
                 Facing = Quaternion.Euler(0f, player.Heading, 0f),
             };
@@ -79,6 +86,12 @@ namespace Porchlight.Client.World
             if (!avatars.TryGetValue(moved.PlayerId, out var a)) return;
             a.Target = new Vector3(moved.X, 0f, moved.Z);
             a.Facing = Quaternion.Euler(0f, moved.Heading, 0f);
+        }
+
+        void OnEmoted(PlayerEmoted emoted)
+        {
+            // An emote this client doesn't know (from a newer client) is skipped.
+            if (avatars.TryGetValue(emoted.PlayerId, out var a)) a.Character.Play(CharacterActions.Find(emoted.Name));
         }
 
         void Update()

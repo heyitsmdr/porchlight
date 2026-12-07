@@ -27,6 +27,7 @@ namespace Porchlight.Client.Networking
         public event Action<Player> PlayerJoined;
         public event Action<string> PlayerLeft;
         public event Action<PlayerMoved> PlayerMoved;
+        public event Action<PlayerEmoted> PlayerEmoted;
         public event Action<string> ErrorReceived;
         public event Action<InventoryUpdate> InventoryUpdated;
         public event Action<WalletUpdate> WalletUpdated;
@@ -93,6 +94,9 @@ namespace Porchlight.Client.Networking
                         break;
                     case ServerMessage.MsgOneofCase.PlayerMoved:
                         PlayerMoved?.Invoke(message.PlayerMoved);
+                        break;
+                    case ServerMessage.MsgOneofCase.PlayerEmoted:
+                        PlayerEmoted?.Invoke(message.PlayerEmoted);
                         break;
                     case ServerMessage.MsgOneofCase.InventoryUpdate:
                         InventoryUpdated?.Invoke(message.InventoryUpdate);

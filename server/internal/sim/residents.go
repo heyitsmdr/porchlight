@@ -15,12 +15,22 @@ const (
 	maxAllowance = 3.0 // units of movement that can be saved up
 )
 
+// Emotes are cosmetic animations the server passes on to everyone else on
+// the street. It only checks the name and how often they come.
+var emotes = map[string]bool{"jump": true}
+
+// minEmoteGap is the shortest time between two emotes from one player.
+// The client lets a jump start again 0.4 s into the last one, as it lands,
+// so this passes every jump on while stopping a flood.
+const minEmoteGap = 300 * time.Millisecond
+
 // Resident is a player who lives in the neighborhood, online or not.
 type Resident struct {
 	PlayerID       string
 	X, Z, Heading  float64
 	allowance      float64
 	allowanceSince time.Time
+	lastEmote      time.Time
 }
 
 // resident returns the player's resident record, creating it at their
@@ -59,6 +69,16 @@ func (n *Neighborhood) move(r *Resident, m *pb.Move, now time.Time) bool {
 	}
 	r.allowance -= d
 	r.X, r.Z, r.Heading = x, z, math.Mod(h, 360)
+	return true
+}
+
+// emote checks an Emote intent. It returns false, and changes nothing, if
+// the name is unknown or the player sent one too recently.
+func (r *Resident) emote(name string, now time.Time) bool {
+	if !emotes[name] || (!r.lastEmote.IsZero() && now.Sub(r.lastEmote) < minEmoteGap) {
+		return false
+	}
+	r.lastEmote = now
 	return true
 }
 

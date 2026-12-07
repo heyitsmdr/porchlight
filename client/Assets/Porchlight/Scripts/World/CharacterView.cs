@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Porchlight.Client.Animation;
 using UnityEngine;
 
 namespace Porchlight.Client.World
@@ -11,7 +12,8 @@ namespace Porchlight.Client.World
     /// all sharing an origin at the feet; <c>Body</c> is always shown.
     /// Everyone wears <see cref="DefaultLook"/> until players have an
     /// appearance on the server. Falls back to a capsule if the model
-    /// isn't built.
+    /// isn't built. The model is skinned to a rig, and
+    /// <see cref="Animator"/> plays its clips.
     /// </summary>
     public sealed class CharacterView : MonoBehaviour
     {
@@ -22,6 +24,12 @@ namespace Porchlight.Client.World
         static readonly Color FallbackColor = new Color(0.95f, 0.8f, 0.45f);
 
         readonly Dictionary<string, GameObject> parts = new Dictionary<string, GameObject>();
+
+        /// <summary>Walks, stands and plays actions; null on the capsule fallback.</summary>
+        public CharacterAnimator Animator { get; private set; }
+
+        /// <summary>Plays an action if this character can animate; see <see cref="CharacterAnimator.Play"/>.</summary>
+        public bool Play(CharacterAction action) => Animator != null && Animator.Play(action);
 
         /// <summary>
         /// Adds a character under <paramref name="parent"/>, standing on its
@@ -35,6 +43,7 @@ namespace Porchlight.Client.World
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
                 if (t != model.transform) view.parts[t.name] = t.gameObject;
             view.Wear(look ?? DefaultLook);
+            view.Animator = CharacterAnimator.Attach(model);
             return view;
         }
 

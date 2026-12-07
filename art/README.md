@@ -47,11 +47,16 @@ Each model script sets `OWNER`:
 - Swatches listed in `palette.EMISSIVE` glow. Their glow colour goes into `PaletteEmission.png`, and the client sets each model's brightness with `Art.SetGlow`, for example turning lamp glass up at night and off when the lamp is off.
 - Parts that move in the game (a mailbox flag, a door) are separate objects with their origin on the pivot. Everything else is joined into one mesh.
 - Swatches listed in `palette.TINTS` (skin, hair, top, top accent, bottom, shoes) are the colours a player picks for their character. The client gives each character its own copy of the palette with those swatches replaced. Other models should not use them.
+- Models that bend have one armature. `Builder.add` takes the bone a shape follows (or a function that weights each vertex across a joint), `kit.armature` makes the bones and `kit.skin` binds a mesh to them. `kit.Clip` keys an action a whole pose at a time, with rotations about the model's own axes; every action exports as a take of the FBX at 60 fps.
 - A model script can return poses for the previews. A pose may show or hide objects with `hide_render`, and may set `resolution` and `views` on its function for a wide shot; previews are framed on what renders.
 
 ## The character
 
 `models/character.py` builds the player character with every customizable part as its own object, named `<Slot>_<Style>`: `Body` (always shown), `Face_*`, `Brows_*`, `Hair_*`, `Top_*`, `Bottom_*` and `Shoes_*`. All parts share an origin at the feet, and only the default look is visible in the `.blend`. The build prints each part's triangle count. Besides the usual previews it renders `Character_lineup.png` and `Character_lineup_overhead.png`: six example looks side by side, each with its own tinted palette. Add a part by writing a builder for it, and a look to `LOOKS` to see it in the lineup.
+
+The parts are skinned to one armature, `Rig` (see `bones()`): Root, Hips, Spine, Head, and on each side UpperArm, LowerArm, UpperLeg, LowerLeg and Foot, named with `.L` or `.R` (+X is the character's left). Each part's shapes name their bone, or a weights function (`arm_bones`, `leg_bones`, `torso_bones`, `skirt_bones`) that blends across a joint. Bone names have no underscore, so the client never mistakes one for a part.
+
+The animations are actions keyed in code: `Idle` (2 s loop), `Walk` (0.4 s stride covering 1.6 m, so 4 m/s at its own pace; the legs are placed by a small two-bone IK so the feet plant) and `JumpLeft` and `JumpRight` (0.57 s, played once; the client may start the next jump from its touch-down at `JUMP_CHAIN_FRAME`). The jump is keyed from `JUMP_KEYS` and sampled every frame, so parts can run on their own timing: the leading arm reaches first and furthest while the other trails a few frames behind, lower and wider (`JUMP_TRAIL`), the head lags the body, one foot leaves the ground a frame after the other, and the torso turns toward the leading arm. The two clips are mirror images, one led by each arm. Symmetrical poses (both sides doing the same thing at once) look robotic, so later animations should offset the sides in the same way. `Character_walk.png` and `Character_jump.png` are stills of them. To add an animation, write a `make_<name>` function, call it from `build`, rebuild, and add it to the client's `CharacterActions` (see the architecture doc).
 
 ## Brand
 

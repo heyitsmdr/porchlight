@@ -20,14 +20,19 @@ the palette with those swatches recoloured, so one mesh serves every
 player and colours cost nothing extra.
 
 All parts share the origin at the feet, so the client can parent them to
-one root. The pose is relaxed and static for now: arms hang a little away
-from the body, ready for a rig later.
+one root. They are skinned to one armature, `Rig` (see BONES), and the
+rig's actions export as the character's animations (see the bottom of
+this file). The rest pose is relaxed: arms hang a little away from the body.
+
+Bone names have no underscore, so the client never mistakes one for a part.
 """
 
 import math
 
 import bpy
 from mathutils import Quaternion, Vector
+
+import kit
 
 NAME = "Character"
 OWNER = "script"   # this script is the source; art/source/Character.blend is rebuilt from it
@@ -44,6 +49,14 @@ SHOULDER_Z = 1.085
 ARM_ANGLE = 9                       # degrees out from the body
 ARM_LENGTH = 0.47                   # shoulder to wrist
 HIP_X = 0.085                       # centre of each leg
+HIP_Z = 0.62                        # hip joints
+KNEE_Z = 0.34
+ANKLE_Z = 0.08
+SPINE_Z = 0.75                      # where the spine bends from the hips
+NECK_Z = 1.09                       # where the head turns
+ELBOW = 0.235                       # shoulder to elbow, along the arm
+THIGH = HIP_Z - KNEE_Z
+SHIN = KNEE_Z - ANKLE_Z
 
 # What the default character wears; the rest are hidden in the .blend and previews.
 DEFAULT = ["Body", "Face_Dot", "Brows_Soft", "Hair_Short", "Top_Tee", "Bottom_Pants", "Shoes_Sneakers"]
@@ -113,13 +126,13 @@ def torso_front(x, z, grow=1.0):
 def arm_piece(kit, b, side, start, length, r_top, r_end, swatch, round=0.012):
     """A tapered piece of arm from `start` to `start + length` metres down from the shoulder."""
     b.add(kit.cone(r_top, r_end, length, swatch, sides=10, round=round),
-          location=shoulder(side) + arm_dir(side) * start, rotation=arm_rotation(side))
+          location=shoulder(side) + arm_dir(side) * start, rotation=arm_rotation(side), bone=arm_bones(side))
 
 
 def shoulders(kit, b, swatch):
     for side in (-1, 1):
         b.add(kit.ellipsoid((0.064, 0.06, 0.06), swatch, rings=8, sides=12),
-              location=shoulder(side) - Vector((side * 0.006, 0, 0.008)))
+              location=shoulder(side) - Vector((side * 0.006, 0, 0.008)), bone=arm_bones(side))
 
 
 def head_shell(kit, grow, rings=12, sides=20):
@@ -141,24 +154,95 @@ def cap(kit, grow=1.07, front=0.075, back=-0.09):
     return kit.cut(bm, point, normal, "hair")
 
 
+# ---------------------------------------------------------------- rig
+
+def side_name(side):
+    """+X is the character's left: they face -Y."""
+    return "L" if side > 0 else "R"
+
+
+def bones():
+    """(bone, head, tail, parent) for the armature."""
+    out = [
+        ("Root", (0, 0, 0), (0, 0, 0.2), None),
+        ("Hips", (0, 0, HIP_Z), (0, 0, SPINE_Z), "Root"),
+        ("Spine", (0, 0, SPINE_Z), (0, 0, NECK_Z), "Hips"),
+        ("Head", (0, 0, NECK_Z), (0, 0, HEAD.z + 0.22), "Spine"),
+    ]
+    for side in (1, -1):
+        s = side_name(side)
+        out += [
+            (f"UpperArm.{s}", shoulder(side), shoulder(side) + arm_dir(side) * ELBOW, "Spine"),
+            (f"LowerArm.{s}", shoulder(side) + arm_dir(side) * ELBOW,
+             shoulder(side) + arm_dir(side) * (ARM_LENGTH + 0.1), f"UpperArm.{s}"),
+            (f"UpperLeg.{s}", (side * HIP_X, 0, HIP_Z), (side * HIP_X, 0, KNEE_Z), "Hips"),
+            (f"LowerLeg.{s}", (side * HIP_X, 0, KNEE_Z), (side * HIP_X, 0, ANKLE_Z), f"UpperLeg.{s}"),
+            (f"Foot.{s}", (side * HIP_X, 0, ANKLE_Z), (side * HIP_X, -0.13, ANKLE_Z), f"LowerLeg.{s}"),
+        ]
+    return out
+
+
+# Skin weights: each shape follows one bone, or blends across a joint by
+# where its vertices are. Blends span a few centimetres either side of the
+# joint, so a bent elbow or knee stays round instead of creasing.
+
+def torso_bones(co):
+    """The torso bends from the spine joint; its hem stays with the hips."""
+    t = kit.smoothstep(WAIST - 0.02, WAIST + 0.12, co.z)
+    return {"Hips": 1 - t, "Spine": t}
+
+
+def arm_bones(side):
+    s = side_name(side)
+
+    def weights(co):
+        t = (co - shoulder(side)).dot(arm_dir(side))     # how far down the arm
+        shoulder_t = kit.smoothstep(-0.05, 0.04, t)
+        elbow_t = kit.smoothstep(ELBOW - 0.05, ELBOW + 0.05, t)
+        return {"Spine": 1 - shoulder_t, f"UpperArm.{s}": shoulder_t * (1 - elbow_t), f"LowerArm.{s}": elbow_t}
+    return weights
+
+
+def leg_bones(side):
+    s = side_name(side)
+
+    def weights(co):
+        hip_t = kit.smoothstep(HIP_Z - 0.06, HIP_Z + 0.03, co.z)
+        knee_t = kit.smoothstep(KNEE_Z - 0.05, KNEE_Z + 0.05, co.z)
+        ankle_t = kit.smoothstep(ANKLE_Z - 0.01, ANKLE_Z + 0.05, co.z)
+        return {"Hips": hip_t, f"UpperLeg.{s}": knee_t * (1 - hip_t),
+                f"LowerLeg.{s}": ankle_t * (1 - knee_t), f"Foot.{s}": 1 - ankle_t}
+    return weights
+
+
+def skirt_bones(co):
+    """A skirt hangs from the hips, its hem pulled a little by the nearer leg."""
+    side = 1 if co.x > 0 else -1
+    pull = 0.45 * kit.smoothstep(0.0, 0.2, abs(co.x)) * kit.smoothstep(HIP_Z, 0.40, co.z)
+    return {"Hips": 1 - pull, f"UpperLeg.{side_name(side)}": pull}
+
+
 # ---------------------------------------------------------------- parts
 
 def build_body(kit):
-    b = kit.Builder("Body")
+    b = kit.Builder("Body", bone="Head")
     b.add(kit.ellipsoid(HEAD_RADII, "skin", rings=12, sides=20), location=HEAD)
     for side in (-1, 1):
         b.add(kit.ellipsoid((0.03, 0.045, 0.055), "skin", rings=6, sides=10),
               location=HEAD + Vector((side * 0.195, 0.01, -0.015)))
         b.add(kit.ellipsoid((0.042, 0.05, 0.062), "skin", rings=6, sides=10),
-              location=shoulder(side) + arm_dir(side) * (ARM_LENGTH + 0.045), rotation=arm_rotation(side))
+              location=shoulder(side) + arm_dir(side) * (ARM_LENGTH + 0.045), rotation=arm_rotation(side),
+              bone=f"LowerArm.{side_name(side)}")
     loc, rot = on_head(0.0, -0.035, lift=-0.004)
     b.add(kit.ellipsoid((0.028, 0.026, 0.024), "skin", rings=6, sides=10), location=loc, rotation=rot)
-    b.add(kit.cylinder(0.055, 0.17, "skin", sides=12), location=(0, 0, 1.09))
+    b.add(kit.cylinder(0.055, 0.17, "skin", sides=12), location=(0, 0, 1.09),
+          bone=lambda co: {"Spine": 1 - kit.smoothstep(NECK_Z - 0.01, NECK_Z + 0.05, co.z),
+                           "Head": kit.smoothstep(NECK_Z - 0.01, NECK_Z + 0.05, co.z)})
     return b.build()
 
 
 def build_face(kit, name, eye_radii, eye_z, mouth_radii):
-    b = kit.Builder(name)
+    b = kit.Builder(name, bone="Head")
     for side in (-1, 1):
         x = side * 0.068
         loc, rot = on_head(x, eye_z, lift=0.002)
@@ -173,7 +257,7 @@ def build_face(kit, name, eye_radii, eye_z, mouth_radii):
 
 def build_brows(kit, name, pieces):
     """`pieces` are (x, z, length, roll) for the brow over the +X eye; they are mirrored."""
-    b = kit.Builder(name)
+    b = kit.Builder(name, bone="Head")
     for side in (-1, 1):
         for x, z, length, roll in pieces:
             loc, rot = on_head(side * x, z, lift=0.004, roll=side * roll)
@@ -185,7 +269,7 @@ def build_brows(kit, name, pieces):
 def build_hair(kit):
     made = []
 
-    b = kit.Builder("Hair_Short")
+    b = kit.Builder("Hair_Short", bone="Head")
     b.add(cap(kit, front=0.065), location=HEAD)
     made.append(b.build())
 
@@ -194,24 +278,24 @@ def build_hair(kit):
         kit.cut(bm, (0, -0.04, 0), (0, 1, 0), "hair")           # keep the back: the face stays open
         return kit.cut(bm, (0, 0, bottom), (0, 0, 1), "hair")   # length
 
-    b = kit.Builder("Hair_Bob")
+    b = kit.Builder("Hair_Bob", bone="Head")
     b.add(cap(kit, grow=1.10, front=0.05), location=HEAD)    # low front: bangs
     b.add(bob_sides(-0.15), location=HEAD)
     made.append(b.build())
 
-    b = kit.Builder("Hair_Long")
+    b = kit.Builder("Hair_Long", bone="Head")
     b.add(cap(kit, grow=1.10), location=HEAD)
     b.add(bob_sides(-0.24), location=HEAD)
     b.add(kit.box((0.34, 0.1, 0.30), "hair", round=0.045), location=HEAD + Vector((0, 0.12, -0.42)))
     made.append(b.build())
 
-    b = kit.Builder("Hair_Bun")
+    b = kit.Builder("Hair_Bun", bone="Head")
     b.add(cap(kit, front=0.09, back=-0.06), location=HEAD)
     b.add(kit.ellipsoid((0.085, 0.08, 0.08), "hair", rings=8, sides=12), location=HEAD + Vector((0, 0.11, 0.20)))
     made.append(b.build())
 
     # Curls: little balls over a close cap, wherever the cap has hair.
-    b = kit.Builder("Hair_Curls")
+    b = kit.Builder("Hair_Curls", bone="Head")
     front, back = 0.08, -0.10
     b.add(cap(kit, grow=1.03, front=front, back=back), location=HEAD)
     point, normal = (Vector(v) for v in hairline(front, back))
@@ -234,7 +318,7 @@ def build_hair(kit):
 def build_tops(kit):
     made = []
 
-    b = kit.Builder("Top_Tee")
+    b = kit.Builder("Top_Tee", bone=torso_bones)
     b.add(torso(kit, "top"), location=(0, 0, WAIST))
     b.add(kit.cylinder(0.068, 0.035, "top", sides=14, round=0.012), location=(0, 0, 1.125))
     shoulders(kit, b, "top")
@@ -243,7 +327,7 @@ def build_tops(kit):
         arm_piece(kit, b, side, 0.10, ARM_LENGTH - 0.10, 0.05, 0.044, "skin")
     made.append(b.build())
 
-    b = kit.Builder("Top_Sweater")
+    b = kit.Builder("Top_Sweater", bone=torso_bones)
     b.add(torso(kit, "top"), location=(0, 0, WAIST))
     b.add(kit.squash(kit.cone(0.161, 0.159, 0.06, "top", sides=20, round=0.02), (1, TORSO_DEPTH, 1)),
           location=(0, 0, WAIST - 0.012))                                              # ribbed hem
@@ -255,7 +339,7 @@ def build_tops(kit):
     made.append(b.build())
 
     # Cardigan: an open front over a shirt in the accent colour.
-    b = kit.Builder("Top_Cardigan")
+    b = kit.Builder("Top_Cardigan", bone=torso_bones)
     b.add(torso(kit, "top_accent"), location=(0, 0, WAIST))
     grow = 1.04
     gap = 0.03          # half the opening at the front; it closes toward the back
@@ -281,25 +365,27 @@ def build_bottoms(kit):
         b.add(kit.squash(kit.cone(0.156, 0.152, 0.14, "bottom", sides=20, round=0.04), (1, 0.66, 1)),
               location=(0, 0, 0.60))
 
-    b = kit.Builder("Bottom_Pants")
+    b = kit.Builder("Bottom_Pants", bone="Hips")
     pelvis(b)
     for side in (-1, 1):
-        b.add(kit.cone(0.064, 0.082, 0.58, "bottom", sides=12, round=0.02), location=(side * HIP_X, 0, 0.06))
+        b.add(kit.cone(0.064, 0.082, 0.58, "bottom", sides=12, round=0.02), location=(side * HIP_X, 0, 0.06),
+              bone=leg_bones(side))
     made.append(b.build())
 
-    b = kit.Builder("Bottom_Shorts")
+    b = kit.Builder("Bottom_Shorts", bone="Hips")
     pelvis(b)
     for side in (-1, 1):
-        b.add(kit.cone(0.086, 0.088, 0.24, "bottom", sides=12, round=0.025), location=(side * HIP_X, 0, 0.42))
-        b.add(kit.cone(0.054, 0.066, 0.40, "skin", sides=12), location=(side * HIP_X, 0, 0.06))
+        b.add(kit.cone(0.086, 0.088, 0.24, "bottom", sides=12, round=0.025), location=(side * HIP_X, 0, 0.42),
+              bone=leg_bones(side))
+        b.add(kit.cone(0.054, 0.066, 0.40, "skin", sides=12), location=(side * HIP_X, 0, 0.06), bone=leg_bones(side))
     made.append(b.build())
 
-    b = kit.Builder("Bottom_Skirt")
+    b = kit.Builder("Bottom_Skirt", bone="Hips")
     pelvis(b)
     b.add(kit.squash(kit.cone(0.25, 0.16, 0.36, "bottom", sides=20, round=0.03), (1, 0.78, 1)),
-          location=(0, 0, 0.40))
+          location=(0, 0, 0.40), bone=skirt_bones)
     for side in (-1, 1):
-        b.add(kit.cone(0.054, 0.068, 0.56, "skin", sides=12), location=(side * HIP_X, 0, 0.06))
+        b.add(kit.cone(0.054, 0.068, 0.56, "skin", sides=12), location=(side * HIP_X, 0, 0.06), bone=leg_bones(side))
     made.append(b.build())
     return made
 
@@ -310,18 +396,176 @@ def build_shoes(kit):
     b = kit.Builder("Shoes_Sneakers")
     for side in (-1, 1):
         x = side * HIP_X
-        b.add(kit.box((0.116, 0.24, 0.035), "cream", round=0.016), location=(x, -0.038, 0))
-        b.add(kit.box((0.116, 0.24, 0.085), "shoes", round=0.038), location=(x, -0.038, 0.02))
+        foot = f"Foot.{side_name(side)}"
+        b.add(kit.box((0.116, 0.24, 0.035), "cream", round=0.016), location=(x, -0.038, 0), bone=foot)
+        b.add(kit.box((0.116, 0.24, 0.085), "shoes", round=0.038), location=(x, -0.038, 0.02), bone=foot)
     made.append(b.build())
 
     b = kit.Builder("Shoes_Boots")
     for side in (-1, 1):
         x = side * HIP_X
-        b.add(kit.box((0.132, 0.256, 0.035), "sole_dark", round=0.012), location=(x, -0.035, 0))
-        b.add(kit.box((0.126, 0.245, 0.10), "shoes", round=0.045), location=(x, -0.035, 0.015))
-        b.add(kit.cylinder(0.074, 0.20, "shoes", sides=12, round=0.02), location=(x, 0.0, 0.05))
+        foot = f"Foot.{side_name(side)}"
+        b.add(kit.box((0.132, 0.256, 0.035), "sole_dark", round=0.012), location=(x, -0.035, 0), bone=foot)
+        b.add(kit.box((0.126, 0.245, 0.10), "shoes", round=0.045), location=(x, -0.035, 0.015), bone=foot)
+        b.add(kit.cylinder(0.074, 0.20, "shoes", sides=12, round=0.02), location=(x, 0.0, 0.05), bone=leg_bones(side))
     made.append(b.build())
     return made
+
+
+# ---------------------------------------------------------------- animation
+#
+# Each clip is an action on the rig, exported as a take of Character.fbx.
+# The client finds clips by name (Idle, Walk, Jump), so a new animation is
+# a new function here plus a line in the client's list of moves. Times are
+# in frames at kit.FPS (60). Looping clips end on the pose they start with.
+
+WALK_FRAMES = 24          # one full stride (both feet): 0.4 s
+WALK_STRIDE = 1.6         # metres travelled per stride; at 0.4 s that is 4 m/s, the game's walking speed
+WALK_STANCE = 0.35        # share of the stride a foot is on the ground
+WALK_LIFT = 0.15          # how high a foot rises as it swings forward
+JUMP_CHAIN_FRAME = 24     # the jump's touch-down; the client's CharacterActions.Jump starts the next jump from here (0.4 s)
+
+
+def leg_ik(forward, drop):
+    """Angles (degrees) that put the ankle `forward` metres in front of the
+    hip joint and `drop` metres below it, knee bending forward: the thigh's
+    forward swing, the knee's bend, and the shin's own forward swing (so
+    the foot can be turned back to level)."""
+    reach = min(math.hypot(forward, drop), THIGH + SHIN - 1e-4)
+    toward = math.atan2(forward, drop)              # 0 is straight down, + is forward
+    hip = math.acos((THIGH ** 2 + reach ** 2 - SHIN ** 2) / (2 * THIGH * reach))
+    ankle = math.acos((SHIN ** 2 + reach ** 2 - THIGH ** 2) / (2 * SHIN * reach))
+    thigh, shin = toward + hip, toward - ankle
+    return math.degrees(thigh), math.degrees(thigh - shin), math.degrees(shin)
+
+
+def legs(pose, side, forward, lift, hips_z, hips_pitch=0.0, toe=0.0):
+    """Pose one leg so its ankle is `forward` of the hip and `lift` off the
+    ground, with the hips' joint at `hips_z`, and the foot level (or `toe`
+    degrees toe-down)."""
+    s = side_name(side)
+    thigh, knee, shin = leg_ik(forward, hips_z - (ANKLE_Z + lift))
+    pose[f"UpperLeg.{s}"] = (-thigh - hips_pitch, 0, 0)
+    pose[f"LowerLeg.{s}"] = (knee, 0, 0)
+    pose[f"Foot.{s}"] = (shin + toe, 0, 0)
+
+
+def make_idle(rig):
+    """Standing still: a slow breath and a little sway. 2 s."""
+    frames = 120
+    clip = kit.Clip(rig, "Idle", frames)
+    for f in range(0, frames + 1, 4):
+        breath = math.sin(2 * math.pi * f / frames)
+        sway = math.sin(2 * math.pi * f / frames + 1.2)
+        clip.key(f, {
+            "Spine": (1.2 * breath, 0, 0.6 * sway),
+            "Head": (-0.8 * breath, 1.0 * sway, 0),
+            "UpperArm.L": (0, -1.5 * breath, 0), "UpperArm.R": (0, 1.5 * breath, 0),
+            "LowerArm.L": (-4, 0, 0), "LowerArm.R": (-4, 0, 0),
+        }, {"Hips": (0, 0, -0.004 * (1 + breath))})
+    clip.done()
+
+
+def make_walk(rig):
+    """A brisk, bouncy walk, close to a jog, as the short-legged characters
+    need to cover 4 m/s. The client speeds it up or slows it down to match
+    how fast the character is moving, so its feet don't slide."""
+    clip = kit.Clip(rig, "Walk", WALK_FRAMES)
+    stance_travel = WALK_STRIDE * WALK_STANCE
+    for f in range(WALK_FRAMES + 1):
+        p = f / WALK_FRAMES
+        # Hips are lowest mid-stance and highest while both feet are off the ground.
+        hips_z = HIP_Z - 0.105 + 0.02 * math.cos(4 * math.pi * (p - 0.425))
+        lean = 7.0
+        pose = {}
+        for side, offset in ((1, 0.0), (-1, 0.5)):
+            q = (p + offset) % 1.0                  # this foot's phase: 0 is heel strike
+            if q < WALK_STANCE:
+                t = q / WALK_STANCE
+                forward, lift, toe = stance_travel * (0.5 - t), 0.0, 0.0
+            else:
+                t = (q - WALK_STANCE) / (1 - WALK_STANCE)
+                ease = t * t * (3 - 2 * t)
+                forward = stance_travel * (ease - 0.5)
+                lift = WALK_LIFT * math.sin(math.pi * min(t * 1.25, 1.0))
+                toe = 25 * math.sin(math.pi * t) * (1 - t)
+            legs(pose, side, forward, lift, hips_z, toe=toe)
+        swing = math.cos(2 * math.pi * p)            # +1 when the left foot lands
+        twist = 6 * swing
+        pose["Hips"] = (0, 0, -twist)
+        pose["Spine"] = (lean, 0, 1.8 * twist)
+        pose["Head"] = (-lean * 0.6, 0, -0.8 * twist)
+        pose["UpperArm.L"] = (32 * swing, 0, 0)        # the arm opposite the leading foot swings forward
+        pose["UpperArm.R"] = (-32 * swing, 0, 0)
+        pose["LowerArm.L"] = (-45 - 15 * max(-swing, 0), 0, 0)
+        pose["LowerArm.R"] = (-45 - 15 * max(swing, 0), 0, 0)
+        clip.key(f, pose, {"Hips": (0, 0, hips_z - HIP_Z)})
+    clip.done()
+
+
+# The jump's key poses, by frame. Arms are given for the leading arm; the
+# other arm follows (JUMP_TRAIL), so the two sides never move as one.
+JUMP_KEYS = [
+    (0, {}),
+    (5, dict(rise=-0.09, spine=14, head=-8, arms=28, elbows=-18)),                                   # dip
+    (9, dict(rise=0.05, spine=-3, head=-3, arms=-50, elbows=-25, spread=10, toe=28)),                # spring
+    (17, dict(rise=0.30, feet_forward=0.04, feet_up=0.10, spine=5, arms=-65, elbows=-30, spread=18,
+              twist=7, tilt=3)),                                                                     # tuck at the top
+    (JUMP_CHAIN_FRAME, dict(rise=0.03, feet_forward=0.03, spine=2, arms=-35, elbows=-25, spread=12, toe=10,
+                            twist=3)),                                                               # touch down
+    (27, dict(rise=-0.08, spine=13, head=-5, arms=14, elbows=-22, spread=4)),                        # land
+    (34, {}),
+]
+
+# How the trailing side differs: it moves a few frames behind, reaches
+# less far and spreads wider, with a softer elbow. The head lags the
+# body, and the trailing foot leaves and lands a frame late.
+JUMP_TRAIL = dict(arm_delay=4, arm_reach=0.55, arm_spread=1.5, elbow_extra=-14, head_delay=3, foot_delay=1)
+
+
+def jump_value(name, frame):
+    """A JUMP_KEYS value at any frame, eased between the keys."""
+    keys = [(f, v.get(name, 0.0)) for f, v in JUMP_KEYS]
+    frame = min(max(frame, keys[0][0]), keys[-1][0])
+    for (f0, v0), (f1, v1) in zip(keys, keys[1:]):
+        if f0 <= frame <= f1:
+            return v0 + (v1 - v0) * kit.smoothstep(f0, f1, frame)
+    return keys[-1][1]
+
+
+def make_jump(rig, name, lead):
+    """A quick hop on the spot: a short dip, a spring with the arms swung
+    forward and out, a small tuck, and a landing squash. 0.57 s. `lead`
+    is the side (+1 left, -1 right) whose arm leads; the client has both
+    and alternates them, so chained jumps don't repeat. It plays over
+    whatever the legs were doing, and the next jump may start from the
+    touch-down (JUMP_CHAIN_FRAME)."""
+    frames = JUMP_KEYS[-1][0]
+    clip = kit.Clip(rig, name, frames)
+    t = JUMP_TRAIL
+    for f in range(frames + 1):
+        v = lambda key, at=f: jump_value(key, at)
+        rise = v("rise")
+        hips_z = HIP_Z + rise
+        pose = {
+            # Turn and lean a little toward the leading arm, so the body isn't square on.
+            "Spine": (v("spine"), lead * v("tilt"), -lead * v("twist")),
+            "Head": (v("head", f - t["head_delay"]), -lead * v("tilt") * 0.6, lead * v("twist") * 0.5),
+        }
+        for side in (1, -1):
+            s = side_name(side)
+            leading = side == lead
+            at = f if leading else f - t["arm_delay"]
+            reach = 1.0 if leading else t["arm_reach"]
+            spread = v("spread", at) * (1.0 if leading else t["arm_spread"])
+            pose[f"UpperArm.{s}"] = (v("arms", at) * reach, -side * spread, 0)
+            pose[f"LowerArm.{s}"] = (v("elbows", at) + (0 if leading else t["elbow_extra"]), 0, 0)
+            # Feet stay on the ground while the hips are below rest height.
+            at = f if leading else f - t["foot_delay"]
+            lift = max(v("rise", at), 0.0) + v("feet_up", at)
+            legs(pose, side, v("feet_forward", at), lift, hips_z, toe=v("toe", at))
+        clip.key(f, pose, {"Hips": (0, 0, rise)})
+    clip.done()
 
 
 # ---------------------------------------------------------------- build
@@ -334,6 +578,14 @@ def build(kit):
              build_brows(kit, "Brows_Arched", [(0.052, 0.082, 0.032, -18), (0.083, 0.086, 0.032, 14)])]
     parts += build_hair(kit) + build_tops(kit) + build_bottoms(kit) + build_shoes(kit)
     objs = {o.name: o for o in parts}
+
+    rig = kit.armature("Rig", bones())
+    for o in parts:
+        kit.skin(o, rig)
+    make_idle(rig)
+    make_walk(rig)
+    make_jump(rig, "JumpLeft", 1)
+    make_jump(rig, "JumpRight", -1)
 
     for o in parts:
         tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
@@ -377,4 +629,13 @@ def build(kit):
 
     lineup.resolution = (1800, 720)
     lineup.views = {"": (8.0, -12.0), "_overhead": (8.0, -55.0)}
-    return {"_lineup": lineup}
+
+    def clip_pose(name, frame, yaw):
+        def pose():
+            kit.show_clip(rig, name, frame)
+            return lambda: kit.rest_pose(rig)
+        pose.views = {"": (yaw, -10.0)}
+        return pose
+
+    # Side-on stills of the animations: mid-stride, and the top of the jump.
+    return {"_lineup": lineup, "_walk": clip_pose("Walk", 3, 80.0), "_jump": clip_pose("JumpLeft", 17, 35.0)}

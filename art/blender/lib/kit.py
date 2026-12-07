@@ -11,6 +11,9 @@ Conventions (see art/README.md):
 - Parts that move in the game (a mailbox flag, a door) are separate objects
   with their origin on the pivot. Everything else is joined into one mesh,
   so each model is as few draw calls as possible.
+- Models that bend (the character) get an armature instead: Builder.add
+  takes the bone each shape follows, `armature` makes the bones, and
+  `Clip` keys the animations that are exported with the FBX.
 - The house style aims at Two Point Museum: chunky, rounded shapes (the
   `round` argument of the shapes), smooth shading, and colour from palette
   swatches with a soft gradient, darker at the foot of each part.
@@ -231,24 +234,39 @@ def arch_profile(width, side_height, segments=8, scale=1.0):
 
 
 class Builder:
-    """Collects shapes into one mesh object."""
+    """Collects shapes into one mesh object. `bone` is the bone every shape
+    follows unless `add` says otherwise (see `add`)."""
 
-    def __init__(self, name):
+    def __init__(self, name, bone=None):
         self.name = name
+        self.bone = bone
         self.bm = bmesh.new()
+        self.weights = []           # per vertex, in order: {bone name: weight}
 
-    def add(self, shape, location=(0, 0, 0), rotation=(0, 0, 0), shade=True):
+    def add(self, shape, location=(0, 0, 0), rotation=(0, 0, 0), shade=True, bone=None):
         """Place a shape and add it. With `shade`, each vertex picks a point
         on its swatch's gradient by height, so the part is lighter at the
-        top and darker at its foot (see _shade)."""
+        top and darker at its foot (see _shade).
+
+        `bone` skins the shape to an armature: a bone name, or a function
+        that takes a vertex's position (after placing) and returns
+        {bone name: weight}. It defaults to the builder's bone."""
         m = Matrix.Translation(location) @ Matrix.LocRotScale(None, _euler(rotation), None)
         shape.transform(m)
         if shade:
             _shade(shape)
+        bone = bone or self.bone
+        for v in shape.verts:
+            if bone is None:
+                self.weights.append({})
+            elif callable(bone):
+                self.weights.append(_normalized(bone(v.co.copy())))
+            else:
+                self.weights.append({bone: 1.0})
         tmp = bpy.data.meshes.new("tmp")
         shape.to_mesh(tmp)
         shape.free()
-        self.bm.from_mesh(tmp)          # appends to what is already there
+        self.bm.from_mesh(tmp)          # appends to what is already there, in order
         bpy.data.meshes.remove(tmp)
         return self
 
@@ -259,7 +277,10 @@ class Builder:
         Smooth shading is the house style: rounded edges shade softly,
         while edges sharper than `sharp_angle` degrees stay crisp. A
         Weighted Normal modifier keeps large flat faces flat next to their
-        rounded edges; it is applied on export."""
+        rounded edges; it is applied on export.
+
+        Shapes added with a bone become vertex groups; pass the object to
+        `skin` to bind it to the armature."""
         if origin != (0, 0, 0):
             bmesh.ops.translate(self.bm, verts=self.bm.verts, vec=-Vector(origin))
         mesh = bpy.data.meshes.new(self.name)
@@ -278,7 +299,26 @@ class Builder:
             mod.mode = "FACE_AREA"
             mod.weight = 50
             mod.keep_sharp = True
+        groups = {}
+        for i, w in enumerate(self.weights):
+            for name, weight in w.items():
+                if name not in groups:
+                    groups[name] = obj.vertex_groups.new(name=name)
+                groups[name].add([i], weight, "REPLACE")
         return obj
+
+
+def _normalized(weights):
+    weights = {k: w for k, w in weights.items() if w > 1e-3}
+    total = sum(weights.values())
+    return {k: w / total for k, w in weights.items()} if total else {}
+
+
+def smoothstep(lo, hi, x):
+    """0 below `lo`, 1 above `hi`, easing between: for blending skin
+    weights across a joint."""
+    t = min(max((x - lo) / (hi - lo), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
 
 
 SHADE_SPAN = 0.6   # metres: parts shorter than this get only part of the gradient
@@ -306,6 +346,101 @@ def _euler(rotation_degrees):
     return Euler([math.radians(a) for a in rotation_degrees], "XYZ")
 
 
+# ---------------------------------------------------------------- rigs
+#
+# A model that bends has one armature. Its meshes are skinned to it with
+# vertex groups (Builder.add's `bone`), and its animations are actions,
+# keyed with Clip, that export as the FBX's takes (Unity's clips).
+
+FPS = 60
+
+
+def armature(name, bones):
+    """Make an armature from (bone, head, tail, parent) tuples, in the same
+    coordinates as the shapes. Bones get no roll, so with Clip a bone is
+    posed by rotations about the model's own axes."""
+    data = bpy.data.armatures.new(name)
+    rig = bpy.data.objects.new(name, data)
+    bpy.context.scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    made = {}
+    for bone, head, tail, parent in bones:
+        eb = data.edit_bones.new(bone)
+        eb.head, eb.tail, eb.roll = Vector(head), Vector(tail), 0.0
+        if parent:
+            eb.parent = made[parent]
+        made[bone] = eb
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for pb in rig.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+    return rig
+
+
+def skin(obj, rig):
+    """Bind a mesh built with bones to the armature."""
+    obj.parent = rig
+    mod = obj.modifiers.new("Armature", "ARMATURE")
+    mod.object = rig
+    return obj
+
+
+class Clip:
+    """One animation of an armature: an action, keyed a frame at a time.
+
+    A pose is {bone: (x, y, z)} rotations in degrees and an optional
+    {bone: (x, y, z)} of moves in metres, both about the model's own axes
+    (+X the model's left, -Y its front, +Z up), relative to the bone's
+    parent. Bones a pose leaves out are keyed at rest, so every key is a
+    whole pose. Rotating a bone that points down (a leg) by -X swings it
+    forward; one that points up (the spine) leans forward by +X."""
+
+    def __init__(self, rig, name, frames):
+        self.rig = rig
+        self.frames = frames
+        self.action = bpy.data.actions.new(name)
+        self.action.use_fake_user = True
+        rig.animation_data_create()
+        rig.animation_data.action = self.action
+
+    def key(self, frame, rotations=None, moves=None):
+        rotations, moves = rotations or {}, moves or {}
+        unknown = set(rotations) | set(moves)
+        for pb in self.rig.pose.bones:
+            unknown.discard(pb.name)
+            rest = pb.bone.matrix_local.to_3x3()
+            rot = _euler(rotations.get(pb.name, (0, 0, 0))).to_matrix()
+            pb.rotation_quaternion = (rest.inverted() @ rot @ rest).to_quaternion()
+            pb.location = rest.inverted() @ Vector(moves.get(pb.name, (0, 0, 0)))
+            pb.keyframe_insert("rotation_quaternion", frame=frame)
+            pb.keyframe_insert("location", frame=frame)
+        if unknown:
+            raise ValueError(f"{self.action.name}: no bones named {sorted(unknown)}")
+
+    def done(self):
+        """Close the clip: set its frame range and leave the rig at rest."""
+        self.action.use_frame_range = True
+        self.action.frame_start, self.action.frame_end = 0, self.frames
+        rest_pose(self.rig)
+
+
+def rest_pose(rig):
+    if rig.animation_data:
+        rig.animation_data.action = None
+    for pb in rig.pose.bones:
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
+
+
+def show_clip(rig, name, frame):
+    """Pose the rig at a frame of a clip, for a preview. Undo with rest_pose."""
+    action = bpy.data.actions[name]
+    rig.animation_data.action = action
+    if hasattr(rig.animation_data, "action_slot") and action.slots:
+        rig.animation_data.action_slot = action.slots[0]
+    bpy.context.scene.frame_set(frame)
+
+
 # ---------------------------------------------------------------- output
 
 def save_blend(name):
@@ -316,13 +451,19 @@ def save_blend(name):
 
 
 def export_fbx(name):
-    """Export every mesh to the Unity project, in Unity's axes and scale."""
+    """Export every mesh to the Unity project, in Unity's axes and scale.
+    A model with an armature also exports it, skinned, with every action
+    as a take: Unity imports each as an AnimationClip named <Armature>|<Action>."""
     os.makedirs(UNITY_MODEL_DIR, exist_ok=True)
     path = os.path.join(UNITY_MODEL_DIR, f"{name}.fbx")
+    rigs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
+    for rig in rigs:
+        rest_pose(rig)
+    bpy.context.scene.render.fps = FPS
     bpy.ops.export_scene.fbx(
         filepath=path,
         use_selection=False,
-        object_types={"MESH", "EMPTY"},
+        object_types={"MESH", "EMPTY", "ARMATURE"} if rigs else {"MESH", "EMPTY"},
         apply_unit_scale=True,
         apply_scale_options="FBX_SCALE_ALL",
         axis_forward="-Z",
@@ -331,7 +472,14 @@ def export_fbx(name):
         mesh_smooth_type="OFF",      # write the normals as shaded (smooth, sharp edges, weighted)
         use_mesh_modifiers=True,
         add_leaf_bones=False,
-        bake_anim=False,
+        use_armature_deform_only=True,
+        bake_anim=bool(rigs),
+        bake_anim_use_all_bones=True,
+        bake_anim_use_nla_strips=False,
+        bake_anim_use_all_actions=True,
+        bake_anim_force_startend_keying=True,
+        bake_anim_step=1.0,
+        bake_anim_simplify_factor=0.0,
         path_mode="STRIP",
         embed_textures=False,
     )

@@ -1,11 +1,15 @@
+using Porchlight.Client.Animation;
+using Porchlight.Client.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Porchlight.Client.Controls
 {
     /// <summary>
-    /// WASD movement relative to the camera's heading. The character moves
-    /// locally at once; LocalPlayerSync reports it to the server.
+    /// WASD movement relative to the camera's heading, and Space to jump.
+    /// The character moves locally at once; LocalPlayerSync reports it to
+    /// the server. A jump is only an animation: the character stays on the
+    /// ground as far as the game is concerned.
     /// </summary>
     public sealed class PlayerMover : MonoBehaviour
     {
@@ -13,12 +17,20 @@ namespace Porchlight.Client.Controls
         [SerializeField] float speed = 4f;
         [SerializeField] float turnSharpness = 12f;
 
-        public void Bind(OverheadCamera overheadCamera) => view = overheadCamera;
+        CharacterView character;
+
+        public void Bind(OverheadCamera overheadCamera, CharacterView characterView)
+        {
+            view = overheadCamera;
+            character = characterView;
+        }
 
         void Update()
         {
             var keyboard = Keyboard.current;
             if (keyboard == null || Hud.Typing) return;
+
+            if (keyboard.spaceKey.wasPressedThisFrame && character != null) character.Play(CharacterActions.Jump);
 
             var input = Vector2.zero;
             if (keyboard.wKey.isPressed) input.y += 1f;

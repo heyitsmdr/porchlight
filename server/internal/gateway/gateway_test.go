@@ -324,6 +324,22 @@ func TestStreetPresenceAndMovement(t *testing.T) {
 		t.Fatalf("want a correction to Bob's last position, got %v", m)
 	}
 
+	// Bob jumps, and Alice sees it. An unknown emote and a second jump
+	// straight after are dropped, so Alice's next message is Bob's next step.
+	emote := func(name string) *pb.ClientMessage {
+		return &pb.ClientMessage{Msg: &pb.ClientMessage_Emote{Emote: &pb.Emote{Name: name}}}
+	}
+	b.send(emote("jump"))
+	if e := a.recv().GetPlayerEmoted(); e == nil || e.PlayerId != wb.PlayerId || e.Name != "jump" {
+		t.Fatalf("want Bob's jump, got %v", e)
+	}
+	b.send(emote("fly"))
+	b.send(emote("jump"))
+	b.send(move(bob.X+0.6, bob.Z))
+	if m := a.recv().GetPlayerMoved(); m == nil || m.PlayerId != wb.PlayerId {
+		t.Fatalf("want Bob's move after the dropped emotes, got %v", m)
+	}
+
 	b.conn.Close(websocket.StatusNormalClosure, "")
 	if l := a.recv().GetPlayerLeft(); l == nil || l.PlayerId != wb.PlayerId {
 		t.Fatalf("want Bob to go offline, got %v", l)
