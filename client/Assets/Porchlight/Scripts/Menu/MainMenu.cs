@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Porchlight.Client.Networking;
 using Porchlight.Client.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -9,10 +10,11 @@ using UnityEngine.UIElements;
 namespace Porchlight.Client.Menu
 {
     /// <summary>
-    /// The main menu, shown before the game connects: the title and three
-    /// buttons over the porch in the <c>MainMenu</c> scene, which it loads
+    /// The main menu, shown before the game connects: the title, a field for
+    /// the player's name, and three buttons over the porch in the <c>MainMenu</c> scene, which it loads
     /// additively. Enter fades to dark, unloads the scene, removes the menu,
-    /// and calls back to start the game. Settings
+    /// and calls back with the name to start the game. Enter waits for a
+    /// name; the game remembers it for next time. Settings
     /// is greyed out until there is a settings window. Exit quits (or
     /// leaves Play mode in the Editor). Return also enters. The title
     /// theme loops quietly underneath and fades out with the menu.
@@ -29,15 +31,22 @@ namespace Porchlight.Client.Menu
         PorchScene porch;
         VisualElement root, fade;
         Button enter;
-        Action onEnter;
+        TextField nameField;
+        string initialName;
+        Action<string> onEnter;
         AudioSource music;
         float leaving = -1f;   // seconds since Enter was pressed, or -1
 
-        /// <summary>Shows the menu. <paramref name="enterGame"/> runs once, behind the fade, when the player presses Enter.</summary>
-        public static MainMenu Show(GameObject host, Camera camera, Action enterGame)
+        /// <summary>
+        /// Shows the menu with <paramref name="name"/> (or nothing) in the name
+        /// field. <paramref name="enterGame"/> runs once, behind the fade, with
+        /// the name, when the player presses Enter.
+        /// </summary>
+        public static MainMenu Show(GameObject host, Camera camera, string name, Action<string> enterGame)
         {
             var menu = host.AddComponent<MainMenu>();
             menu.onEnter = enterGame;
+            menu.initialName = name ?? "";
             menu.view = camera;
             menu.StartCoroutine(menu.Open());
             return menu;
@@ -73,7 +82,18 @@ namespace Porchlight.Client.Menu
             tagline.AddToClassList("pl-menu__tagline");
             column.Add(tagline);
 
+            var nameLabel = new Label("YOUR NAME");
+            nameLabel.AddToClassList("pl-menu__label");
+            column.Add(nameLabel);
+            nameField = new TextField { maxLength = DevIdentity.MaxNameLength, value = initialName };
+            nameField.AddToClassList("pl-field");
+            nameField.AddToClassList("pl-menu__name");
+            nameField.textEdition.placeholder = "Pick a name";
+            nameField.RegisterValueChangedCallback(_ => enter.SetEnabled(PickedName.Length > 0));
+            column.Add(nameField);
+
             enter = MenuButton(column, "Enter", Enter, primary: true);
+            enter.SetEnabled(PickedName.Length > 0);
             var settings = MenuButton(column, "Settings", null);
             settings.SetEnabled(false);
             settings.tooltip = "Coming later";
@@ -91,7 +111,12 @@ namespace Porchlight.Client.Menu
             fade.AddToClassList("pl-menu-fade--clear");
             UiRoot.OverlayLayer.Add(fade);
 
-            enter.schedule.Execute(() => enter.Focus()).StartingIn(60);
+            // A returning player can just press Enter; a new one starts typing.
+            enter.schedule.Execute(() =>
+            {
+                if (PickedName.Length > 0) enter.Focus();
+                else nameField.Focus();
+            }).StartingIn(60);
         }
 
         // The title theme, looped quietly under the menu.
@@ -137,7 +162,7 @@ namespace Porchlight.Client.Menu
             if (scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
             if (music != null) Destroy(music);
             root.RemoveFromHierarchy();
-            onEnter?.Invoke();
+            onEnter?.Invoke(PickedName);
             onEnter = null;
             // Lift the dark once the game has had a frame to build.
             fade.schedule.Execute(() => fade.AddToClassList("pl-menu-fade--clear")).StartingIn(100);
@@ -146,9 +171,16 @@ namespace Porchlight.Client.Menu
             enabled = false;
         }
 
+        string PickedName => (nameField?.value ?? "").Trim();
+
         void Enter()
         {
             if (leaving >= 0f || root == null) return;
+            if (PickedName.Length == 0)
+            {
+                nameField.Focus();
+                return;
+            }
             leaving = 0f;
             root.AddToClassList("pl-menu--leaving");
             root.SetEnabled(false);

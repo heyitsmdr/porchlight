@@ -6,7 +6,8 @@ namespace Porchlight.Client.World
     /// <summary>
     /// A house: walls, a roof, a door facing the street, windows that glow
     /// after dark while someone lives here, a porch lantern that is lit
-    /// while the owner is online, and a mailbox. A small house is the
+    /// while the owner is online, a brass plaque on the front door with the
+    /// owner's name, and a mailbox. A small house is the
     /// <c>HouseSmall</c> model (art/blender/models/house_small.py), whose
     /// front door swings open while you stand near it, if you may go in
     /// (<see cref="CanEnter"/>); bigger
@@ -28,6 +29,16 @@ namespace Porchlight.Client.World
         static readonly Color WindowLight = new Color(1f, 0.6f, 0.28f);
         const float WindowNightGlow = 1.4f;
 
+        static readonly Color Brass = new Color(0.86f, 0.67f, 0.32f);
+
+        // The middle of the name plaque's back, centred on the dark rail across the model's door
+        // (art/blender/models/house_small.py: the rail is 0.16 m tall, its base 1.1 m up the door,
+        // which starts 0.23 m up, so its middle is 1.41 m up; its face is 0.025 m behind the wall).
+        static readonly Vector3 ModelPlaque = new Vector3(0f, 1.41f, -0.025f);
+        static readonly Vector3 PlaceholderPlaque = new Vector3(0f, 1.2f, 0.06f);
+        static readonly Vector2 PlaqueSize = new Vector2(0.56f, 0.13f);
+        const float PlaqueThickness = 0.012f;
+
         static readonly Color VacantTint = new Color(0.78f, 0.78f, 0.8f); // the model, dimmed while nobody lives here
 
         // The front door of the model. Angles match art/blender/models/house_small.py
@@ -41,6 +52,8 @@ namespace Porchlight.Client.World
         Renderer[] windows;          // placeholder window panes, or the model's body and door, whose glass glows
         Renderer[] tinted;           // the model's renderers, dimmed while vacant
         Transform frontDoor;
+        GameObject plaque;
+        TextMesh plaqueText;
         float frontDoorT;
         bool occupied;
         float windowGlow = -1f;
@@ -120,11 +133,13 @@ namespace Porchlight.Client.World
                 view.tinted = model.GetComponentsInChildren<Renderer>();
                 view.windows = view.tinted;
                 view.LabelAnchor = view.Front + Vector3.up * 5f;
+                view.BuildPlaque(ModelPlaque, view.frontDoor);
             }
             else
             {
                 lampPos = view.BuildPlaceholder(size);
                 view.LabelAnchor = view.Front + Vector3.up * 3.3f;
+                view.BuildPlaque(PlaceholderPlaque, null);
             }
 
             // The porch lantern on the wall beside the door, lit while the owner is online.
@@ -218,6 +233,49 @@ namespace Porchlight.Client.World
                 }
             }
             return Front + Vector3.right * 0.62f + Vector3.up * 1.75f;
+        }
+
+        // A brass plaque whose back is centred on backMiddle (the house's own space,
+        // door shut), with room for a name engraved on it. On the model it
+        // rides on the door, so it swings open with it.
+        void BuildPlaque(Vector3 backMiddle, Transform door)
+        {
+            var toStreet = Vector3.forward;
+            plaque = new GameObject("Name plaque");
+            plaque.transform.SetParent(transform, false);
+            plaque.transform.localPosition = backMiddle;
+            Shapes.Box(plaque.transform, "Plate", new Vector3(0f, -PlaqueSize.y * 0.5f, PlaqueThickness * 0.5f),
+                new Vector3(PlaqueSize.x, PlaqueSize.y, PlaqueThickness), Brass);
+
+            var text = new GameObject("Name");
+            text.transform.SetParent(plaque.transform, false);
+            text.transform.SetLocalPositionAndRotation(toStreet * (PlaqueThickness + 0.002f),
+                Quaternion.LookRotation(-toStreet)); // a TextMesh reads from its -Z side
+            plaqueText = text.AddComponent<TextMesh>();
+            plaqueText.font = Art.SignFont;
+            plaqueText.fontSize = 64;
+            plaqueText.characterSize = 0.01f;
+            plaqueText.anchor = TextAnchor.MiddleCenter;
+            plaqueText.alignment = TextAlignment.Center;
+            text.GetComponent<MeshRenderer>().sharedMaterial = Art.Engraving();
+
+            if (door != null) plaque.transform.SetParent(door, true);
+            plaque.SetActive(false);
+        }
+
+        /// <summary>The owner's name on the front door, or no plaque while the house is vacant.</summary>
+        public void SetDoorName(string ownerName)
+        {
+            if (plaque == null) return;
+            var has = !string.IsNullOrWhiteSpace(ownerName);
+            plaque.SetActive(has);
+            if (!has || plaqueText.text == ownerName) return;
+
+            // Shrink the name to fit inside the plaque's margins.
+            plaqueText.text = ownerName;
+            var size = plaqueText.GetComponent<MeshRenderer>().localBounds.size;
+            var fit = Mathf.Min(PlaqueSize.x * 0.86f / Mathf.Max(size.x, 1e-4f), PlaqueSize.y * 0.72f / Mathf.Max(size.y, 1e-4f));
+            plaqueText.transform.localScale = Vector3.one * fit;
         }
 
         /// <summary>Raises or lowers the mailbox flag.</summary>

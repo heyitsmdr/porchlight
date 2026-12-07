@@ -53,11 +53,13 @@ namespace Porchlight.Client
             // The menu is a porch at night; T does nothing until the game starts.
             timeOfDay.SetHour(22f, instant: true);
             timeOfDay.enabled = false;
-            MainMenu.Show(gameObject, cam, () =>
+            var who = Profile;
+            MainMenu.Show(gameObject, cam, DevIdentity.CommandLine("-name") ?? DevIdentity.SavedName(who), name =>
             {
                 timeOfDay.enabled = true;
                 timeOfDay.Set(TimeOfDay.Phase.Day, instant: true);
-                StartGame(cam);
+                DevIdentity.SaveName(who, name);
+                StartGame(cam, name);
             });
         }
 
@@ -68,11 +70,15 @@ namespace Porchlight.Client
             return false;
         }
 
-        void StartGame(Camera cam)
+        string Profile => DevIdentity.CommandLine("-profile") ?? profile;
+
+        // The name comes from the main menu; without it, from -name, the
+        // profile's saved name, then the Inspector's default.
+        void StartGame(Camera cam, string pickedName = null)
         {
             var url = DevIdentity.CommandLine("-server") ?? serverUrl;
-            var who = DevIdentity.CommandLine("-profile") ?? profile;
-            var name = DevIdentity.CommandLine("-name") ?? playerName;
+            var who = Profile;
+            var name = pickedName ?? DevIdentity.CommandLine("-name") ?? DevIdentity.SavedName(who) ?? playerName;
             var client = gameObject.AddComponent<NeighborhoodClient>();
             client.Configure(url, name, DevIdentity.Token(who));
 

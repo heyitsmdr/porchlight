@@ -19,6 +19,8 @@ namespace Porchlight.Client.World
         static Material cellCursor;
         static Material ghost;
         static Material soil;
+        static Material engraving;
+        static Font signFont;
         static MaterialPropertyBlock block;
 
         /// <summary>
@@ -109,6 +111,29 @@ namespace Porchlight.Client.World
             soil.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
             soil.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             return soil;
+        }
+
+        /// <summary>The font for writing on things in the world, such as the name on a door.</summary>
+        public static Font SignFont => signFont != null ? signFont : signFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        /// <summary>
+        /// A material for <see cref="SignFont"/> text on a TextMesh that sits
+        /// on a surface, like a name engraved on a plaque. Unlike the font's
+        /// own material it is hidden behind walls. It is a dark ink colour;
+        /// TextMesh colours don't apply.
+        /// </summary>
+        public static Material Engraving()
+        {
+            if (engraving != null) return engraving;
+            engraving = new Material(Ghost()) { name = "Engraving" };
+            engraving.SetColor(BaseColorId, new Color(0.2f, 0.13f, 0.07f));
+            engraving.SetTexture("_BaseMap", SignFont.material.mainTexture);
+            // The font's atlas is remade when it needs new characters.
+            Font.textureRebuilt += f =>
+            {
+                if (f == signFont && engraving != null) engraving.SetTexture("_BaseMap", f.material.mainTexture);
+            };
+            return engraving;
         }
 
         /// <summary>

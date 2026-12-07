@@ -12,7 +12,7 @@ namespace Porchlight.Client
 {
     /// <summary>
     /// The pieces always on screen: the rail down the left edge, your
-    /// address top left, the time, coins and rent top right, a line while
+    /// name and address top left, the time, coins and rent top right, a line while
     /// the server is unreachable, toasts for notices and errors, and a
     /// controls hint. It only shows state; buttons open windows.
     /// </summary>
@@ -67,7 +67,7 @@ namespace Porchlight.Client
             root.Add(Rail.Tip);
             WindowManager.LeftInset = Rail.Inset;
 
-            // Top left: where you live.
+            // Top left: your name, then where you live.
             var place = Pill("home", "pl-pill__icon--home");
             place.AddToClassList("pl-hud-place");
             var text = Box("");
@@ -148,10 +148,10 @@ namespace Porchlight.Client
             connection.style.display = connected ? DisplayStyle.None : DisplayStyle.Flex;
 
             var home = neighborhood != null ? neighborhood.Home : null;
-            address.text = home != null ? home.Address : client.PlayerName;
+            address.text = client.PlayerName;
             var online = neighborhood != null ? neighborhood.OnlineCount : 0;
             breadcrumb.text = connected && home != null
-                ? $"{client.PlayerName}  ·  {home.StreetName}  ·  {online} online"
+                ? $"{home.Address}  ·  {online} online"
                 : "Not signed in";
 
             time.text = timeOfDay.Hour.HasValue

@@ -8,8 +8,8 @@ namespace Porchlight.Client.UI
 {
     /// <summary>
     /// The game's UI Toolkit panel. Builds one full-screen document in code,
-    /// with the theme and stylesheet from <c>UI/Resources/UI/</c>, and three
-    /// layers from back to front: HUD pieces, windows, and overlays such as
+    /// with the theme and stylesheet from <c>UI/Resources/UI/</c>, and four
+    /// layers from back to front: nameplates over the world, HUD pieces, windows, and overlays such as
     /// menus and tooltips. The panel follows <see cref="Hud.Scale"/>, so the
     /// console's <c>uiscale</c> command scales it too.
     ///
@@ -72,6 +72,7 @@ namespace Porchlight.Client.UI
             if (sheet != null) root.styleSheets.Add(sheet);
             else Debug.LogWarning($"UI stylesheet not found at Resources/{StylePath}");
 
+            Nameplates.Attach(gameObject, Layer(root, "nameplates"));
             HudLayer = Layer(root, "hud");
             WindowLayer = Layer(root, "windows");
             OverlayLayer = Layer(root, "overlay");

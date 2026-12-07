@@ -1135,6 +1135,25 @@
 }
 
 /* Bottom centre: a controls reminder. */
+/* Names floating over neighbours and shops (see Nameplates.cs). The plate's
+   bottom middle sits on the point it follows. */
+.pl-root .pl-nameplate {
+    position: absolute;
+    translate: -50% -100%;
+    padding: 1px 9px 2px 9px;
+    background-color: rgba(47, 38, 64, 0.72);
+    border-radius: 10px;
+    font-size: 13px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
+    color: #FFFFFF;
+    white-space: nowrap;
+}
+
+/* Townsfolk and shops, told apart from players by their warm name. */
+.pl-root .pl-nameplate--npc {
+    color: #FFD98A;
+}
+
 .pl-root .pl-hud-hint {
     position: absolute;
     bottom: 10px;
@@ -1296,6 +1315,28 @@
     text-shadow: 0 1px 3px rgba(12, 8, 20, 0.9);
     margin-left: 4px;
     margin-bottom: 30px;
+}
+
+/* The name field above Enter. */
+.pl-root .pl-menu__label {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: #C9B9DB;
+    text-shadow: 0 1px 3px rgba(12, 8, 20, 0.9);
+    margin: 0 0 6px 4px;
+    letter-spacing: 1px;
+}
+
+.pl-root .pl-menu__name {
+    margin: 0 0 18px 0;
+}
+
+.pl-root .pl-menu__name .unity-base-text-field__input {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 13px;
+    font-size: 17px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
 }
 
 .pl-root .pl-menu__btn {

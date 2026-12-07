@@ -89,6 +89,7 @@ namespace Porchlight.Client.World
             if (size != HouseSize) RebuildHouse(size);
             house.SetOccupied(!string.IsNullOrEmpty(OwnerId));
             house.CanEnter = IsHome;
+            house.SetDoorName(OwnerName);
             house.SetMailFlag(plot.MailFlagUp);
             house.SetMailboxOpen(plot.MailboxOpen);
             // The plot lists every garden box, so any other box here has gone.

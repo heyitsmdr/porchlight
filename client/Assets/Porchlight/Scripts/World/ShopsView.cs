@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Porchlight.Client.Networking;
 using Porchlight.Protocol;
+using Porchlight.Client.UI;
 using UnityEngine;
 
 namespace Porchlight.Client.World
@@ -49,7 +50,7 @@ namespace Porchlight.Client.World
             Shapes.Box(root.transform, "Post S", new Vector3(1f, 0f, -1.1f), new Vector3(0.1f, 2.4f, 0.1f), Counter);
             var awning = Shapes.Box(root.transform, "Awning", new Vector3(0.5f, 2.3f, 0f), new Vector3(1.6f, 0.1f, 2.8f), Awning);
             awning.transform.localRotation = Quaternion.Euler(0f, 0f, -12f);
-            Label.Create(root.transform, new Vector3(0.5f, 2.9f, 0f), 0.06f).text = shop.Name;
+            Nameplates.Add(root.transform, new Vector3(0.5f, 2.7f, 0f), shop.Name, "npc");
 
             var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             ring.name = "Reach";

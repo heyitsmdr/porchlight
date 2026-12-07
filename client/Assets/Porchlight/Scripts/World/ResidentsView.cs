@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Porchlight.Client.Animation;
 using Porchlight.Client.Networking;
 using Porchlight.Protocol;
+using Porchlight.Client.UI;
 using UnityEngine;
 
 namespace Porchlight.Client.World
@@ -9,7 +10,7 @@ namespace Porchlight.Client.World
     /// <summary>
     /// Draws the other players who are online, moving them smoothly towards
     /// the positions the server reports, and playing the emotes they send
-    /// (a jump). Their characters walk by themselves as they move (see
+    /// (a jump), each with their name over their head. Their characters walk by themselves as they move (see
     /// CharacterAnimator). The signed-in player's own character is driven
     /// locally instead (see LocalPlayerSync).
     /// </summary>
@@ -24,7 +25,7 @@ namespace Porchlight.Client.World
         {
             public GameObject Root;
             public CharacterView Character;
-            public TextMesh Label;
+            public Nameplate Nameplate;
             public Vector3 Target;
             public Quaternion Facing;
         }
@@ -66,14 +67,13 @@ namespace Porchlight.Client.World
             var root = new GameObject($"Neighbor {player.Name}");
             root.transform.SetParent(transform, false);
             var character = CharacterView.Create(root.transform);
-            var label = Label.Create(root.transform, Vector3.up * 2.1f, 0.05f);
-            label.text = player.Name;
+            var nameplate = Nameplates.Add(root.transform, Vector3.up * 2.1f, player.Name);
 
             var a = new Avatar
             {
                 Root = root,
                 Character = character,
-                Label = label,
+                Nameplate = nameplate,
                 Target = new Vector3(player.X, 0f, player.Z),
                 Facing = Quaternion.Euler(0f, player.Heading, 0f),
             };
@@ -96,7 +96,7 @@ namespace Porchlight.Client.World
         static void SetVisible(Avatar a, bool visible)
         {
             a.Character.SetVisible(visible);
-            a.Label.GetComponent<Renderer>().enabled = visible;
+            a.Nameplate.Shown = visible;
         }
 
         void OnLeft(string playerId)

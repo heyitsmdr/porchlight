@@ -15,6 +15,10 @@ namespace Porchlight.Client.Networking
     public static class DevIdentity
     {
         const string KeyPrefix = "Porchlight.DevToken.";
+        const string NamePrefix = "Porchlight.Name.";
+
+        /// <summary>The longest name the server keeps (auth.maxName); it shortens longer ones.</summary>
+        public const int MaxNameLength = 24;
 
         /// <summary>The token for a profile, created and saved on first use.</summary>
         public static string Token(string profile)
@@ -29,6 +33,23 @@ namespace Porchlight.Client.Networking
             PlayerPrefs.SetString(key, token);
             PlayerPrefs.Save();
             return token;
+        }
+
+        /// <summary>
+        /// The name last picked on the main menu for a profile, or null. Steam
+        /// sign-in will use the player's Steam name instead.
+        /// </summary>
+        public static string SavedName(string profile)
+        {
+            var name = PlayerPrefs.GetString(NamePrefix + profile, "").Trim();
+            return name.Length > 0 ? name : null;
+        }
+
+        /// <summary>Remembers the name picked on the main menu for a profile.</summary>
+        public static void SaveName(string profile, string name)
+        {
+            PlayerPrefs.SetString(NamePrefix + profile, name.Trim());
+            PlayerPrefs.Save();
         }
 
         /// <summary>Forgets a profile's token, so the next sign-in makes a new player.</summary>
