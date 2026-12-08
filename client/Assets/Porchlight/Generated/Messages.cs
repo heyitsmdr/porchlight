@@ -63,124 +63,125 @@ namespace Porchlight.Protocol {
             "Cg1wbGF5ZXJfZW1vdGVkGA0gASgLMhsucG9yY2hsaWdodC52MS5QbGF5ZXJF",
             "bW90ZWRIABI4Cg9vYnN0YWNsZV91cGRhdGUYDiABKAsyHS5wb3JjaGxpZ2h0",
             "LnYxLk9ic3RhY2xlVXBkYXRlSAASNAoNcGxheWVyX2luc2lkZRgPIAEoCzIb",
-            "LnBvcmNobGlnaHQudjEuUGxheWVySW5zaWRlSABCBQoDbXNnIj4KBEpvaW4S",
-            "EwoLcGxheWVyX25hbWUYASABKAkSEwoJZGV2X3Rva2VuGAIgASgJSABCDAoK",
-            "Y3JlZGVudGlhbCJFCglQbGFudFNlZWQSCQoBeBgBIAEoBRIJCgF5GAIgASgF",
-            "EhEKCWNyb3Bfa2luZBgDIAEoCRIPCgdwbG90X2lkGAQgASgFIjAKB0hhcnZl",
-            "c3QSCQoBeBgBIAEoBRIJCgF5GAIgASgFEg8KB3Bsb3RfaWQYAyABKAUiNwoO",
-            "UGxhY2VHYXJkZW5Cb3gSDwoHcGxvdF9pZBgBIAEoBRIJCgF4GAIgASgFEgkK",
-            "AXkYAyABKAUiOAoPUGlja1VwR2FyZGVuQm94Eg8KB3Bsb3RfaWQYASABKAUS",
-            "CQoBeBgCIAEoBRIJCgF5GAMgASgFIi0KBE1vdmUSCQoBeBgBIAEoAhIJCgF6",
-            "GAIgASgCEg8KB2hlYWRpbmcYAyABKAIiFQoFRW1vdGUSDAoEbmFtZRgBIAEo",
-            "CSIdCgpFbnRlckhvdXNlEg8KB3Bsb3RfaWQYASABKAUiHQoKTGVhdmVIb3Vz",
-            "ZRIPCgdoZWFkaW5nGAEgASgCIlwKCE1vdmVJdGVtEg8KB2l0ZW1faWQYASAB",
-            "KAMSEAoIcXVhbnRpdHkYAiABKAMSFwoPdG9fY29udGFpbmVyX2lkGAMgASgD",
-            "EhQKDGludG9faXRlbV9pZBgEIAEoAyIgCghTdGFja0FsbBIUCgxjb250YWlu",
-            "ZXJfaWQYASABKAMiPQoHQnV5SXRlbRIPCgdzaG9wX2lkGAEgASgJEg8KB3R5",
-            "cGVfaWQYAiABKAkSEAoIcXVhbnRpdHkYAyABKAMiPgoIU2VsbEl0ZW0SDwoH",
-            "c2hvcF9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgDEhAKCHF1YW50aXR5GAMg",
-            "ASgDIjQKEEdldFdhbGxldEpvdXJuYWwSEQoJYmVmb3JlX2lkGAEgASgDEg0K",
-            "BWxpbWl0GAIgASgFInUKCFNlbmRNYWlsEhcKD3RvX2hvdXNlX251bWJlchgB",
-            "IAEoBRIMCgRib2R5GAIgASgJEiwKBWl0ZW1zGAMgAygLMh0ucG9yY2hsaWdo",
-            "dC52MS5NYWlsQXR0YWNobWVudBIUCgx0b19zdHJlZXRfaWQYBCABKAUiMwoO",
-            "TWFpbEF0dGFjaG1lbnQSDwoHaXRlbV9pZBgBIAEoAxIQCghxdWFudGl0eRgC",
-            "IAEoAyIfCgpPcGVuTGV0dGVyEhEKCWxldHRlcl9pZBgBIAEoAyIkCg9UYWtl",
-            "TGV0dGVySXRlbXMSEQoJbGV0dGVyX2lkGAEgASgDIiEKDERlbGV0ZUxldHRl",
-            "chIRCglsZXR0ZXJfaWQYASABKAMiGgoKVXNlTWFpbGJveBIMCgRvcGVuGAEg",
-            "ASgIIswECgdXZWxjb21lEhYKDnNlcnZlcl90aW1lX21zGAEgASgDEhEKCXBs",
-            "YXllcl9pZBgDIAEoCRIUCgxob21lX3Bsb3RfaWQYBCABKAUSIgoFcGxvdHMY",
-            "BiADKAsyEy5wb3JjaGxpZ2h0LnYxLlBsb3QSIwoGYm91bmRzGAggASgLMhMu",
-            "cG9yY2hsaWdodC52MS5SZWN0EiYKB3BsYXllcnMYCSADKAsyFS5wb3JjaGxp",
-            "Z2h0LnYxLlBsYXllchIrCgppdGVtX3R5cGVzGAogAygLMhcucG9yY2hsaWdo",
-            "dC52MS5JdGVtVHlwZRIsCgpjb250YWluZXJzGAsgAygLMhgucG9yY2hsaWdo",
-            "dC52MS5Db250YWluZXISIgoFaXRlbXMYDCADKAsyEy5wb3JjaGxpZ2h0LnYx",
-            "Lkl0ZW0SJQoGd2FsbGV0GA0gASgLMhUucG9yY2hsaWdodC52MS5XYWxsZXQS",
-            "IgoFc2hvcHMYDiADKAsyEy5wb3JjaGxpZ2h0LnYxLlNob3ASIwoEbWFpbBgP",
-            "IAMoCzIVLnBvcmNobGlnaHQudjEuTGV0dGVyEgsKA21hcBgQIAEoCRITCgtt",
-            "YXBfdmVyc2lvbhgRIAEoCRImCgdzdHJlZXRzGBIgAygLMhUucG9yY2hsaWdo",
-            "dC52MS5TdHJlZXQSKgoJb2JzdGFjbGVzGBMgAygLMhcucG9yY2hsaWdodC52",
-            "MS5PYnN0YWNsZRIYChBjaGFyYWN0ZXJfcmFkaXVzGBQgASgCSgQIAhADSgQI",
-            "BRAGSgQIBxAIImkKCE9ic3RhY2xlEgkKAXgYASABKAISCQoBehgCIAEoAhIO",
-            "CgZyYWRpdXMYAyABKAISEgoKaGFsZl93aWR0aBgEIAEoAhISCgpoYWxmX2Rl",
-            "cHRoGAUgASgCEg8KB2hlYWRpbmcYBiABKAIiPAoOT2JzdGFjbGVVcGRhdGUS",
-            "KgoJb2JzdGFjbGVzGAEgAygLMhcucG9yY2hsaWdodC52MS5PYnN0YWNsZSIi",
-            "CgZTdHJlZXQSCgoCaWQYASABKAUSDAoEbmFtZRgCIAEoCSKCAQoISXRlbVR5",
-            "cGUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCgh3ZWlnaHRfZxgEIAEo",
-            "AxITCgtkZXNjcmlwdGlvbhgFIAEoCRIRCglzdGFja2FibGUYBiABKAgSEQoJ",
-            "cGxhY2VhYmxlGAcgASgISgQIAxAEUgl2b2x1bWVfbWwieAoJQ29udGFpbmVy",
-            "EgoKAmlkGAEgASgDEioKBGtpbmQYAiABKA4yHC5wb3JjaGxpZ2h0LnYxLkNv",
-            "bnRhaW5lcktpbmQSDAoEbmFtZRgDIAEoCRISCgpjYXBhY2l0eV9nGAUgASgD",
-            "SgQIBBAFUgtjYXBhY2l0eV9tbCJLCgRJdGVtEgoKAmlkGAEgASgDEg8KB3R5",
-            "cGVfaWQYAiABKAkSEAoIcXVhbnRpdHkYAyABKAMSFAoMY29udGFpbmVyX2lk",
-            "GAQgASgDIk8KD0ludmVudG9yeVVwZGF0ZRIiCgVpdGVtcxgBIAMoCzITLnBv",
-            "cmNobGlnaHQudjEuSXRlbRIYChByZW1vdmVkX2l0ZW1faWRzGAIgAygDIlcK",
-            "BldhbGxldBIPCgdiYWxhbmNlGAEgASgDEhEKCXJlbnRfb3dlZBgCIAEoAxIU",
-            "CgxuZXh0X3JlbnRfbXMYAyABKAMSEwoLcmVudF9hbW91bnQYBCABKAMi2wEK",
-            "C1dhbGxldEVudHJ5EgoKAmlkGAEgASgDEg8KB3RpbWVfbXMYAiABKAMSLAoE",
-            "a2luZBgDIAEoDjIeLnBvcmNobGlnaHQudjEuV2FsbGV0RW50cnlLaW5kEg4K",
-            "BmFtb3VudBgEIAEoAxIPCgdiYWxhbmNlGAUgASgDEhMKC2Rlc2NyaXB0aW9u",
-            "GAYgASgJEhQKDGNvdW50ZXJwYXJ0eRgHIAEoCRIPCgd0eXBlX2lkGAggASgJ",
-            "EhAKCHF1YW50aXR5GAkgASgDEhIKCnVuaXRfcHJpY2UYCiABKAMiYAoMV2Fs",
-            "bGV0VXBkYXRlEiUKBndhbGxldBgBIAEoCzIVLnBvcmNobGlnaHQudjEuV2Fs",
-            "bGV0EikKBWVudHJ5GAIgASgLMhoucG9yY2hsaWdodC52MS5XYWxsZXRFbnRy",
-            "eSJdCg1XYWxsZXRKb3VybmFsEisKB2VudHJpZXMYASADKAsyGi5wb3JjaGxp",
-            "Z2h0LnYxLldhbGxldEVudHJ5EgwKBG1vcmUYAiABKAgSEQoJYmVmb3JlX2lk",
-            "GAMgASgDIm8KBFNob3ASCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIJCgF4",
-            "GAMgASgCEgkKAXoYBCABKAISDQoFcmVhY2gYBSABKAISKAoGb2ZmZXJzGAYg",
-            "AygLMhgucG9yY2hsaWdodC52MS5TaG9wT2ZmZXIiQwoJU2hvcE9mZmVyEg8K",
-            "B3R5cGVfaWQYASABKAkSEgoKc2VsbF9wcmljZRgCIAEoAxIRCglidXlfcHJp",
-            "Y2UYAyABKAMisAEKBkxldHRlchIKCgJpZBgBIAEoAxIRCglmcm9tX25hbWUY",
-            "AiABKAkSFAoMZnJvbV9hZGRyZXNzGAMgASgJEgwKBGJvZHkYBCABKAkSEgoK",
-            "c2VudF9hdF9tcxgFIAEoAxIXCg9kZWxpdmVyZWRfYXRfbXMYBiABKAMSDAoE",
-            "cmVhZBgHIAEoCBIoCgVpdGVtcxgIIAMoCzIZLnBvcmNobGlnaHQudjEuTGV0",
-            "dGVySXRlbSIvCgpMZXR0ZXJJdGVtEg8KB3R5cGVfaWQYASABKAkSEAoIcXVh",
-            "bnRpdHkYAiABKAMiYQoKTWFpbFVwZGF0ZRImCgdsZXR0ZXJzGAEgAygLMhUu",
-            "cG9yY2hsaWdodC52MS5MZXR0ZXISGgoScmVtb3ZlZF9sZXR0ZXJfaWRzGAIg",
-            "AygDEg8KB2Fycml2ZWQYAyABKAgiGQoGTm90aWNlEg8KB21lc3NhZ2UYASAB",
-            "KAkiOgoEUmVjdBIJCgF4GAEgASgCEgkKAXoYAiABKAISDQoFd2lkdGgYAyAB",
-            "KAISDQoFZGVwdGgYBCABKAIidwoGUGxheWVyEgoKAmlkGAEgASgJEgwKBG5h",
-            "bWUYAiABKAkSCQoBeBgDIAEoAhIJCgF6GAQgASgCEg8KB2hlYWRpbmcYBSAB",
-            "KAISFAoMaG9tZV9wbG90X2lkGAYgASgFEhYKDmluc2lkZV9wbG90X2lkGAcg",
-            "ASgFIuUCCgRQbG90Eg0KBXdpZHRoGAEgASgFEg4KBmhlaWdodBgCIAEoBRIi",
-            "CgV0aWxlcxgDIAMoCzITLnBvcmNobGlnaHQudjEuVGlsZRIKCgJpZBgEIAEo",
-            "BRIUCgxob3VzZV9udW1iZXIYBSABKAUSEAoIb3duZXJfaWQYBiABKAkSEgoK",
-            "b3duZXJfbmFtZRgHIAEoCRIOCgZkb29yX3gYDSABKAISDgoGZG9vcl96GA4g",
-            "ASgCEhUKDXN0b3JhZ2VfcmVhY2gYDyABKAISFAoMbWFpbF9mbGFnX3VwGBAg",
-            "ASgIEhQKDG1haWxib3hfb3BlbhgRIAEoCBIRCglzdHJlZXRfaWQYEiABKAUS",
-            "EgoKaG91c2Vfc2l6ZRgTIAEoCRIWCg5tYXhfaG91c2Vfc2l6ZRgUIAEoCRIS",
-            "Cgpmcm9udF95YXJkGBUgASgFSgQICBAJSgQICRAKSgQIChALSgQICxAMSgQI",
-            "DBANIlMKBFRpbGUSCQoBeBgBIAEoBRIJCgF5GAIgASgFEiEKBGNyb3AYAyAB",
-            "KAsyEy5wb3JjaGxpZ2h0LnYxLkNyb3ASEgoKZ2FyZGVuX2JveBgEIAEoCCJo",
-            "CgRDcm9wEgwKBGtpbmQYASABKAkSJwoFc3RhZ2UYAiABKA4yGC5wb3JjaGxp",
-            "Z2h0LnYxLkNyb3BTdGFnZRIVCg1wbGFudGVkX2F0X21zGAMgASgDEhIKCnJp",
-            "cGVfYXRfbXMYBCABKAMiWAoKVGlsZVVwZGF0ZRIWCg5zZXJ2ZXJfdGltZV9t",
-            "cxgBIAEoAxIhCgR0aWxlGAIgASgLMhMucG9yY2hsaWdodC52MS5UaWxlEg8K",
-            "B3Bsb3RfaWQYAyABKAUiRwoKUGxvdFVwZGF0ZRIWCg5zZXJ2ZXJfdGltZV9t",
-            "cxgBIAEoAxIhCgRwbG90GAIgASgLMhMucG9yY2hsaWdodC52MS5QbG90IjUK",
-            "DFBsYXllckpvaW5lZBIlCgZwbGF5ZXIYASABKAsyFS5wb3JjaGxpZ2h0LnYx",
-            "LlBsYXllciIfCgpQbGF5ZXJMZWZ0EhEKCXBsYXllcl9pZBgBIAEoCSJHCgtQ",
-            "bGF5ZXJNb3ZlZBIRCglwbGF5ZXJfaWQYASABKAkSCQoBeBgCIAEoAhIJCgF6",
-            "GAMgASgCEg8KB2hlYWRpbmcYBCABKAIiMgoMUGxheWVySW5zaWRlEhEKCXBs",
-            "YXllcl9pZBgBIAEoCRIPCgdwbG90X2lkGAIgASgFIi8KDFBsYXllckVtb3Rl",
-            "ZBIRCglwbGF5ZXJfaWQYASABKAkSDAoEbmFtZRgCIAEoCSIYCgVFcnJvchIP",
-            "CgdtZXNzYWdlGAEgASgJKm4KDUNvbnRhaW5lcktpbmQSHgoaQ09OVEFJTkVS",
-            "X0tJTkRfVU5TUEVDSUZJRUQQABIbChdDT05UQUlORVJfS0lORF9CQUNLUEFD",
-            "SxABEiAKHENPTlRBSU5FUl9LSU5EX0hPVVNFX1NUT1JBR0UQAiqyAQoPV2Fs",
-            "bGV0RW50cnlLaW5kEiEKHVdBTExFVF9FTlRSWV9LSU5EX1VOU1BFQ0lGSUVE",
-            "EAASJAogV0FMTEVUX0VOVFJZX0tJTkRfU1RBUlRJTkdfRlVORFMQARIeChpX",
-            "QUxMRVRfRU5UUllfS0lORF9QVVJDSEFTRRACEhoKFldBTExFVF9FTlRSWV9L",
-            "SU5EX1NBTEUQAxIaChZXQUxMRVRfRU5UUllfS0lORF9SRU5UEAQqgAEKCUNy",
-            "b3BTdGFnZRIaChZDUk9QX1NUQUdFX1VOU1BFQ0lGSUVEEAASEwoPQ1JPUF9T",
-            "VEFHRV9TRUVEEAESFQoRQ1JPUF9TVEFHRV9TUFJPVVQQAhIWChJDUk9QX1NU",
-            "QUdFX0dST1dJTkcQAxITCg9DUk9QX1NUQUdFX1JJUEUQBEJKWjJnaXRodWIu",
-            "Y29tL2hleWl0c21kci9wb3JjaGxpZ2h0L3NlcnZlci9pbnRlcm5hbC9wYqoC",
-            "E1BvcmNobGlnaHQuUHJvdG9jb2xiBnByb3RvMw=="));
+            "LnBvcmNobGlnaHQudjEuUGxheWVySW5zaWRlSABCBQoDbXNnIlYKBEpvaW4S",
+            "EwoLcGxheWVyX25hbWUYASABKAkSEwoJZGV2X3Rva2VuGAIgASgJSAASFgoM",
+            "c3RlYW1fdGlja2V0GAMgASgJSABCDAoKY3JlZGVudGlhbCJFCglQbGFudFNl",
+            "ZWQSCQoBeBgBIAEoBRIJCgF5GAIgASgFEhEKCWNyb3Bfa2luZBgDIAEoCRIP",
+            "CgdwbG90X2lkGAQgASgFIjAKB0hhcnZlc3QSCQoBeBgBIAEoBRIJCgF5GAIg",
+            "ASgFEg8KB3Bsb3RfaWQYAyABKAUiNwoOUGxhY2VHYXJkZW5Cb3gSDwoHcGxv",
+            "dF9pZBgBIAEoBRIJCgF4GAIgASgFEgkKAXkYAyABKAUiOAoPUGlja1VwR2Fy",
+            "ZGVuQm94Eg8KB3Bsb3RfaWQYASABKAUSCQoBeBgCIAEoBRIJCgF5GAMgASgF",
+            "Ii0KBE1vdmUSCQoBeBgBIAEoAhIJCgF6GAIgASgCEg8KB2hlYWRpbmcYAyAB",
+            "KAIiFQoFRW1vdGUSDAoEbmFtZRgBIAEoCSIdCgpFbnRlckhvdXNlEg8KB3Bs",
+            "b3RfaWQYASABKAUiHQoKTGVhdmVIb3VzZRIPCgdoZWFkaW5nGAEgASgCIlwK",
+            "CE1vdmVJdGVtEg8KB2l0ZW1faWQYASABKAMSEAoIcXVhbnRpdHkYAiABKAMS",
+            "FwoPdG9fY29udGFpbmVyX2lkGAMgASgDEhQKDGludG9faXRlbV9pZBgEIAEo",
+            "AyIgCghTdGFja0FsbBIUCgxjb250YWluZXJfaWQYASABKAMiPQoHQnV5SXRl",
+            "bRIPCgdzaG9wX2lkGAEgASgJEg8KB3R5cGVfaWQYAiABKAkSEAoIcXVhbnRp",
+            "dHkYAyABKAMiPgoIU2VsbEl0ZW0SDwoHc2hvcF9pZBgBIAEoCRIPCgdpdGVt",
+            "X2lkGAIgASgDEhAKCHF1YW50aXR5GAMgASgDIjQKEEdldFdhbGxldEpvdXJu",
+            "YWwSEQoJYmVmb3JlX2lkGAEgASgDEg0KBWxpbWl0GAIgASgFInUKCFNlbmRN",
+            "YWlsEhcKD3RvX2hvdXNlX251bWJlchgBIAEoBRIMCgRib2R5GAIgASgJEiwK",
+            "BWl0ZW1zGAMgAygLMh0ucG9yY2hsaWdodC52MS5NYWlsQXR0YWNobWVudBIU",
+            "Cgx0b19zdHJlZXRfaWQYBCABKAUiMwoOTWFpbEF0dGFjaG1lbnQSDwoHaXRl",
+            "bV9pZBgBIAEoAxIQCghxdWFudGl0eRgCIAEoAyIfCgpPcGVuTGV0dGVyEhEK",
+            "CWxldHRlcl9pZBgBIAEoAyIkCg9UYWtlTGV0dGVySXRlbXMSEQoJbGV0dGVy",
+            "X2lkGAEgASgDIiEKDERlbGV0ZUxldHRlchIRCglsZXR0ZXJfaWQYASABKAMi",
+            "GgoKVXNlTWFpbGJveBIMCgRvcGVuGAEgASgIIswECgdXZWxjb21lEhYKDnNl",
+            "cnZlcl90aW1lX21zGAEgASgDEhEKCXBsYXllcl9pZBgDIAEoCRIUCgxob21l",
+            "X3Bsb3RfaWQYBCABKAUSIgoFcGxvdHMYBiADKAsyEy5wb3JjaGxpZ2h0LnYx",
+            "LlBsb3QSIwoGYm91bmRzGAggASgLMhMucG9yY2hsaWdodC52MS5SZWN0EiYK",
+            "B3BsYXllcnMYCSADKAsyFS5wb3JjaGxpZ2h0LnYxLlBsYXllchIrCgppdGVt",
+            "X3R5cGVzGAogAygLMhcucG9yY2hsaWdodC52MS5JdGVtVHlwZRIsCgpjb250",
+            "YWluZXJzGAsgAygLMhgucG9yY2hsaWdodC52MS5Db250YWluZXISIgoFaXRl",
+            "bXMYDCADKAsyEy5wb3JjaGxpZ2h0LnYxLkl0ZW0SJQoGd2FsbGV0GA0gASgL",
+            "MhUucG9yY2hsaWdodC52MS5XYWxsZXQSIgoFc2hvcHMYDiADKAsyEy5wb3Jj",
+            "aGxpZ2h0LnYxLlNob3ASIwoEbWFpbBgPIAMoCzIVLnBvcmNobGlnaHQudjEu",
+            "TGV0dGVyEgsKA21hcBgQIAEoCRITCgttYXBfdmVyc2lvbhgRIAEoCRImCgdz",
+            "dHJlZXRzGBIgAygLMhUucG9yY2hsaWdodC52MS5TdHJlZXQSKgoJb2JzdGFj",
+            "bGVzGBMgAygLMhcucG9yY2hsaWdodC52MS5PYnN0YWNsZRIYChBjaGFyYWN0",
+            "ZXJfcmFkaXVzGBQgASgCSgQIAhADSgQIBRAGSgQIBxAIImkKCE9ic3RhY2xl",
+            "EgkKAXgYASABKAISCQoBehgCIAEoAhIOCgZyYWRpdXMYAyABKAISEgoKaGFs",
+            "Zl93aWR0aBgEIAEoAhISCgpoYWxmX2RlcHRoGAUgASgCEg8KB2hlYWRpbmcY",
+            "BiABKAIiPAoOT2JzdGFjbGVVcGRhdGUSKgoJb2JzdGFjbGVzGAEgAygLMhcu",
+            "cG9yY2hsaWdodC52MS5PYnN0YWNsZSIiCgZTdHJlZXQSCgoCaWQYASABKAUS",
+            "DAoEbmFtZRgCIAEoCSKCAQoISXRlbVR5cGUSCgoCaWQYASABKAkSDAoEbmFt",
+            "ZRgCIAEoCRIQCgh3ZWlnaHRfZxgEIAEoAxITCgtkZXNjcmlwdGlvbhgFIAEo",
+            "CRIRCglzdGFja2FibGUYBiABKAgSEQoJcGxhY2VhYmxlGAcgASgISgQIAxAE",
+            "Ugl2b2x1bWVfbWwieAoJQ29udGFpbmVyEgoKAmlkGAEgASgDEioKBGtpbmQY",
+            "AiABKA4yHC5wb3JjaGxpZ2h0LnYxLkNvbnRhaW5lcktpbmQSDAoEbmFtZRgD",
+            "IAEoCRISCgpjYXBhY2l0eV9nGAUgASgDSgQIBBAFUgtjYXBhY2l0eV9tbCJL",
+            "CgRJdGVtEgoKAmlkGAEgASgDEg8KB3R5cGVfaWQYAiABKAkSEAoIcXVhbnRp",
+            "dHkYAyABKAMSFAoMY29udGFpbmVyX2lkGAQgASgDIk8KD0ludmVudG9yeVVw",
+            "ZGF0ZRIiCgVpdGVtcxgBIAMoCzITLnBvcmNobGlnaHQudjEuSXRlbRIYChBy",
+            "ZW1vdmVkX2l0ZW1faWRzGAIgAygDIlcKBldhbGxldBIPCgdiYWxhbmNlGAEg",
+            "ASgDEhEKCXJlbnRfb3dlZBgCIAEoAxIUCgxuZXh0X3JlbnRfbXMYAyABKAMS",
+            "EwoLcmVudF9hbW91bnQYBCABKAMi2wEKC1dhbGxldEVudHJ5EgoKAmlkGAEg",
+            "ASgDEg8KB3RpbWVfbXMYAiABKAMSLAoEa2luZBgDIAEoDjIeLnBvcmNobGln",
+            "aHQudjEuV2FsbGV0RW50cnlLaW5kEg4KBmFtb3VudBgEIAEoAxIPCgdiYWxh",
+            "bmNlGAUgASgDEhMKC2Rlc2NyaXB0aW9uGAYgASgJEhQKDGNvdW50ZXJwYXJ0",
+            "eRgHIAEoCRIPCgd0eXBlX2lkGAggASgJEhAKCHF1YW50aXR5GAkgASgDEhIK",
+            "CnVuaXRfcHJpY2UYCiABKAMiYAoMV2FsbGV0VXBkYXRlEiUKBndhbGxldBgB",
+            "IAEoCzIVLnBvcmNobGlnaHQudjEuV2FsbGV0EikKBWVudHJ5GAIgASgLMhou",
+            "cG9yY2hsaWdodC52MS5XYWxsZXRFbnRyeSJdCg1XYWxsZXRKb3VybmFsEisK",
+            "B2VudHJpZXMYASADKAsyGi5wb3JjaGxpZ2h0LnYxLldhbGxldEVudHJ5EgwK",
+            "BG1vcmUYAiABKAgSEQoJYmVmb3JlX2lkGAMgASgDIm8KBFNob3ASCgoCaWQY",
+            "ASABKAkSDAoEbmFtZRgCIAEoCRIJCgF4GAMgASgCEgkKAXoYBCABKAISDQoF",
+            "cmVhY2gYBSABKAISKAoGb2ZmZXJzGAYgAygLMhgucG9yY2hsaWdodC52MS5T",
+            "aG9wT2ZmZXIiQwoJU2hvcE9mZmVyEg8KB3R5cGVfaWQYASABKAkSEgoKc2Vs",
+            "bF9wcmljZRgCIAEoAxIRCglidXlfcHJpY2UYAyABKAMisAEKBkxldHRlchIK",
+            "CgJpZBgBIAEoAxIRCglmcm9tX25hbWUYAiABKAkSFAoMZnJvbV9hZGRyZXNz",
+            "GAMgASgJEgwKBGJvZHkYBCABKAkSEgoKc2VudF9hdF9tcxgFIAEoAxIXCg9k",
+            "ZWxpdmVyZWRfYXRfbXMYBiABKAMSDAoEcmVhZBgHIAEoCBIoCgVpdGVtcxgI",
+            "IAMoCzIZLnBvcmNobGlnaHQudjEuTGV0dGVySXRlbSIvCgpMZXR0ZXJJdGVt",
+            "Eg8KB3R5cGVfaWQYASABKAkSEAoIcXVhbnRpdHkYAiABKAMiYQoKTWFpbFVw",
+            "ZGF0ZRImCgdsZXR0ZXJzGAEgAygLMhUucG9yY2hsaWdodC52MS5MZXR0ZXIS",
+            "GgoScmVtb3ZlZF9sZXR0ZXJfaWRzGAIgAygDEg8KB2Fycml2ZWQYAyABKAgi",
+            "GQoGTm90aWNlEg8KB21lc3NhZ2UYASABKAkiOgoEUmVjdBIJCgF4GAEgASgC",
+            "EgkKAXoYAiABKAISDQoFd2lkdGgYAyABKAISDQoFZGVwdGgYBCABKAIidwoG",
+            "UGxheWVyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSCQoBeBgDIAEoAhIJ",
+            "CgF6GAQgASgCEg8KB2hlYWRpbmcYBSABKAISFAoMaG9tZV9wbG90X2lkGAYg",
+            "ASgFEhYKDmluc2lkZV9wbG90X2lkGAcgASgFIuUCCgRQbG90Eg0KBXdpZHRo",
+            "GAEgASgFEg4KBmhlaWdodBgCIAEoBRIiCgV0aWxlcxgDIAMoCzITLnBvcmNo",
+            "bGlnaHQudjEuVGlsZRIKCgJpZBgEIAEoBRIUCgxob3VzZV9udW1iZXIYBSAB",
+            "KAUSEAoIb3duZXJfaWQYBiABKAkSEgoKb3duZXJfbmFtZRgHIAEoCRIOCgZk",
+            "b29yX3gYDSABKAISDgoGZG9vcl96GA4gASgCEhUKDXN0b3JhZ2VfcmVhY2gY",
+            "DyABKAISFAoMbWFpbF9mbGFnX3VwGBAgASgIEhQKDG1haWxib3hfb3BlbhgR",
+            "IAEoCBIRCglzdHJlZXRfaWQYEiABKAUSEgoKaG91c2Vfc2l6ZRgTIAEoCRIW",
+            "Cg5tYXhfaG91c2Vfc2l6ZRgUIAEoCRISCgpmcm9udF95YXJkGBUgASgFSgQI",
+            "CBAJSgQICRAKSgQIChALSgQICxAMSgQIDBANIlMKBFRpbGUSCQoBeBgBIAEo",
+            "BRIJCgF5GAIgASgFEiEKBGNyb3AYAyABKAsyEy5wb3JjaGxpZ2h0LnYxLkNy",
+            "b3ASEgoKZ2FyZGVuX2JveBgEIAEoCCJoCgRDcm9wEgwKBGtpbmQYASABKAkS",
+            "JwoFc3RhZ2UYAiABKA4yGC5wb3JjaGxpZ2h0LnYxLkNyb3BTdGFnZRIVCg1w",
+            "bGFudGVkX2F0X21zGAMgASgDEhIKCnJpcGVfYXRfbXMYBCABKAMiWAoKVGls",
+            "ZVVwZGF0ZRIWCg5zZXJ2ZXJfdGltZV9tcxgBIAEoAxIhCgR0aWxlGAIgASgL",
+            "MhMucG9yY2hsaWdodC52MS5UaWxlEg8KB3Bsb3RfaWQYAyABKAUiRwoKUGxv",
+            "dFVwZGF0ZRIWCg5zZXJ2ZXJfdGltZV9tcxgBIAEoAxIhCgRwbG90GAIgASgL",
+            "MhMucG9yY2hsaWdodC52MS5QbG90IjUKDFBsYXllckpvaW5lZBIlCgZwbGF5",
+            "ZXIYASABKAsyFS5wb3JjaGxpZ2h0LnYxLlBsYXllciIfCgpQbGF5ZXJMZWZ0",
+            "EhEKCXBsYXllcl9pZBgBIAEoCSJHCgtQbGF5ZXJNb3ZlZBIRCglwbGF5ZXJf",
+            "aWQYASABKAkSCQoBeBgCIAEoAhIJCgF6GAMgASgCEg8KB2hlYWRpbmcYBCAB",
+            "KAIiMgoMUGxheWVySW5zaWRlEhEKCXBsYXllcl9pZBgBIAEoCRIPCgdwbG90",
+            "X2lkGAIgASgFIi8KDFBsYXllckVtb3RlZBIRCglwbGF5ZXJfaWQYASABKAkS",
+            "DAoEbmFtZRgCIAEoCSIYCgVFcnJvchIPCgdtZXNzYWdlGAEgASgJKm4KDUNv",
+            "bnRhaW5lcktpbmQSHgoaQ09OVEFJTkVSX0tJTkRfVU5TUEVDSUZJRUQQABIb",
+            "ChdDT05UQUlORVJfS0lORF9CQUNLUEFDSxABEiAKHENPTlRBSU5FUl9LSU5E",
+            "X0hPVVNFX1NUT1JBR0UQAiqyAQoPV2FsbGV0RW50cnlLaW5kEiEKHVdBTExF",
+            "VF9FTlRSWV9LSU5EX1VOU1BFQ0lGSUVEEAASJAogV0FMTEVUX0VOVFJZX0tJ",
+            "TkRfU1RBUlRJTkdfRlVORFMQARIeChpXQUxMRVRfRU5UUllfS0lORF9QVVJD",
+            "SEFTRRACEhoKFldBTExFVF9FTlRSWV9LSU5EX1NBTEUQAxIaChZXQUxMRVRf",
+            "RU5UUllfS0lORF9SRU5UEAQqgAEKCUNyb3BTdGFnZRIaChZDUk9QX1NUQUdF",
+            "X1VOU1BFQ0lGSUVEEAASEwoPQ1JPUF9TVEFHRV9TRUVEEAESFQoRQ1JPUF9T",
+            "VEFHRV9TUFJPVVQQAhIWChJDUk9QX1NUQUdFX0dST1dJTkcQAxITCg9DUk9Q",
+            "X1NUQUdFX1JJUEUQBEJKWjJnaXRodWIuY29tL2hleWl0c21kci9wb3JjaGxp",
+            "Z2h0L3NlcnZlci9pbnRlcm5hbC9wYqoCE1BvcmNobGlnaHQuUHJvdG9jb2xi",
+            "BnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Porchlight.Protocol.ContainerKind), typeof(global::Porchlight.Protocol.WalletEntryKind), typeof(global::Porchlight.Protocol.CropStage), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ClientMessage), global::Porchlight.Protocol.ClientMessage.Parser, new[]{ "Join", "PlantSeed", "Harvest", "Move", "MoveItem", "StackAll", "BuyItem", "SellItem", "GetWalletJournal", "SendMail", "OpenLetter", "TakeLetterItems", "DeleteLetter", "UseMailbox", "PlaceGardenBox", "PickUpGardenBox", "Emote", "EnterHouse", "LeaveHouse" }, new[]{ "Msg" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.ServerMessage), global::Porchlight.Protocol.ServerMessage.Parser, new[]{ "Welcome", "TileUpdate", "Error", "PlotUpdate", "PlayerJoined", "PlayerLeft", "PlayerMoved", "InventoryUpdate", "WalletUpdate", "WalletJournal", "Notice", "MailUpdate", "PlayerEmoted", "ObstacleUpdate", "PlayerInside" }, new[]{ "Msg" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Join), global::Porchlight.Protocol.Join.Parser, new[]{ "PlayerName", "DevToken" }, new[]{ "Credential" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Join), global::Porchlight.Protocol.Join.Parser, new[]{ "PlayerName", "DevToken", "SteamTicket" }, new[]{ "Credential" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlantSeed), global::Porchlight.Protocol.PlantSeed.Parser, new[]{ "X", "Y", "CropKind", "PlotId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.Harvest), global::Porchlight.Protocol.Harvest.Parser, new[]{ "X", "Y", "PlotId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Porchlight.Protocol.PlaceGardenBox), global::Porchlight.Protocol.PlaceGardenBox.Parser, new[]{ "PlotId", "X", "Y" }, null, null, null, null),
@@ -2490,6 +2491,9 @@ namespace Porchlight.Protocol {
         case CredentialOneofCase.DevToken:
           DevToken = other.DevToken;
           break;
+        case CredentialOneofCase.SteamTicket:
+          SteamTicket = other.SteamTicket;
+          break;
       }
 
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
@@ -2505,7 +2509,9 @@ namespace Porchlight.Protocol {
     public const int PlayerNameFieldNumber = 1;
     private string playerName_ = "";
     /// <summary>
-    /// Display name. The server trims it and may shorten it.
+    /// Display name. The server trims it and may shorten it. With Steam
+    /// sign-in the server uses the player's Steam name instead, and this is
+    /// only a fallback if Steam can't be asked.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2546,11 +2552,43 @@ namespace Porchlight.Protocol {
       }
     }
 
+    /// <summary>Field number for the "steam_ticket" field.</summary>
+    public const int SteamTicketFieldNumber = 3;
+    /// <summary>
+    /// A Steam Web API auth ticket (ISteamUser::GetAuthTicketForWebApi with
+    /// the identity "porchlight"), hex encoded. The server checks it with
+    /// Steam. The first Join from a Steam account creates a player for it.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string SteamTicket {
+      get { return HasSteamTicket ? (string) credential_ : ""; }
+      set {
+        credential_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+        credentialCase_ = CredentialOneofCase.SteamTicket;
+      }
+    }
+    /// <summary>Gets whether the "steam_ticket" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSteamTicket {
+      get { return credentialCase_ == CredentialOneofCase.SteamTicket; }
+    }
+    /// <summary> Clears the value of the oneof if it's currently set to "steam_ticket" </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSteamTicket() {
+      if (HasSteamTicket) {
+        ClearCredential();
+      }
+    }
+
     private object credential_;
     /// <summary>Enum of possible cases for the "credential" oneof.</summary>
     public enum CredentialOneofCase {
       None = 0,
       DevToken = 2,
+      SteamTicket = 3,
     }
     private CredentialOneofCase credentialCase_ = CredentialOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2583,6 +2621,7 @@ namespace Porchlight.Protocol {
       }
       if (PlayerName != other.PlayerName) return false;
       if (DevToken != other.DevToken) return false;
+      if (SteamTicket != other.SteamTicket) return false;
       if (CredentialCase != other.CredentialCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -2593,6 +2632,7 @@ namespace Porchlight.Protocol {
       int hash = 1;
       if (PlayerName.Length != 0) hash ^= PlayerName.GetHashCode();
       if (HasDevToken) hash ^= DevToken.GetHashCode();
+      if (HasSteamTicket) hash ^= SteamTicket.GetHashCode();
       hash ^= (int) credentialCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -2620,6 +2660,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(18);
         output.WriteString(DevToken);
       }
+      if (HasSteamTicket) {
+        output.WriteRawTag(26);
+        output.WriteString(SteamTicket);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2638,6 +2682,10 @@ namespace Porchlight.Protocol {
         output.WriteRawTag(18);
         output.WriteString(DevToken);
       }
+      if (HasSteamTicket) {
+        output.WriteRawTag(26);
+        output.WriteString(SteamTicket);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2653,6 +2701,9 @@ namespace Porchlight.Protocol {
       }
       if (HasDevToken) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(DevToken);
+      }
+      if (HasSteamTicket) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(SteamTicket);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2672,6 +2723,9 @@ namespace Porchlight.Protocol {
       switch (other.CredentialCase) {
         case CredentialOneofCase.DevToken:
           DevToken = other.DevToken;
+          break;
+        case CredentialOneofCase.SteamTicket:
+          SteamTicket = other.SteamTicket;
           break;
       }
 
@@ -2702,6 +2756,10 @@ namespace Porchlight.Protocol {
             DevToken = input.ReadString();
             break;
           }
+          case 26: {
+            SteamTicket = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -2727,6 +2785,10 @@ namespace Porchlight.Protocol {
           }
           case 18: {
             DevToken = input.ReadString();
+            break;
+          }
+          case 26: {
+            SteamTicket = input.ReadString();
             break;
           }
         }

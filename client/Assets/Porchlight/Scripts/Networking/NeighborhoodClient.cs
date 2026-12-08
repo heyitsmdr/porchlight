@@ -8,7 +8,9 @@ namespace Porchlight.Client.Networking
 {
     /// <summary>
     /// Keeps a connection to the neighborhood server, reconnecting when it drops,
-    /// and raises events on the main thread for each message received.
+    /// and raises events on the main thread for each message received. It signs
+    /// in with a fresh Steam ticket on every attempt when it has a
+    /// <see cref="SteamSession"/>, and with the development token otherwise.
     /// </summary>
     public sealed class NeighborhoodClient : MonoBehaviour
     {
@@ -17,6 +19,9 @@ namespace Porchlight.Client.Networking
         [SerializeField] float reconnectDelay = 3f;
 
         string devToken;
+        SteamSession steam;
+        bool waitingForTicket;
+        string ticketError;
 
         ServerConnection connection;
         float nextAttempt;
@@ -38,7 +43,7 @@ namespace Porchlight.Client.Networking
         public event Action<MailUpdate> MailUpdated;
 
         public ConnectionState State => connection?.State ?? ConnectionState.Disconnected;
-        public string LastError => connection?.LastError;
+        public string LastError => connection?.LastError ?? ticketError;
         public string ServerUrl => serverUrl;
         public string PlayerName => playerName;
 
@@ -60,12 +65,21 @@ namespace Porchlight.Client.Networking
         /// <summary>The server's clock, estimated from the last Welcome.</summary>
         public long ServerNowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + clockOffsetMs;
 
-        public void Configure(string url, string name, string token)
+        /// <summary>
+        /// Sets where to connect and how to sign in: with <paramref name="steamSession"/>
+        /// if there is one (the server then uses the Steam name), else with
+        /// <paramref name="token"/>.
+        /// </summary>
+        public void Configure(string url, string name, string token, SteamSession steamSession = null)
         {
             serverUrl = url;
             playerName = name;
             devToken = token;
+            steam = steamSession;
         }
+
+        /// <summary>Whether this client signs in with Steam.</summary>
+        public bool UsesSteam => steam != null;
 
         public void Send(ClientMessage message) => connection?.Send(message);
 
@@ -88,6 +102,10 @@ namespace Porchlight.Client.Networking
                         Bounds = message.Welcome.Bounds;
                         Obstacles = message.Welcome.Obstacles;
                         CharacterRadius = message.Welcome.CharacterRadius;
+                        // The server's copy of the name wins: it cleans it, and
+                        // with Steam it is the Steam name.
+                        foreach (var p in message.Welcome.Players)
+                            if (p.Id == PlayerId && !string.IsNullOrEmpty(p.Name)) playerName = p.Name;
                         WelcomeReceived?.Invoke(message.Welcome);
                         break;
                     case ServerMessage.MsgOneofCase.ObstacleUpdate:
@@ -142,9 +160,35 @@ namespace Porchlight.Client.Networking
             if (connection != null && connection.LastError != null)
                 Debug.Log($"Disconnected from {serverUrl}: {connection.LastError}. Retrying.");
             connection?.Dispose();
+            connection = null;
             nextAttempt = Time.unscaledTime + reconnectDelay;
+            if (steam == null)
+            {
+                Open(new Join { PlayerName = playerName, DevToken = devToken });
+                return;
+            }
+
+            // Steam answers on a later frame; until then there is no connection.
+            if (waitingForTicket) return;
+            waitingForTicket = true;
+            steam.RequestTicket(ticket =>
+            {
+                waitingForTicket = false;
+                if (this == null) return;
+                if (ticket == null)
+                {
+                    ticketError = "Steam didn't give a sign-in ticket";
+                    return;
+                }
+                ticketError = null;
+                Open(new Join { PlayerName = playerName, SteamTicket = ticket });
+            });
+        }
+
+        void Open(Join join)
+        {
             connection = new ServerConnection();
-            _ = connection.ConnectAsync(new Uri(serverUrl), new Join { PlayerName = playerName, DevToken = devToken });
+            _ = connection.ConnectAsync(new Uri(serverUrl), join);
         }
 
         void OnDestroy()

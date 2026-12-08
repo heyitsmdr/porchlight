@@ -1317,7 +1317,7 @@
     margin-bottom: 30px;
 }
 
-/* The name field above Enter. */
+/* Who the player is signed in as, above Enter: avatar, caption and name. */
 .pl-root .pl-menu__label {
     font-size: 12px;
     -unity-font-style: bold;
@@ -1327,16 +1327,63 @@
     letter-spacing: 1px;
 }
 
-.pl-root .pl-menu__name {
+.pl-root .pl-menu__profile {
+    flex-direction: row;
+    align-items: center;
     margin: 0 0 18px 0;
+    padding: 8px;
+    border-radius: 16px;
+    background-color: rgba(20, 13, 32, 0.55);
+    border-width: 1px;
+    border-color: rgba(255, 230, 189, 0.12);
 }
 
-.pl-root .pl-menu__name .unity-base-text-field__input {
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 13px;
-    font-size: 17px;
+.pl-root .pl-menu__avatar {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    border-width: 2px;
+    border-color: rgba(255, 230, 189, 0.85);
+    background-color: #4A3760;
+    -unity-background-scale-mode: scale-and-crop;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.pl-root .pl-menu__avatar-initial {
+    font-size: 26px;
     -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
+    color: #FFE6BD;
+    -unity-text-align: middle-center;
+}
+
+.pl-root .pl-menu__avatar--image .pl-menu__avatar-initial {
+    display: none;
+}
+
+.pl-root .pl-menu__profile-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: 12px;
+    overflow: hidden;
+}
+
+.pl-root .pl-menu__profile-caption {
+    font-size: 10px;
+    margin: 0 0 1px 0;
+}
+
+.pl-root .pl-menu__profile-name {
+    font-size: 20px;
+    -unity-font-definition: url("../../Fonts/Baloo2-ExtraBold SDF.asset");
+    color: #FFE6BD;
+    text-shadow: 0 1px 3px rgba(12, 8, 20, 0.9);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    margin: -4px 0 -4px 0;
 }
 
 .pl-root .pl-menu__btn {

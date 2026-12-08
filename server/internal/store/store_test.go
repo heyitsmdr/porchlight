@@ -40,6 +40,28 @@ func TestDevSignIn(t *testing.T) {
 	}
 }
 
+func TestSteamSignIn(t *testing.T) {
+	ctx := context.Background()
+	s, _ := openTest(t)
+
+	a, err := s.SteamSignIn(ctx, "76561197960287930", "Alice")
+	if err != nil || a.ID == "" || a.Name != "Alice" {
+		t.Fatalf("first sign-in: %v, %v", a, err)
+	}
+	again, err := s.SteamSignIn(ctx, "76561197960287930", "Alice B")
+	if err != nil || again.ID != a.ID || again.Name != "Alice B" {
+		t.Fatalf("same Steam ID should reach the same account with the new name: %v, %v", again, err)
+	}
+	b, err := s.SteamSignIn(ctx, "76561197960287931", "Bob")
+	if err != nil || b.ID == a.ID {
+		t.Fatalf("a different Steam ID should get a new account: %v, %v", b, err)
+	}
+	dev, err := s.DevSignIn(ctx, "76561197960287930", "Mallory")
+	if err != nil || dev.ID == a.ID {
+		t.Fatalf("a dev token equal to a Steam ID must not reach the Steam account: %v, %v", dev, err)
+	}
+}
+
 func TestNeighborhoodRoundTrip(t *testing.T) {
 	ctx := context.Background()
 	s, path := openTest(t)

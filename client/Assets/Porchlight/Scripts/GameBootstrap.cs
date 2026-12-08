@@ -17,7 +17,10 @@ namespace Porchlight.Client
     /// connects to the server and builds the player, UI and views in code.
     /// The neighborhood itself is a map scene that NeighborhoodView loads
     /// once the server says which map to use. <c>-skip-menu</c> on the
-    /// command line goes straight into the game.
+    /// command line goes straight into the game. With Steam running, the
+    /// player is signed in with Steam and their name is their Steam name;
+    /// otherwise they sign in with a development identity, named by
+    /// <c>-name</c>.
     /// </summary>
     public sealed class GameBootstrap : MonoBehaviour
     {
@@ -27,6 +30,7 @@ namespace Porchlight.Client
         [SerializeField] string profile = "default";
 
         TimeOfDay timeOfDay;
+        SteamSession steam;
 
         void Awake()
         {
@@ -43,8 +47,9 @@ namespace Porchlight.Client
             }
             timeOfDay = gameObject.AddComponent<TimeOfDay>();
             timeOfDay.Bind(cam);
+            steam = SteamSession.TryStart(gameObject);
 
-            if (SkipMenu())
+            if (DevIdentity.HasFlag("-skip-menu"))
             {
                 StartGame(cam);
                 return;
@@ -53,34 +58,28 @@ namespace Porchlight.Client
             // The menu is a porch at night; T does nothing until the game starts.
             timeOfDay.SetHour(22f, instant: true);
             timeOfDay.enabled = false;
-            var who = Profile;
-            MainMenu.Show(gameObject, cam, DevIdentity.CommandLine("-name") ?? DevIdentity.SavedName(who), name =>
+            MainMenu.Show(gameObject, cam, PlayerName, steam, () =>
             {
                 timeOfDay.enabled = true;
                 timeOfDay.Set(TimeOfDay.Phase.Day, instant: true);
-                DevIdentity.SaveName(who, name);
-                StartGame(cam, name);
+                StartGame(cam);
             });
-        }
-
-        static bool SkipMenu()
-        {
-            foreach (var arg in System.Environment.GetCommandLineArgs())
-                if (string.Equals(arg, "-skip-menu", System.StringComparison.OrdinalIgnoreCase)) return true;
-            return false;
         }
 
         string Profile => DevIdentity.CommandLine("-profile") ?? profile;
 
-        // The name comes from the main menu; without it, from -name, the
-        // profile's saved name, then the Inspector's default.
-        void StartGame(Camera cam, string pickedName = null)
+        // With Steam the name is the Steam name (the server looks it up
+        // itself and uses this only as a fallback). Otherwise it is -name,
+        // then the name the profile last picked on the old menu, then the
+        // Inspector's default.
+        string PlayerName => steam != null ? steam.PersonaName
+            : DevIdentity.CommandLine("-name") ?? DevIdentity.SavedName(Profile) ?? playerName;
+
+        void StartGame(Camera cam)
         {
             var url = DevIdentity.CommandLine("-server") ?? serverUrl;
-            var who = Profile;
-            var name = pickedName ?? DevIdentity.CommandLine("-name") ?? DevIdentity.SavedName(who) ?? playerName;
             var client = gameObject.AddComponent<NeighborhoodClient>();
-            client.Configure(url, name, DevIdentity.Token(who));
+            client.Configure(url, PlayerName, DevIdentity.Token(Profile), steam);
 
             var gestures = gameObject.AddComponent<PointerGestures>();
 

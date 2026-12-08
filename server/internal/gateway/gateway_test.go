@@ -61,7 +61,7 @@ func startServer(t *testing.T, dbPath string) *server {
 	}
 	done := make(chan struct{})
 	go func() { n.Run(ctx); close(done) }()
-	srv := httptest.NewServer(Handler(n, auth.Dev{Accounts: db}, quiet))
+	srv := httptest.NewServer(Handler(n, auth.Service{Accounts: db, AllowDev: true}, quiet))
 	return &server{
 		url: "ws" + strings.TrimPrefix(srv.URL, "http"),
 		stop: func() {

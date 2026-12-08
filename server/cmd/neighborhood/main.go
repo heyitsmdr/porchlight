@@ -1,6 +1,8 @@
 // Command neighborhood runs a single neighborhood server for local
 // development. State is kept in a SQLite database and survives restarts.
-// Players sign in with development tokens, so don't expose it publicly.
+// Players sign in with Steam when the server has a Steam Web API key
+// (STEAM_WEB_API_KEY), and with development tokens unless -dev-signin=false.
+// Development tokens prove nothing, so don't expose it publicly with them on.
 package main
 
 import (
@@ -32,10 +34,18 @@ func main() {
 	rent := flag.Int64("rent", 20, "coins charged per rent period")
 	rentEvery := flag.Duration("rent-every", 10*time.Minute, "how often rent is charged")
 	mailDelay := flag.Duration("mail", time.Minute, "how long a letter takes to arrive")
+	devSignIn := flag.Bool("dev-signin", true, "let players sign in with development tokens (local development only)")
+	steamAppID := flag.String("steam-app-id", "2960740", "Steam app ID that sign-in tickets must be for")
 	flag.Parse()
 
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	if err := run(*addr, *dbPath, *mapsDir, *mapName, *grow, sim.Config{
+	signIn := auth.Service{AllowDev: *devSignIn, Log: log}
+	// The key is a secret, so it comes from the environment, not a flag
+	// that would show in the process list.
+	if key := os.Getenv("STEAM_WEB_API_KEY"); key != "" {
+		signIn.Steam = &auth.Steam{AppID: *steamAppID, Key: key}
+	}
+	if err := run(*addr, *dbPath, *mapsDir, *mapName, *grow, signIn, sim.Config{
 		ID:         *id,
 		Tick:       *tick,
 		SaveEvery:  *saveEvery,
@@ -49,7 +59,7 @@ func main() {
 	}
 }
 
-func run(addr, dbPath, mapsDir, mapName string, grow time.Duration, cfg sim.Config, log *slog.Logger) error {
+func run(addr, dbPath, mapsDir, mapName string, grow time.Duration, signIn auth.Service, cfg sim.Config, log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
@@ -97,7 +107,8 @@ func run(addr, dbPath, mapsDir, mapName string, grow time.Duration, cfg sim.Conf
 	defer func() { <-simDone }()
 
 	mux := http.NewServeMux()
-	mux.Handle("/ws", gateway.Handler(n, auth.Dev{Accounts: db}, log))
+	signIn.Accounts = db
+	mux.Handle("/ws", gateway.Handler(n, signIn, log))
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 
 	go func() {
@@ -107,7 +118,8 @@ func run(addr, dbPath, mapsDir, mapName string, grow time.Duration, cfg sim.Conf
 		srv.Shutdown(shutdownCtx)
 	}()
 
-	log.Info("neighborhood server listening", "addr", "ws://"+addr+"/ws", "db", dbPath, "tick", cfg.Tick, "grow", grow, "rent", cfg.RentAmount, "rent_every", cfg.RentEvery, "mail", cfg.MailDelay)
+	log.Info("neighborhood server listening", "addr", "ws://"+addr+"/ws", "db", dbPath, "tick", cfg.Tick, "grow", grow, "rent", cfg.RentAmount, "rent_every", cfg.RentEvery, "mail", cfg.MailDelay,
+		"steam_signin", signIn.Steam != nil, "dev_signin", signIn.AllowDev)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		stop()
 		return err

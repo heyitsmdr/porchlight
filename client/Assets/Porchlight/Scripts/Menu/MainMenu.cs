@@ -10,11 +10,11 @@ using UnityEngine.UIElements;
 namespace Porchlight.Client.Menu
 {
     /// <summary>
-    /// The main menu, shown before the game connects: the title, a field for
-    /// the player's name, and three buttons over the porch in the <c>MainMenu</c> scene, which it loads
+    /// The main menu, shown before the game connects: the title, who the
+    /// player is signed in as (their Steam name and avatar, or their
+    /// development name), and three buttons over the porch in the <c>MainMenu</c> scene, which it loads
     /// additively. Enter fades to dark, unloads the scene, removes the menu,
-    /// and calls back with the name to start the game. Enter waits for a
-    /// name; the game remembers it for next time. Settings
+    /// and calls back to start the game. Settings
     /// is greyed out until there is a settings window. Exit quits (or
     /// leaves Play mode in the Editor). Return also enters. The title
     /// theme loops quietly underneath and fades out with the menu.
@@ -31,22 +31,25 @@ namespace Porchlight.Client.Menu
         PorchScene porch;
         VisualElement root, fade;
         Button enter;
-        TextField nameField;
-        string initialName;
-        Action<string> onEnter;
+        VisualElement avatar;
+        string playerName;
+        SteamSession steam;
+        Action onEnter;
         AudioSource music;
         float leaving = -1f;   // seconds since Enter was pressed, or -1
 
         /// <summary>
-        /// Shows the menu with <paramref name="name"/> (or nothing) in the name
-        /// field. <paramref name="enterGame"/> runs once, behind the fade, with
-        /// the name, when the player presses Enter.
+        /// Shows the menu, signed in as <paramref name="name"/>: through
+        /// <paramref name="steamSession"/>, whose avatar it shows, or with a
+        /// development identity when that is null. <paramref name="enterGame"/>
+        /// runs once, behind the fade, when the player presses Enter.
         /// </summary>
-        public static MainMenu Show(GameObject host, Camera camera, string name, Action<string> enterGame)
+        public static MainMenu Show(GameObject host, Camera camera, string name, SteamSession steamSession, Action enterGame)
         {
             var menu = host.AddComponent<MainMenu>();
             menu.onEnter = enterGame;
-            menu.initialName = name ?? "";
+            menu.playerName = name ?? "";
+            menu.steam = steamSession;
             menu.view = camera;
             menu.StartCoroutine(menu.Open());
             return menu;
@@ -82,18 +85,9 @@ namespace Porchlight.Client.Menu
             tagline.AddToClassList("pl-menu__tagline");
             column.Add(tagline);
 
-            var nameLabel = new Label("YOUR NAME");
-            nameLabel.AddToClassList("pl-menu__label");
-            column.Add(nameLabel);
-            nameField = new TextField { maxLength = DevIdentity.MaxNameLength, value = initialName };
-            nameField.AddToClassList("pl-field");
-            nameField.AddToClassList("pl-menu__name");
-            nameField.textEdition.placeholder = "Pick a name";
-            nameField.RegisterValueChangedCallback(_ => enter.SetEnabled(PickedName.Length > 0));
-            column.Add(nameField);
+            column.Add(BuildProfile());
 
             enter = MenuButton(column, "Enter", Enter, primary: true);
-            enter.SetEnabled(PickedName.Length > 0);
             var settings = MenuButton(column, "Settings", null);
             settings.SetEnabled(false);
             settings.tooltip = "Coming later";
@@ -111,12 +105,53 @@ namespace Porchlight.Client.Menu
             fade.AddToClassList("pl-menu-fade--clear");
             UiRoot.OverlayLayer.Add(fade);
 
-            // A returning player can just press Enter; a new one starts typing.
-            enter.schedule.Execute(() =>
+            enter.schedule.Execute(() => enter.Focus()).StartingIn(60);
+        }
+
+        // Who the player is signed in as: avatar, then a small caption over
+        // their name. Without an avatar (yet), the first letter of the name.
+        VisualElement BuildProfile()
+        {
+            var profile = new VisualElement();
+            profile.AddToClassList("pl-menu__profile");
+            if (steam != null) profile.tooltip = "Your Steam name and avatar. Change them in Steam.";
+
+            avatar = new VisualElement();
+            avatar.AddToClassList("pl-menu__avatar");
+            var initial = new Label(playerName.Length > 0 ? playerName.Substring(0, 1).ToUpperInvariant() : "?");
+            initial.AddToClassList("pl-menu__avatar-initial");
+            avatar.Add(initial);
+            profile.Add(avatar);
+
+            var text = new VisualElement();
+            text.AddToClassList("pl-menu__profile-text");
+            var caption = new Label(steam != null ? "SIGNED IN WITH STEAM" : "DEVELOPMENT SIGN-IN");
+            caption.AddToClassList("pl-menu__label");
+            caption.AddToClassList("pl-menu__profile-caption");
+            text.Add(caption);
+            var name = new Label(playerName);
+            name.AddToClassList("pl-menu__profile-name");
+            text.Add(name);
+            profile.Add(text);
+
+            if (steam != null)
             {
-                if (PickedName.Length > 0) enter.Focus();
-                else nameField.Focus();
-            }).StartingIn(60);
+                if (steam.Avatar != null) ShowAvatar();
+                else steam.AvatarLoaded += ShowAvatar;
+            }
+            return profile;
+        }
+
+        void ShowAvatar()
+        {
+            if (avatar == null || steam == null || steam.Avatar == null) return;
+            avatar.style.backgroundImage = new StyleBackground(steam.Avatar);
+            avatar.AddToClassList("pl-menu__avatar--image");
+        }
+
+        void OnDestroy()
+        {
+            if (steam != null) steam.AvatarLoaded -= ShowAvatar;
         }
 
         // The title theme, looped quietly under the menu.
@@ -162,7 +197,7 @@ namespace Porchlight.Client.Menu
             if (scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
             if (music != null) Destroy(music);
             root.RemoveFromHierarchy();
-            onEnter?.Invoke(PickedName);
+            onEnter?.Invoke();
             onEnter = null;
             // Lift the dark once the game has had a frame to build.
             fade.schedule.Execute(() => fade.AddToClassList("pl-menu-fade--clear")).StartingIn(100);
@@ -171,16 +206,9 @@ namespace Porchlight.Client.Menu
             enabled = false;
         }
 
-        string PickedName => (nameField?.value ?? "").Trim();
-
         void Enter()
         {
             if (leaving >= 0f || root == null) return;
-            if (PickedName.Length == 0)
-            {
-                nameField.Focus();
-                return;
-            }
             leaving = 0f;
             root.AddToClassList("pl-menu--leaving");
             root.SetEnabled(false);

@@ -1,6 +1,6 @@
 # Porchlight — Design Document
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 > This file is the source of truth for Porchlight's design. An earlier online draft exists but is no longer maintained.
 
@@ -469,7 +469,9 @@ Each player has one character, seen by the whole street. Players change how it l
 - Characters are animated. The first animations are standing (a slow breath), walking and jumping. More come later for in-game actions, so animations are built to be added one at a time.
 - Players change their character's look from the House window, while inside their house. For now it shows the default look and a Customize button that isn't working yet.
 - Every character has a name, shown to the whole street. Your own name is in the top left of the screen. Other players have their name floating over their head, and townsfolk and shops have theirs in a warm yellow so they can be told apart from players. Names stay the same size at any zoom and fade out in the distance.
-- For now players type their name on the main menu, above Enter. Enter waits until there is one, and the game remembers it for next time. Once players sign in with Steam, the name is their Steam name instead.
+- Players signed in with Steam are named after their Steam display name, like other Steam games. It can only be changed in Steam. The game picks up a new Steam name the next time they sign in.
+- The main menu has no name field. Above Enter it shows who you are signed in as: your Steam avatar and name, under "Signed in with Steam". Until the avatar arrives, or without Steam, the first letter of the name stands in for it.
+- Without Steam (local development), the name comes from the command line, and the menu says "Development sign-in".
 - The front door of every lived-in house has a brass plaque with the owner's name on it. A vacant house has none.
 
 **Proposed**
@@ -513,7 +515,7 @@ The UI is a set of windows over the world, built from shared parts so each new s
 - Selected objects in the world get corner brackets and a label.
 - Context menus mark the double-click action.
 - Glance mode reuses the same parts at a smaller size: a header bar, a small view of the street, and the feed.
-- The game opens on a main menu over a small porch at night (its own scene, so it can be edited in the Unity Editor), lit by one porch lantern, with moths around the lamp and fireflies in the yard. Every so often the lantern stutters for half a second, with a faint buzz and soft ticks. The sound is made in code until the game has recorded sound effects. A slow, instrumental lo-fi track plays quietly underneath (electric piano, muted guitar, upright bass, brushed drums, crickets), made with Suno. It fades in as the menu opens and out on Enter. The title, a name field and the buttons sit on the left: Enter, Settings (greyed out until there is a settings window) and Exit. Enter walks the camera toward the door as the screen fades, then the game connects and starts.
+- The game opens on a main menu over a small porch at night (its own scene, so it can be edited in the Unity Editor), lit by one porch lantern, with moths around the lamp and fireflies in the yard. Every so often the lantern stutters for half a second, with a faint buzz and soft ticks. The sound is made in code until the game has recorded sound effects. A slow, instrumental lo-fi track plays quietly underneath (electric piano, muted guitar, upright bass, brushed drums, crickets), made with Suno. It fades in as the menu opens and out on Enter. The title, who you are signed in as and the buttons sit on the left: Enter, Settings (greyed out until there is a settings window) and Exit. Enter walks the camera toward the door as the screen fades, then the game connects and starts.
 - The main menu porch can be dressed for the season. For Christmas it has pine garland with red bows along the railing, twinkling coloured lights around the window, and a wreath on the door. The decorations sit in one group in the scene, so they can be switched off after the holidays and back on next year.
 - Moving the pointer onto anything clickable (buttons, list rows, the rail, the wallet pill), on the main menu or in the game, plays a small, soft "bloop". Clicking it plays a rounder, louder bloop. Both vary slightly in pitch each time. Disabled things stay silent. Like the lantern, the sounds are made in code for now.
 
@@ -541,14 +543,15 @@ Unity builds the game client for PC, and the world simulation runs on servers th
 - Power, water, the economy, mail, rent and votes run as one persistent simulation on the server, not inside Unity.
 - The server is written in Go. The simulation ticks slowly and has no twitchy combat, so it needs no game engine, and owning the backend keeps the game independent of Unity's own hosting services.
 - The world is saved to a database, so plots, crops and where players stand survive server restarts. SQLite for now.
-- Players sign in with a development identity for now, which is enough to tell players apart while prototyping.
+- Players sign in with Steam. Starting the game with Steam running signs you in and loads your profile; there is no separate account or password. Your Steam account is your Porchlight account.
+- Without Steam, for local development, players sign in with a development identity instead.
 - The game is distributed on Steam, Windows first. Every night the latest Windows client is built and uploaded to a private Steam branch for testing.
 
 **Proposed**
 
 - One server process hosts many neighborhoods, each running independently, rather than one process per neighborhood.
 - The database moves to PostgreSQL later.
-- Real sign-in is a username and password, Steam, or both.
+- A username and password sign-in, alongside Steam, for players not on Steam.
 - Glance mode turns on Unity's Run In Background setting, lowers the frame rate to save GPU, and uses a few Windows API calls to stay on top.
 
 ## Open questions and next steps

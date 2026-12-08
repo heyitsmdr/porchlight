@@ -836,14 +836,17 @@ func (*ServerMessage_PlayerInside) isServerMessage_Msg() {}
 // neighborhood. The server replies with Welcome, or with Error and closes.
 type Join struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Display name. The server trims it and may shorten it.
+	// Display name. The server trims it and may shorten it. With Steam
+	// sign-in the server uses the player's Steam name instead, and this is
+	// only a fallback if Steam can't be asked.
 	PlayerName string `protobuf:"bytes,1,opt,name=player_name,json=playerName,proto3" json:"player_name,omitempty"`
-	// How the player proves who they are. Password and Steam sign-in will be
-	// added here as new cases.
+	// How the player proves who they are. Password sign-in may be added here
+	// as a new case.
 	//
 	// Types that are valid to be assigned to Credential:
 	//
 	//	*Join_DevToken
+	//	*Join_SteamTicket
 	Credential    isJoin_Credential `protobuf_oneof:"credential"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -902,6 +905,15 @@ func (x *Join) GetDevToken() string {
 	return ""
 }
 
+func (x *Join) GetSteamTicket() string {
+	if x != nil {
+		if x, ok := x.Credential.(*Join_SteamTicket); ok {
+			return x.SteamTicket
+		}
+	}
+	return ""
+}
+
 type isJoin_Credential interface {
 	isJoin_Credential()
 }
@@ -912,7 +924,16 @@ type Join_DevToken struct {
 	DevToken string `protobuf:"bytes,2,opt,name=dev_token,json=devToken,proto3,oneof"`
 }
 
+type Join_SteamTicket struct {
+	// A Steam Web API auth ticket (ISteamUser::GetAuthTicketForWebApi with
+	// the identity "porchlight"), hex encoded. The server checks it with
+	// Steam. The first Join from a Steam account creates a player for it.
+	SteamTicket string `protobuf:"bytes,3,opt,name=steam_ticket,json=steamTicket,proto3,oneof"`
+}
+
 func (*Join_DevToken) isJoin_Credential() {}
+
+func (*Join_SteamTicket) isJoin_Credential() {}
 
 // Plant and harvest are only allowed on the player's own plot. Planting uses
 // one seed of the crop's kind from the player's backpack, and harvesting puts
@@ -4337,11 +4358,12 @@ const file_porchlight_v1_messages_proto_rawDesc = "" +
 	"\rplayer_emoted\x18\r \x01(\v2\x1b.porchlight.v1.PlayerEmotedH\x00R\fplayerEmoted\x12H\n" +
 	"\x0fobstacle_update\x18\x0e \x01(\v2\x1d.porchlight.v1.ObstacleUpdateH\x00R\x0eobstacleUpdate\x12B\n" +
 	"\rplayer_inside\x18\x0f \x01(\v2\x1b.porchlight.v1.PlayerInsideH\x00R\fplayerInsideB\x05\n" +
-	"\x03msg\"T\n" +
+	"\x03msg\"y\n" +
 	"\x04Join\x12\x1f\n" +
 	"\vplayer_name\x18\x01 \x01(\tR\n" +
 	"playerName\x12\x1d\n" +
-	"\tdev_token\x18\x02 \x01(\tH\x00R\bdevTokenB\f\n" +
+	"\tdev_token\x18\x02 \x01(\tH\x00R\bdevToken\x12#\n" +
+	"\fsteam_ticket\x18\x03 \x01(\tH\x00R\vsteamTicketB\f\n" +
 	"\n" +
 	"credential\"]\n" +
 	"\tPlantSeed\x12\f\n" +
@@ -4810,6 +4832,7 @@ func file_porchlight_v1_messages_proto_init() {
 	}
 	file_porchlight_v1_messages_proto_msgTypes[2].OneofWrappers = []any{
 		(*Join_DevToken)(nil),
+		(*Join_SteamTicket)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

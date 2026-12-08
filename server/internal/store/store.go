@@ -198,6 +198,12 @@ var migrations = [][]string{
 		// so a player who signs out inside signs back in inside.
 		`ALTER TABLE residents ADD COLUMN inside_plot INTEGER NOT NULL DEFAULT 0`,
 	},
+	9: {
+		// Steam sign-in: the player's 64-bit Steam ID, in decimal. NULL for
+		// development accounts.
+		`ALTER TABLE players ADD COLUMN steam_id TEXT`,
+		`CREATE UNIQUE INDEX players_steam_id ON players (steam_id)`,
+	},
 }
 
 func (s *Store) migrate(ctx context.Context) error {

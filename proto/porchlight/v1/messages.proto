@@ -62,15 +62,22 @@ message ServerMessage {
 // First message on a connection. It signs the player in and joins their
 // neighborhood. The server replies with Welcome, or with Error and closes.
 message Join {
-  // Display name. The server trims it and may shorten it.
+  // Display name. The server trims it and may shorten it. With Steam
+  // sign-in the server uses the player's Steam name instead, and this is
+  // only a fallback if Steam can't be asked.
   string player_name = 1;
 
-  // How the player proves who they are. Password and Steam sign-in will be
-  // added here as new cases.
+  // How the player proves who they are. Password sign-in may be added here
+  // as a new case.
   oneof credential {
     // Development only: a random secret the client generates once and keeps.
     // The first Join with a new token creates an account for it.
     string dev_token = 2;
+
+    // A Steam Web API auth ticket (ISteamUser::GetAuthTicketForWebApi with
+    // the identity "porchlight"), hex encoded. The server checks it with
+    // Steam. The first Join from a Steam account creates a player for it.
+    string steam_ticket = 3;
   }
 }
 
