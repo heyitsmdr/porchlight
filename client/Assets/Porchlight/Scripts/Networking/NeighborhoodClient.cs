@@ -22,6 +22,8 @@ namespace Porchlight.Client.Networking
         SteamSession steam;
         bool waitingForTicket;
         string ticketError;
+        bool holding;
+        readonly Queue<ServerMessage> held = new Queue<ServerMessage>();
 
         ServerConnection connection;
         float nextAttempt;
@@ -41,6 +43,9 @@ namespace Porchlight.Client.Networking
         public event Action<WalletJournal> WalletJournalReceived;
         public event Action<string> NoticeReceived;
         public event Action<MailUpdate> MailUpdated;
+
+        /// <summary>Raised while holding, when the server accepts sign-in (its Welcome arrives).</summary>
+        public event Action SignedIn;
 
         public ConnectionState State => connection?.State ?? ConnectionState.Disconnected;
         public string LastError => connection?.LastError ?? ticketError;
@@ -83,6 +88,21 @@ namespace Porchlight.Client.Networking
 
         public void Send(ClientMessage message) => connection?.Send(message);
 
+        /// <summary>
+        /// Holds back what the server sends, apart from errors, until
+        /// <see cref="Release"/>, so the main menu can wait for sign-in
+        /// before the views exist. <see cref="SignedIn"/> still fires when
+        /// the Welcome arrives. Set before the first Update.
+        /// </summary>
+        public void HoldUntilReleased() => holding = true;
+
+        /// <summary>Delivers everything held back, in order, and stops holding.</summary>
+        public void Release()
+        {
+            holding = false;
+            while (held.Count > 0) Dispatch(held.Dequeue());
+        }
+
         void Update()
         {
             if (connection == null || connection.State == ConnectionState.Disconnected)
@@ -93,65 +113,92 @@ namespace Porchlight.Client.Networking
 
             while (connection.TryReceive(out var message))
             {
-                switch (message.MsgCase)
-                {
-                    case ServerMessage.MsgOneofCase.Welcome:
-                        clockOffsetMs = message.Welcome.ServerTimeMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                        PlayerId = message.Welcome.PlayerId;
-                        HomePlotId = message.Welcome.HomePlotId;
-                        Bounds = message.Welcome.Bounds;
-                        Obstacles = message.Welcome.Obstacles;
-                        CharacterRadius = message.Welcome.CharacterRadius;
-                        // The server's copy of the name wins: it cleans it, and
-                        // with Steam it is the Steam name.
-                        foreach (var p in message.Welcome.Players)
-                            if (p.Id == PlayerId && !string.IsNullOrEmpty(p.Name)) playerName = p.Name;
-                        WelcomeReceived?.Invoke(message.Welcome);
-                        break;
-                    case ServerMessage.MsgOneofCase.ObstacleUpdate:
-                        Obstacles = message.ObstacleUpdate.Obstacles;
-                        break;
-                    case ServerMessage.MsgOneofCase.TileUpdate:
-                        TileUpdated?.Invoke(message.TileUpdate);
-                        break;
-                    case ServerMessage.MsgOneofCase.PlotUpdate:
-                        PlotUpdated?.Invoke(message.PlotUpdate);
-                        break;
-                    case ServerMessage.MsgOneofCase.PlayerJoined:
-                        PlayerJoined?.Invoke(message.PlayerJoined.Player);
-                        break;
-                    case ServerMessage.MsgOneofCase.PlayerLeft:
-                        PlayerLeft?.Invoke(message.PlayerLeft.PlayerId);
-                        break;
-                    case ServerMessage.MsgOneofCase.PlayerMoved:
-                        PlayerMoved?.Invoke(message.PlayerMoved);
-                        break;
-                    case ServerMessage.MsgOneofCase.PlayerEmoted:
-                        PlayerEmoted?.Invoke(message.PlayerEmoted);
-                        break;
-                    case ServerMessage.MsgOneofCase.PlayerInside:
-                        PlayerInside?.Invoke(message.PlayerInside);
-                        break;
-                    case ServerMessage.MsgOneofCase.InventoryUpdate:
-                        InventoryUpdated?.Invoke(message.InventoryUpdate);
-                        break;
-                    case ServerMessage.MsgOneofCase.WalletUpdate:
-                        WalletUpdated?.Invoke(message.WalletUpdate);
-                        break;
-                    case ServerMessage.MsgOneofCase.WalletJournal:
-                        WalletJournalReceived?.Invoke(message.WalletJournal);
-                        break;
-                    case ServerMessage.MsgOneofCase.MailUpdate:
-                        MailUpdated?.Invoke(message.MailUpdate);
-                        break;
-                    case ServerMessage.MsgOneofCase.Notice:
-                        NoticeReceived?.Invoke(message.Notice.Message);
-                        break;
-                    case ServerMessage.MsgOneofCase.Error:
-                        Debug.LogWarning($"Server: {message.Error.Message}");
-                        ErrorReceived?.Invoke(message.Error.Message);
-                        break;
-                }
+                if (holding) Hold(message);
+                else Dispatch(message);
+            }
+        }
+
+        // While holding, sign-in's outcome is reported straight away and
+        // everything else waits for Release.
+        void Hold(ServerMessage message)
+        {
+            switch (message.MsgCase)
+            {
+                case ServerMessage.MsgOneofCase.Error:
+                    Debug.LogWarning($"Server: {message.Error.Message}");
+                    ErrorReceived?.Invoke(message.Error.Message);
+                    return;
+                case ServerMessage.MsgOneofCase.Welcome:
+                    held.Clear(); // a reconnect starts over
+                    held.Enqueue(message);
+                    SignedIn?.Invoke();
+                    return;
+                default:
+                    held.Enqueue(message);
+                    return;
+            }
+        }
+
+        void Dispatch(ServerMessage message)
+        {
+            switch (message.MsgCase)
+            {
+                case ServerMessage.MsgOneofCase.Welcome:
+                    clockOffsetMs = message.Welcome.ServerTimeMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    PlayerId = message.Welcome.PlayerId;
+                    HomePlotId = message.Welcome.HomePlotId;
+                    Bounds = message.Welcome.Bounds;
+                    Obstacles = message.Welcome.Obstacles;
+                    CharacterRadius = message.Welcome.CharacterRadius;
+                    // The server's copy of the name wins: it cleans it, and
+                    // with Steam it is the Steam name.
+                    foreach (var p in message.Welcome.Players)
+                        if (p.Id == PlayerId && !string.IsNullOrEmpty(p.Name)) playerName = p.Name;
+                    WelcomeReceived?.Invoke(message.Welcome);
+                    break;
+                case ServerMessage.MsgOneofCase.ObstacleUpdate:
+                    Obstacles = message.ObstacleUpdate.Obstacles;
+                    break;
+                case ServerMessage.MsgOneofCase.TileUpdate:
+                    TileUpdated?.Invoke(message.TileUpdate);
+                    break;
+                case ServerMessage.MsgOneofCase.PlotUpdate:
+                    PlotUpdated?.Invoke(message.PlotUpdate);
+                    break;
+                case ServerMessage.MsgOneofCase.PlayerJoined:
+                    PlayerJoined?.Invoke(message.PlayerJoined.Player);
+                    break;
+                case ServerMessage.MsgOneofCase.PlayerLeft:
+                    PlayerLeft?.Invoke(message.PlayerLeft.PlayerId);
+                    break;
+                case ServerMessage.MsgOneofCase.PlayerMoved:
+                    PlayerMoved?.Invoke(message.PlayerMoved);
+                    break;
+                case ServerMessage.MsgOneofCase.PlayerEmoted:
+                    PlayerEmoted?.Invoke(message.PlayerEmoted);
+                    break;
+                case ServerMessage.MsgOneofCase.PlayerInside:
+                    PlayerInside?.Invoke(message.PlayerInside);
+                    break;
+                case ServerMessage.MsgOneofCase.InventoryUpdate:
+                    InventoryUpdated?.Invoke(message.InventoryUpdate);
+                    break;
+                case ServerMessage.MsgOneofCase.WalletUpdate:
+                    WalletUpdated?.Invoke(message.WalletUpdate);
+                    break;
+                case ServerMessage.MsgOneofCase.WalletJournal:
+                    WalletJournalReceived?.Invoke(message.WalletJournal);
+                    break;
+                case ServerMessage.MsgOneofCase.MailUpdate:
+                    MailUpdated?.Invoke(message.MailUpdate);
+                    break;
+                case ServerMessage.MsgOneofCase.Notice:
+                    NoticeReceived?.Invoke(message.Notice.Message);
+                    break;
+                case ServerMessage.MsgOneofCase.Error:
+                    Debug.LogWarning($"Server: {message.Error.Message}");
+                    ErrorReceived?.Invoke(message.Error.Message);
+                    break;
             }
         }
 

@@ -192,11 +192,56 @@ func TestNewPlotsStartWithGardenBox(t *testing.T) {
 	}
 }
 
+func TestNewPlotsCanStartBare(t *testing.T) {
+	m := maps.OneStreet("Elm Street", 1, 0, 0)
+	n := NewNeighborhood(Config{ID: "dev", Map: m, Log: quiet()})
+	for _, tile := range n.plots[0].Tiles {
+		if tile.Box {
+			t.Fatalf("a plot with no starting bed has a box at %d, %d", tile.X, tile.Y)
+		}
+	}
+}
+
+func TestRestoreResetsVacantPlotsToTheMap(t *testing.T) {
+	m := maps.OneStreet("Elm Street", 2, 2, 2)
+	bed, _ := gardenOnGrid(m.Plots[0].Soil, nil)
+	for i := range m.Plots {
+		m.Plots[i].Soil = maps.Cells{} // the map's starting bed was taken away
+	}
+	n, err := Restore(Config{Map: m, Log: quiet()}, &Snapshot{
+		ID: "dev", Map: m.Name,
+		Plots: []PlotSnapshot{
+			{ID: 1, Street: 1, Number: 1, Grid: true, OwnerID: "ann", OwnerName: "Ann", Boxes: bed},
+			{ID: 2, Street: 1, Number: 2, Grid: true, Boxes: bed},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := func(p *Plot) (boxes int) {
+		for _, tile := range p.Tiles {
+			if tile.Box {
+				boxes++
+			}
+		}
+		return
+	}
+	if got := count(n.plots[0]); got != len(bed) {
+		t.Errorf("Ann's boxes should stay: have %d, want %d", got, len(bed))
+	}
+	if got := count(n.plots[1]); got != 0 {
+		t.Errorf("the vacant plot should start bare, as the map now says: has %d boxes", got)
+	}
+	if !n.dirty {
+		t.Error("resetting a vacant plot should mark the neighborhood to save")
+	}
+}
+
 func TestRestoreGridPlot(t *testing.T) {
 	m := maps.OneStreet("Elm Street", 1, 2, 2)
 	n, err := Restore(Config{Map: m, Log: quiet()}, &Snapshot{
 		ID: "dev", Map: m.Name,
-		Plots: []PlotSnapshot{{ID: 1, Street: 1, Number: 1, Grid: true,
+		Plots: []PlotSnapshot{{ID: 1, Street: 1, Number: 1, Grid: true, OwnerID: "ann", OwnerName: "Ann",
 			Boxes: []Cell{{0, 3}, {11, 0}, {5, 3}, {5, 1}}, // beside the house, a front corner, under the house, on the walk
 			Crops: []CropSnapshot{{X: 0, Y: 3, Kind: "tomato"}, {X: 5, Y: 3, Kind: "tomato"}},
 		}},

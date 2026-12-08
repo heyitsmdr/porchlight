@@ -47,22 +47,23 @@ Each level has its own way in and its own elected government, from a mayor up to
 - A new player picks the kind of neighborhood they want, and the game finds a neighborhood of that kind with an empty plot.
 - Every plot on a map has a fixed address: a house number and a street. The map numbers its streets; the street names belong to each neighborhood, so they can differ between copies and be renamed.
 - When the map loads, the game asks who lives at each address and fills in their house, garden and other things that change. A plot can be moved on the map without changing its address, as long as it keeps enough room for what is built on it.
-- The prototype street, Elm Street, is the first map.
+- The prototype map, Elm Street, is the first map. It has four streets and 28 plots: Elm Street (8 plots), with Oak Street (8) to the north and Birch Lane (8) to the south running alongside it, and Maple Avenue (4) joining their west ends. The post office stands on Maple Avenue at the head of Elm Street, facing down it. The produce stand stays at the east end of Elm Street. Trees, more street lamps, hedges and benches dress the streets.
 - New players start on an empty plot with a small house.
 - Players can move up to bigger houses later, so the house on a plot can change size. Every plot must have room for the biggest house it allows.
 - Houses come in size classes, such as S, M, L and XL, where XL is a mansion. Each plot allows houses up to a size class, and the plot's info says so ("Supports houses up to XL"). A player who can afford a mansion needs a plot that allows one, so a bigger house can mean moving to a bigger plot.
-- The prototype's size classes and footprints (width by depth): S 4 × 3 m, M 6 × 4 m, L 8 × 5 m, XL 12 × 7 m. Every Elm Street plot allows houses up to M, and every house starts at S. Each plot's label shows its cap. Buying a bigger house isn't in the game yet.
+- The prototype's size classes and footprints (width by depth): S 4 × 3 m, M 6 × 4 m, L 8 × 5 m, XL 12 × 7 m. Every plot on the Elm Street map allows houses up to M, and every house starts at S. Each plot's label shows its cap. Buying a bigger house isn't in the game yet.
 - The whole plot is a grid of 1 m cells, from the front yard to the back. Players place things on their own plot by the grid: beside the house, in front, behind it. Garden boxes are the first thing placed this way (see *Gardening*). How bigger things such as buildings are placed (blueprints or something else) isn't settled.
 - The house takes only the cells of its current size, so the space beside a small house is free to use. Growing the house needs the cells it will cover cleared first. The plot still keeps room for the biggest house it allows.
 - Soil comes only in garden boxes, placed one cell at a time, so players can garden wherever they want on their plot. Tilling bare ground is gone.
-- New plots start with one big garden box behind the house, where plots had their soil bed before the grid (8 × 6 on Elm Street). Soil that players already had became garden boxes, crops and all. Players can change it from there.
+- New plots start bare, with no garden box. New players place their own from the 4 garden boxes in their starting kit. A map can still give its plots a starting bed, but Elm Street doesn't. Vacant plots always match the map, so the old 8 × 6 starting beds were cleared from plots nobody lives on; plots people live on keep their boxes.
 - The front walk from the street to the door stays clear.
-- Houses, mailboxes, street lamps and the produce stand are solid: characters can't walk through them. Walking into one slides you along it. The server enforces this, so neighbours can't pass through things either.
+- Houses, mailboxes, street lamps, trees, benches, hedges, town buildings and the produce stand are solid: characters can't walk through them. Walking into one slides you along it. The server enforces this, so neighbours can't pass through things either.
 - Your front door opens only for you, when you walk up to your own house. Neighbours walking up to it don't open it, and other houses' doors stay shut for you. Later, houses you have been given permission to enter will open for you too (a permissions system, not built yet).
 - You go into your house by walking into its front door. Inside, your character disappears and the camera turns to the house. Your house is the only one you can enter for now; houses you have permission to enter come later, the same way.
 - While a player is inside a house and online, smoke rises from its chimney, and the whole street sees it, so neighbours know someone is home.
 - Being inside is saved. Sign out inside and you sign back in inside. While you are signed out your porch light is off and your chimney doesn't smoke.
 - Going in opens the House window. Its X closes it, and a house button on the rail, shown only while you are inside, opens it again. It shows a model of your house, a way to change your character's look (a placeholder for now) and your house storage. More will be added to it.
+- Town buildings are a second kind of building, placed by the map and run by the town, not owned by a player. The post office is the first. Anyone can go in: its door opens for whoever stands in front of it, and you walk in through it the same way as into your house. Inside, your character disappears and the camera turns to the building, and being inside is saved, as with a house. Town buildings don't smoke.
 - Exit house in the House window walks you back out. So does holding W, A, S or D: your character appears at the door and walks off in that direction. The key you walked in with has to be let go first, so holding it doesn't take you straight back out, so going in and out feels like one smooth movement.
 - A neighborhood holds up to 50 plots. It starts partly built, around 30 plots, and the mayor's expansion contracts grow it toward the cap.
 - Once neighborhoods are full, the zone official founds a new one.
@@ -77,7 +78,7 @@ Each level has its own way in and its own elected government, from a mayor up to
 - The mayor names new streets, or residents vote on the name.
 - The post office forwards mail for a while after a player moves.
 - NPC townsfolk fill the town center, shops and station so the neighborhood never feels empty.
-- Streets have odd house numbers on one side and even numbers on the other, with houses facing each other in pairs. Each lot has a front yard, the house, then space behind it, where new plots start with a soil bed. The prototype street works this way.
+- Streets have odd house numbers on one side and even numbers on the other, with houses facing each other in pairs. Each lot has a front yard, the house, then space behind it. Elm Street, Oak Street and Birch Lane work this way; Maple Avenue has houses on one side only.
 - Only a plot's owner can plant and harvest on it for now. Neighbors help through gigs later.
 - Plots that expansion hasn't opened yet show as empty lots.
 
@@ -91,7 +92,7 @@ Crops grow in garden boxes: raised wooden beds of soil that players place on the
 
 - A garden box takes one 1 m cell: a square of soil boxed in by wood on all four sides, standing about 25 cm high, with the soil a little below the top.
 - Boxes side by side join into one bed. Cells that share a side merge (not cells that only touch at a corner), and the wood runs around the outside of the whole soil area, in any shape: a row, an L, a ring.
-- A garden box is also an item, called "Garden box", carried in the backpack until it is placed. It weighs 2 lb and costs 15 coins at the produce stand. New players start with 4.
+- A garden box is also an item, called "Garden box", carried in the backpack until it is placed. It weighs 2 lb and costs 15 coins at the produce stand. New players start with 4, and since new plots start bare, these are their first garden.
 - Right-clicking a garden box in the backpack offers Place. A see-through box then follows the pointer, snapped to the grid: green where it can go, red over the house, the front walk or another box. Left-click places one from the backpack. Placing carries on while there are boxes left; Esc or right-click stops.
 - Dragging a garden box out of the inventory window starts placing straight away, with the see-through box on the pointer. Letting go on your plot places it, and placing carries on as above. Letting go back over a window stops.
 - Garden boxes are placed from the backpack only, like seeds.
@@ -351,6 +352,7 @@ Every house has a mailbox that sends and receives items with anyone in the game.
 - Mail takes real time to arrive. Within the prototype street it is a flat delay.
 - The town sends letters too. A rent warning arrives as a letter from the town hall instead of a passing notice.
 - Players are told when mail arrives.
+- The neighborhood has a post office, a town building anyone can walk into (see *World structure*). Going in opens the Post Office window: a model of the post office, and tabs for the mail queue and the counter. Both are placeholders for now; seeing the mail queue and other post office duties come later.
 - Later, an NPC post office worker carries the mail. When mail is waiting, the worker walks to the sender's mailbox and picks it up. Mail for the same neighborhood goes straight to the recipient's mailbox. Mail for another zone or region goes to the neighborhood post office, which sends it on to the post office in the destination neighborhood, and from there it is delivered to the recipient's mailbox.
 - Once the post office worker exists, delivery time comes from the worker's rounds and walking distance instead of a flat delay.
 - Players can take the post office job, or gigs delivering mail, with the NPC worker as the floor when nobody does.
@@ -515,7 +517,7 @@ The UI is a set of windows over the world, built from shared parts so each new s
 - Selected objects in the world get corner brackets and a label.
 - Context menus mark the double-click action.
 - Glance mode reuses the same parts at a smaller size: a header bar, a small view of the street, and the feed.
-- The game opens on a main menu over a small porch at night (its own scene, so it can be edited in the Unity Editor), lit by one porch lantern, with moths around the lamp and fireflies in the yard. Every so often the lantern stutters for half a second, with a faint buzz and soft ticks. The sound is made in code until the game has recorded sound effects. A slow, instrumental lo-fi track plays quietly underneath (electric piano, muted guitar, upright bass, brushed drums, crickets), made with Suno. It fades in as the menu opens and out on Enter. The title, who you are signed in as and the buttons sit on the left: Enter, Settings (greyed out until there is a settings window) and Exit. Enter walks the camera toward the door as the screen fades, then the game connects and starts.
+- The game opens on a main menu over a small porch at night (its own scene, so it can be edited in the Unity Editor), lit by one porch lantern, with moths around the lamp and fireflies in the yard. Every so often the lantern stutters for half a second, with a faint buzz and soft ticks. The sound is made in code until the game has recorded sound effects. A slow, instrumental lo-fi track plays quietly underneath (electric piano, muted guitar, upright bass, brushed drums, crickets), made with Suno. It fades in as the menu opens and out on Enter. The title, who you are signed in as and the buttons sit on the left: Enter, Settings (greyed out until there is a settings window) and Exit. Enter signs in first while the porch stays up, with a spinner on the button. If sign-in fails, the reason shows under the button and Enter becomes Try again. Once signed in, the camera walks toward the door as the screen fades, and the dark stays, with a small spinner if it takes a moment, until the neighborhood is ready. Players never see an empty world.
 - The main menu porch can be dressed for the season. For Christmas it has pine garland with red bows along the railing, twinkling coloured lights around the window, and a wreath on the door. The decorations sit in one group in the scene, so they can be switched off after the holidays and back on next year.
 - Moving the pointer onto anything clickable (buttons, list rows, the rail, the wallet pill), on the main menu or in the game, plays a small, soft "bloop". Clicking it plays a rounder, louder bloop. Both vary slightly in pitch each time. Disabled things stay silent. Like the lantern, the sounds are made in code for now.
 
@@ -560,6 +562,7 @@ The biggest open question is how deep the house itself goes. The rest are choice
 
 - [ ] House depth: decorating and furniture, building and rearranging rooms, or both? For now the inside of a house is the House window, not a place you walk around (see *World structure*). Bigger houses, capped by each plot's size class, are decided (see *World structure*).
 - [ ] Rules and timing for moving between neighborhoods.
+- [ ] What the post office does: what its mail queue shows and which duties the counter handles (see *Mail, trading and markets*).
 - [ ] What the shed holds, and how much a garden robot's rules can express.
 - [ ] Which **Proposed** items to adopt, section by section.
 - [ ] Check trademarks and Steam listings for the name Porchlight before investing in branding.

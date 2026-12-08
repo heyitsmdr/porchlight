@@ -45,7 +45,7 @@ func (n *Neighborhood) enterHouse(s *Session, plotID int32) error {
 		n.broadcast(insideToProto(r)) // already in: answer again so the client settles
 		return nil
 	}
-	if r.Inside != 0 || !near(r, p.Door.X, p.Door.Z, doorReach) {
+	if r.isInside() || !near(r, p.Door.X, p.Door.Z, doorReach) {
 		return ErrDoorOutOfReach
 	}
 	r.Inside = p.ID
@@ -55,12 +55,12 @@ func (n *Neighborhood) enterHouse(s *Session, plotID int32) error {
 	return nil
 }
 
-// leaveHouse puts the player's character back on the front path at the
-// door spot of the house it was in, facing heading. It can move again at
-// once: its next move is measured from the door spot.
+// leaveHouse puts the player's character back outside at the door spot of
+// the house or town building it was in, facing heading. It can move again
+// at once: its next move is measured from the door spot.
 func (n *Neighborhood) leaveHouse(s *Session, heading float64, now time.Time) {
 	r := n.residents[s.Player.ID]
-	if r == nil || r.Inside == 0 {
+	if r == nil || !r.isInside() {
 		return
 	}
 	n.putOutside(r, heading, now)
@@ -68,22 +68,25 @@ func (n *Neighborhood) leaveHouse(s *Session, heading float64, now time.Time) {
 	n.broadcast(insideToProto(r))
 }
 
-// putOutside moves a resident out of the house they are in, onto its door spot.
+// putOutside moves a resident out of the house or building they are in,
+// onto its door spot.
 func (n *Neighborhood) putOutside(r *Resident, heading float64, now time.Time) {
-	if p := n.plot(int32(r.Inside)); p != nil {
+	if b := n.building(r.InBuilding); b != nil {
+		r.X, r.Z = b.Site.Door.X, b.Site.Door.Z
+	} else if p := n.plot(int32(r.Inside)); p != nil {
 		r.X, r.Z = p.Door.X, p.Door.Z
 	}
 	if !finite(heading) {
 		heading = r.Heading
 	}
 	r.Heading = math.Mod(heading, 360)
-	r.Inside = 0
+	r.Inside, r.InBuilding = 0, ""
 	r.allowance, r.allowanceSince = maxAllowance, now
 	n.dirty = true
 }
 
 func insideToProto(r *Resident) *pb.ServerMessage {
 	return &pb.ServerMessage{Msg: &pb.ServerMessage_PlayerInside{PlayerInside: &pb.PlayerInside{
-		PlayerId: r.PlayerID, PlotId: int32(r.Inside),
+		PlayerId: r.PlayerID, PlotId: int32(r.Inside), BuildingId: r.InBuilding,
 	}}}
 }

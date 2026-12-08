@@ -205,6 +205,17 @@ func run(ctx context.Context, url, name string, log *slog.Logger) error {
 					}
 				}
 				log.Info("moved in", "name", name, "house", home.HouseNumber, "street", street, "coins", coins)
+				// New plots start bare: put the starting garden boxes down in a
+				// row behind the house, clear of the biggest house a plot allows.
+				if len(home.Tiles) == 0 {
+					y := home.Height - 3
+					for i := int64(0); i < count("garden_box"); i++ {
+						if err := send(&pb.ClientMessage{Msg: &pb.ClientMessage_PlaceGardenBox{PlaceGardenBox: &pb.PlaceGardenBox{
+							PlotId: home.Id, X: home.Width/2 - 2 + int32(i), Y: y}}}); err != nil {
+							return err
+						}
+					}
+				}
 			case *pb.ServerMessage_TileUpdate:
 				if home != nil && msg.TileUpdate.PlotId == home.Id {
 					// home.Tiles holds the garden box cells; keep it in step.

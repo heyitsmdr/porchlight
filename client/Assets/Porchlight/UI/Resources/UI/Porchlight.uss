@@ -92,6 +92,12 @@
     --pl-sys-soft: #F8E7DC;
 }
 
+.pl-sys--post-office {
+    --pl-sys: #3E6FB8;
+    --pl-sys-dark: #2C5391;
+    --pl-sys-soft: #E1EAF7;
+}
+
 .pl-layer {
     position: absolute;
     left: 0;
@@ -1403,6 +1409,35 @@
     opacity: 0.35;
 }
 
+/* Signing in: a spinner on the Enter button and a line under it. */
+.pl-spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    border-width: 3px;
+    border-color: rgba(255, 255, 255, 0.9);
+    border-top-color: rgba(255, 255, 255, 0.15);
+}
+
+.pl-root .pl-menu__btn-spinner {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    margin-top: -9px;
+}
+
+.pl-root .pl-menu__status {
+    font-size: 13px;
+    color: #C9B9DB;
+    text-shadow: 0 1px 3px rgba(12, 8, 20, 0.9);
+    white-space: normal;
+    margin: -4px 4px 12px 4px;
+}
+
+.pl-root .pl-menu__status--error {
+    color: #FFB4A2;
+}
+
 .pl-root .pl-menu__version {
     position: absolute;
     left: 9%;
@@ -1427,6 +1462,25 @@
 
 .pl-menu-fade--clear {
     opacity: 0;
+}
+
+/* While the neighborhood loads behind the dark, a spinner bottom right. */
+.pl-menu-fade__spinner {
+    position: absolute;
+    right: 40px;
+    bottom: 40px;
+    width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    border-color: rgba(255, 230, 189, 0.8);
+    border-top-color: rgba(255, 230, 189, 0.12);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+
+.pl-menu-fade--waiting .pl-menu-fade__spinner {
+    opacity: 1;
 }
 
 /* ---- Item details (Economy/ItemDetailsWindow.cs) ----

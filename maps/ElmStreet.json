@@ -1,16 +1,28 @@
 {
-    "format": 4,
+    "format": 5,
     "name": "ElmStreet",
     "bounds": {
-        "x": -26.0,
-        "z": -17.5,
-        "width": 56.0,
-        "depth": 35.0
+        "x": -53.0,
+        "z": -54.0,
+        "width": 84.0,
+        "depth": 108.0
     },
     "streets": [
         {
             "id": 1,
             "name": "Elm Street"
+        },
+        {
+            "id": 2,
+            "name": "Maple Avenue"
+        },
+        {
+            "id": 3,
+            "name": "Oak Street"
+        },
+        {
+            "id": 4,
+            "name": "Birch Lane"
         }
     ],
     "plots": [
@@ -33,10 +45,10 @@
             },
             "frontYard": 2,
             "soil": {
-                "x": 2,
-                "y": 7,
-                "width": 8,
-                "depth": 6
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
             },
             "maxHouse": "M"
         },
@@ -59,10 +71,10 @@
             },
             "frontYard": 2,
             "soil": {
-                "x": 2,
-                "y": 7,
-                "width": 8,
-                "depth": 6
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
             },
             "maxHouse": "M"
         },
@@ -85,10 +97,10 @@
             },
             "frontYard": 2,
             "soil": {
-                "x": 2,
-                "y": 7,
-                "width": 8,
-                "depth": 6
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
             },
             "maxHouse": "M"
         },
@@ -111,10 +123,10 @@
             },
             "frontYard": 2,
             "soil": {
-                "x": 2,
-                "y": 7,
-                "width": 8,
-                "depth": 6
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
             },
             "maxHouse": "M"
         },
@@ -137,10 +149,10 @@
             },
             "frontYard": 2,
             "soil": {
-                "x": 2,
-                "y": 7,
-                "width": 8,
-                "depth": 6
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
             },
             "maxHouse": "M"
         },
@@ -163,10 +175,10 @@
             },
             "frontYard": 2,
             "soil": {
-                "x": 2,
-                "y": 7,
-                "width": 8,
-                "depth": 6
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
             },
             "maxHouse": "M"
         },
@@ -189,10 +201,10 @@
             },
             "frontYard": 2,
             "soil": {
-                "x": 2,
-                "y": 7,
-                "width": 8,
-                "depth": 6
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
             },
             "maxHouse": "M"
         },
@@ -215,10 +227,530 @@
             },
             "frontYard": 2,
             "soil": {
-                "x": 2,
-                "y": 7,
-                "width": 8,
-                "depth": 6
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 2,
+            "house": 1,
+            "door": {
+                "x": -37.0,
+                "z": -24.0,
+                "heading": 90.0
+            },
+            "mailbox": {
+                "x": -36.8,
+                "z": -23.1,
+                "heading": 90.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 2,
+            "house": 2,
+            "door": {
+                "x": -37.0,
+                "z": -12.0,
+                "heading": 90.0
+            },
+            "mailbox": {
+                "x": -36.8,
+                "z": -11.1,
+                "heading": 90.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 2,
+            "house": 3,
+            "door": {
+                "x": -37.0,
+                "z": 12.0,
+                "heading": 90.0
+            },
+            "mailbox": {
+                "x": -36.8,
+                "z": 12.9,
+                "heading": 90.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 2,
+            "house": 4,
+            "door": {
+                "x": -37.0,
+                "z": 24.0,
+                "heading": 90.0
+            },
+            "mailbox": {
+                "x": -36.8,
+                "z": 24.9,
+                "heading": 90.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 3,
+            "house": 1,
+            "door": {
+                "x": -18.0,
+                "z": 39.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": -17.1,
+                "z": 38.8,
+                "heading": 180.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 3,
+            "house": 2,
+            "door": {
+                "x": -18.0,
+                "z": 33.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": -18.9,
+                "z": 33.2,
+                "heading": 0.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 3,
+            "house": 3,
+            "door": {
+                "x": -6.0,
+                "z": 39.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": -5.1,
+                "z": 38.8,
+                "heading": 180.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 3,
+            "house": 4,
+            "door": {
+                "x": -6.0,
+                "z": 33.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": -6.9,
+                "z": 33.2,
+                "heading": 0.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 3,
+            "house": 5,
+            "door": {
+                "x": 6.0,
+                "z": 39.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": 6.9,
+                "z": 38.8,
+                "heading": 180.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 3,
+            "house": 6,
+            "door": {
+                "x": 6.0,
+                "z": 33.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": 5.1,
+                "z": 33.2,
+                "heading": 0.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 3,
+            "house": 7,
+            "door": {
+                "x": 18.0,
+                "z": 39.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": 18.9,
+                "z": 38.8,
+                "heading": 180.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 3,
+            "house": 8,
+            "door": {
+                "x": 18.0,
+                "z": 33.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": 17.1,
+                "z": 33.2,
+                "heading": 0.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 4,
+            "house": 1,
+            "door": {
+                "x": -18.0,
+                "z": -33.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": -17.1,
+                "z": -33.2,
+                "heading": 180.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 4,
+            "house": 2,
+            "door": {
+                "x": -18.0,
+                "z": -39.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": -18.9,
+                "z": -38.8,
+                "heading": 0.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 4,
+            "house": 3,
+            "door": {
+                "x": -6.0,
+                "z": -33.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": -5.1,
+                "z": -33.2,
+                "heading": 180.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 4,
+            "house": 4,
+            "door": {
+                "x": -6.0,
+                "z": -39.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": -6.9,
+                "z": -38.8,
+                "heading": 0.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 4,
+            "house": 5,
+            "door": {
+                "x": 6.0,
+                "z": -33.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": 6.9,
+                "z": -33.2,
+                "heading": 180.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 4,
+            "house": 6,
+            "door": {
+                "x": 6.0,
+                "z": -39.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": 5.1,
+                "z": -38.8,
+                "heading": 0.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 4,
+            "house": 7,
+            "door": {
+                "x": 18.0,
+                "z": -33.0,
+                "heading": 180.0
+            },
+            "mailbox": {
+                "x": 18.9,
+                "z": -33.2,
+                "heading": 180.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
+            },
+            "maxHouse": "M"
+        },
+        {
+            "street": 4,
+            "house": 8,
+            "door": {
+                "x": 18.0,
+                "z": -39.0,
+                "heading": 0.0
+            },
+            "mailbox": {
+                "x": 17.1,
+                "z": -38.8,
+                "heading": 0.0
+            },
+            "lot": {
+                "width": 12,
+                "depth": 14
+            },
+            "frontYard": 2,
+            "soil": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "depth": 0
             },
             "maxHouse": "M"
         }
@@ -232,8 +764,256 @@
     ],
     "obstacles": [
         {
+            "x": -49.5,
+            "z": -3.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -49.0,
+            "z": 3.5,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -39.5,
+            "z": -5.6,
+            "radius": 0.0,
+            "halfWidth": 0.4,
+            "halfDepth": 2.5,
+            "heading": 90.0
+        },
+        {
+            "x": -39.5,
+            "z": 5.6,
+            "radius": 0.0,
+            "halfWidth": 0.4,
+            "halfDepth": 2.5,
+            "heading": 90.0
+        },
+        {
+            "x": -37.25,
+            "z": -3.4,
+            "radius": 0.0,
+            "halfWidth": 0.8,
+            "halfDepth": 0.25,
+            "heading": 90.0
+        },
+        {
+            "x": -37.25,
+            "z": 3.4,
+            "radius": 0.0,
+            "halfWidth": 0.8,
+            "halfDepth": 0.25,
+            "heading": 90.0
+        },
+        {
+            "x": -36.6,
+            "z": -30.0,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -36.6,
+            "z": 30.0,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -31.4,
+            "z": -30.0,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -31.4,
+            "z": -10.0,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -31.4,
+            "z": 10.0,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -31.4,
+            "z": 30.0,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -28.621,
+            "z": -13.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -28.522,
+            "z": 50.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -28.415,
+            "z": 22.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -28.285,
+            "z": -22.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -28.195,
+            "z": -44.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -27.89,
+            "z": -6.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -27.664,
+            "z": 44.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -27.523,
+            "z": 28.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -27.458,
+            "z": -50.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -27.431,
+            "z": 6.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -27.403,
+            "z": -28.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -27.311,
+            "z": 13.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -20.234,
+            "z": 18.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -19.506,
+            "z": -18.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -12.0,
+            "z": -33.4,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
             "x": -12.0,
             "z": 2.6,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -12.0,
+            "z": 33.4,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -8.943,
+            "z": -18.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -7.648,
+            "z": 18.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 0.0,
+            "z": -38.6,
             "radius": 0.3,
             "halfWidth": 0.0,
             "halfDepth": 0.0,
@@ -248,9 +1028,73 @@
             "heading": 0.0
         },
         {
+            "x": 0.0,
+            "z": 38.6,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 3.898,
+            "z": 18.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 4.543,
+            "z": -18.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 12.0,
+            "z": -33.4,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
             "x": 12.0,
             "z": 2.6,
             "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 12.0,
+            "z": 33.4,
+            "radius": 0.3,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 15.133,
+            "z": -18.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 15.804,
+            "z": 18.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 28.458,
+            "z": 10.0,
+            "radius": 0.25,
             "halfWidth": 0.0,
             "halfDepth": 0.0,
             "heading": 0.0
@@ -262,6 +1106,79 @@
             "halfWidth": 0.45,
             "halfDepth": 1.25,
             "heading": 0.0
+        },
+        {
+            "x": 28.757,
+            "z": 44.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 28.815,
+            "z": 28.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 29.093,
+            "z": -10.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 29.105,
+            "z": 18.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 29.558,
+            "z": -44.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 29.599,
+            "z": -28.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": 29.641,
+            "z": -18.0,
+            "radius": 0.25,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        }
+    ],
+    "buildings": [
+        {
+            "id": "post-office",
+            "front": {
+                "x": -38.0,
+                "z": 0.0,
+                "heading": 90.0
+            },
+            "door": {
+                "x": -37.0,
+                "z": 0.0,
+                "heading": 90.0
+            },
+            "width": 10.0,
+            "depth": 8.0
         }
     ]
 }

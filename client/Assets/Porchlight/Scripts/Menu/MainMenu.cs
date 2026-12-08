@@ -13,8 +13,12 @@ namespace Porchlight.Client.Menu
     /// The main menu, shown before the game connects: the title, who the
     /// player is signed in as (their Steam name and avatar, or their
     /// development name), and three buttons over the porch in the <c>MainMenu</c> scene, which it loads
-    /// additively. Enter fades to dark, unloads the scene, removes the menu,
-    /// and calls back to start the game. Settings
+    /// additively. Enter signs in first, with a spinner on the button, while
+    /// the porch stays up: the game calls <see cref="SignedIn"/> or
+    /// <see cref="SignInFailed"/>. Once signed in, the camera walks to the
+    /// door as the screen fades to dark; the menu then unloads its scene,
+    /// removes itself and calls back to build the game, and the dark stays
+    /// until the game calls <see cref="WorldReady"/>. Settings
     /// is greyed out until there is a settings window. Exit quits (or
     /// leaves Play mode in the Editor). Return also enters. The title
     /// theme loops quietly underneath and fades out with the menu.
@@ -25,12 +29,18 @@ namespace Porchlight.Client.Menu
         const float FadeOutSeconds = 0.9f;  // matches .pl-menu-fade's transition
         const float MusicVolume = 0.35f;
         const float MusicFadeInSeconds = 4f;
+        const float WorldWaitSeconds = 20f;  // lift the dark anyway after this
 
         Camera view;
         Scene scene;
         PorchScene porch;
         VisualElement root, fade;
         Button enter;
+        VisualElement enterSpinner;
+        Label status;
+        bool signingIn, handedOver, worldReady;
+        float darkSince;
+        Action onSignIn;
         VisualElement avatar;
         string playerName;
         SteamSession steam;
@@ -41,12 +51,17 @@ namespace Porchlight.Client.Menu
         /// <summary>
         /// Shows the menu, signed in as <paramref name="name"/>: through
         /// <paramref name="steamSession"/>, whose avatar it shows, or with a
-        /// development identity when that is null. <paramref name="enterGame"/>
-        /// runs once, behind the fade, when the player presses Enter.
+        /// development identity when that is null. <paramref name="signIn"/>
+        /// runs each time the player presses Enter; answer it with
+        /// <see cref="SignedIn"/> or <see cref="SignInFailed"/>.
+        /// <paramref name="enterGame"/> runs once, behind the fade, after
+        /// sign-in; answer it with <see cref="WorldReady"/>.
         /// </summary>
-        public static MainMenu Show(GameObject host, Camera camera, string name, SteamSession steamSession, Action enterGame)
+        public static MainMenu Show(GameObject host, Camera camera, string name, SteamSession steamSession,
+            Action signIn, Action enterGame)
         {
             var menu = host.AddComponent<MainMenu>();
+            menu.onSignIn = signIn;
             menu.onEnter = enterGame;
             menu.playerName = name ?? "";
             menu.steam = steamSession;
@@ -88,6 +103,14 @@ namespace Porchlight.Client.Menu
             column.Add(BuildProfile());
 
             enter = MenuButton(column, "Enter", Enter, primary: true);
+            enterSpinner = Spinner();
+            enterSpinner.AddToClassList("pl-menu__btn-spinner");
+            enterSpinner.style.display = DisplayStyle.None;
+            enter.Add(enterSpinner);
+            status = new Label();
+            status.AddToClassList("pl-menu__status");
+            status.style.display = DisplayStyle.None;
+            column.Add(status);
             var settings = MenuButton(column, "Settings", null);
             settings.SetEnabled(false);
             settings.tooltip = "Coming later";
@@ -103,6 +126,9 @@ namespace Porchlight.Client.Menu
             fade = new VisualElement { name = "menu-fade", pickingMode = PickingMode.Ignore };
             fade.AddToClassList("pl-menu-fade");
             fade.AddToClassList("pl-menu-fade--clear");
+            var fadeSpinner = Spinner();
+            fadeSpinner.AddToClassList("pl-menu-fade__spinner");
+            fade.Add(fadeSpinner);
             UiRoot.OverlayLayer.Add(fade);
 
             enter.schedule.Execute(() => enter.Focus()).StartingIn(60);
@@ -167,6 +193,16 @@ namespace Porchlight.Client.Menu
             music.Play();
         }
 
+        // A ring with one side open, turning while it is on screen.
+        static VisualElement Spinner()
+        {
+            var spinner = new VisualElement { pickingMode = PickingMode.Ignore };
+            spinner.AddToClassList("pl-spinner");
+            spinner.schedule.Execute(() =>
+                spinner.style.rotate = new Rotate(new Angle(Time.unscaledTime * 300f % 360f))).Every(16);
+            return spinner;
+        }
+
         static Button MenuButton(VisualElement parent, string text, Action click, bool primary = false)
         {
             var b = new Button(click) { text = text };
@@ -180,6 +216,14 @@ namespace Porchlight.Client.Menu
         void Update()
         {
             if (root == null) return; // still loading
+            if (handedOver)
+            {
+                // Dark, while the game builds the neighborhood behind it.
+                darkSince += Time.unscaledDeltaTime;
+                if (darkSince > 0.6f) fade.AddToClassList("pl-menu-fade--waiting");
+                if (worldReady || darkSince > WorldWaitSeconds) LiftFade();
+                return;
+            }
             if (leaving < 0f)
             {
                 if (music != null) music.volume = Mathf.MoveTowards(music.volume, MusicVolume, MusicVolume / MusicFadeInSeconds * Time.deltaTime);
@@ -197,23 +241,72 @@ namespace Porchlight.Client.Menu
             if (scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
             if (music != null) Destroy(music);
             root.RemoveFromHierarchy();
+            handedOver = true;
+            darkSince = 0f;
             onEnter?.Invoke();
             onEnter = null;
-            // Lift the dark once the game has had a frame to build.
-            fade.schedule.Execute(() => fade.AddToClassList("pl-menu-fade--clear")).StartingIn(100);
-            fade.schedule.Execute(() => { fade.RemoveFromHierarchy(); Destroy(this); }).StartingIn(1400);
-            leaving = float.MaxValue;
-            enabled = false;
         }
 
+        void LiftFade()
+        {
+            enabled = false;
+            fade.RemoveFromClassList("pl-menu-fade--waiting");
+            fade.AddToClassList("pl-menu-fade--clear");
+            fade.schedule.Execute(() => { fade.RemoveFromHierarchy(); Destroy(this); }).StartingIn(1000);
+        }
+
+        // Enter signs in; the porch stays until the server says yes.
         void Enter()
         {
-            if (leaving >= 0f || root == null) return;
+            if (signingIn || leaving >= 0f || root == null) return;
+            signingIn = true; // Enter ignores presses until this is answered
+            enter.text = "Signing in";
+            enterSpinner.style.display = DisplayStyle.Flex;
+            SetStatus(null);
+            onSignIn?.Invoke();
+        }
+
+        /// <summary>The server accepted sign-in: walk to the door and fade out.</summary>
+        public void SignedIn()
+        {
+            if (!signingIn) return;
+            signingIn = false;
+            enterSpinner.style.display = DisplayStyle.None;
+            SetStatus(null);
             leaving = 0f;
             root.AddToClassList("pl-menu--leaving");
             root.SetEnabled(false);
             fade.RemoveFromClassList("pl-menu-fade--clear");
         }
+
+        /// <summary>Sign-in was refused: say why, and let the player try again.</summary>
+        public void SignInFailed(string message)
+        {
+            if (!signingIn) return;
+            signingIn = false;
+            enter.text = "Try again";
+            enterSpinner.style.display = DisplayStyle.None;
+            SetStatus(message, error: true);
+            enter.Focus();
+        }
+
+        /// <summary>
+        /// While signing in, a line under Enter about how it is going (for
+        /// example that the server can't be reached yet), or null for none.
+        /// </summary>
+        public void SetStatus(string message, bool error = false)
+        {
+            if (status == null) return;
+            status.text = message ?? "";
+            status.style.display = string.IsNullOrEmpty(message) ? DisplayStyle.None : DisplayStyle.Flex;
+            status.EnableInClassList("pl-menu__status--error", error);
+        }
+
+        /// <summary>Whether the server has accepted sign-in.</summary>
+        public bool HasSignedIn => leaving >= 0f;
+
+        /// <summary>The neighborhood is built: lift the dark.</summary>
+        public void WorldReady() => worldReady = true;
 
         static void Quit()
         {

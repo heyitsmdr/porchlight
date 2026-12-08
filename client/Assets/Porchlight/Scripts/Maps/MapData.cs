@@ -15,7 +15,7 @@ namespace Porchlight.Client.Maps
     /// </summary>
     public static class MapData
     {
-        public const int Format = 4;
+        public const int Format = 5;
 
         [Serializable] public sealed class File
         {
@@ -26,6 +26,7 @@ namespace Porchlight.Client.Maps
             public List<PlotEntry> plots = new List<PlotEntry>();
             public List<ShopEntry> shops = new List<ShopEntry>();
             public List<ObstacleEntry> obstacles = new List<ObstacleEntry>();
+            public List<BuildingEntry> buildings = new List<BuildingEntry>();
         }
 
         [Serializable] public sealed class Area { public double x, z, width, depth; }
@@ -40,11 +41,19 @@ namespace Porchlight.Client.Maps
             public Spot door, mailbox;
             public Size lot;          // the plot's grid in cells
             public int frontYard;     // rows of cells in front of the house
-            public Cells soil;        // the soil bed a new plot starts with
+            public Cells soil;        // the soil bed a new plot starts with; empty for none
             public string maxHouse;   // the biggest house size class allowed: S, M, L or XL
         }
 
         [Serializable] public sealed class ShopEntry { public string id; public double x, z; }
+
+        /// <summary>A town building: the middle of its front wall, its door spot, and its footprint in metres.</summary>
+        [Serializable] public sealed class BuildingEntry
+        {
+            public string id;
+            public Spot front, door;
+            public double width, depth;
+        }
 
         /// <summary>A solid prop: a circle when radius is set, otherwise a box (half sizes) facing heading.</summary>
         [Serializable] public sealed class ObstacleEntry { public double x, z, radius, halfWidth, halfDepth, heading; }
@@ -93,6 +102,17 @@ namespace Porchlight.Client.Maps
                 file.obstacles.Add(o);
             }
             file.obstacles = file.obstacles.OrderBy(o => o.x).ThenBy(o => o.z).ToList();
+            foreach (var b in map.Buildings().OrderBy(b => b.buildingId, StringComparer.Ordinal))
+            {
+                file.buildings.Add(new BuildingEntry
+                {
+                    id = b.buildingId,
+                    front = SpotOf(b.transform.position, b.Heading),
+                    door = SpotOf(b.DoorWorld, b.Heading),
+                    width = R(b.size.x),
+                    depth = R(b.size.y),
+                });
+            }
             return file;
         }
 
@@ -137,6 +157,13 @@ namespace Porchlight.Client.Maps
                 else
                     seen[(p.street, p.house)] = p;
             }
+            var buildings = new HashSet<string>();
+            foreach (var b in map.Buildings())
+            {
+                if (string.IsNullOrEmpty(b.buildingId)) problems.Add($"{b.name}: the building has no ID.");
+                else if (!buildings.Add(b.buildingId)) problems.Add($"{b.name}: building \"{b.buildingId}\" is placed twice.");
+                if (b.size.x <= 0f || b.size.y <= 0f) problems.Add($"{b.name}: the building has no size.");
+            }
             foreach (var s in map.Solids())
                 if (s.shape == SolidProp.Shape.Circle ? s.radius <= 0f : s.size.x <= 0f || s.size.y <= 0f)
                     problems.Add($"{s.name}: its solid shape has no size.");
@@ -156,8 +183,9 @@ namespace Porchlight.Client.Maps
             var house = p.HouseCells(p.maxHouse);
             if (!Inside(house, lot)) yield return $"{p.name}: a size {p.maxHouse} house doesn't fit on the lot.";
             var soil = p.startingSoil;
-            if (soil.width <= 0 || soil.height <= 0 || !Inside(soil, lot))
-                yield return $"{p.name}: the starting soil bed is empty or off the lot.";
+            if (soil.width <= 0 || soil.height <= 0) yield break; // the plot starts bare
+            if (!Inside(soil, lot))
+                yield return $"{p.name}: the starting soil bed is off the lot.";
             else if (soil.Overlaps(house) || soil.Overlaps(p.WalkCells))
                 yield return $"{p.name}: the starting soil bed is under the house or the front walk.";
         }

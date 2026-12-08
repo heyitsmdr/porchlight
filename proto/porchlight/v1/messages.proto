@@ -34,6 +34,7 @@ message ClientMessage {
     Emote emote = 17;
     EnterHouse enter_house = 18;
     LeaveHouse leave_house = 19;
+    EnterBuilding enter_building = 20;
   }
 }
 
@@ -143,13 +144,22 @@ message EnterHouse {
   int32 plot_id = 1;
 }
 
-// Walks the player's character back out of the house they are in. It
-// appears on the front path at the door spot, facing heading (degrees
+// Walks the player's character back out of the house or town building
+// they are in. It appears at the door spot, facing heading (degrees
 // clockwise from +z), and can move again at once. The server broadcasts
-// PlayerInside with plot_id 0, and tells everyone else where the character
-// is with a PlayerMoved. Ignored when the player isn't inside.
+// PlayerInside with plot_id 0 and building_id empty, and tells everyone
+// else where the character is with a PlayerMoved. Ignored when the player
+// isn't inside.
 message LeaveHouse {
   float heading = 1;
+}
+
+// Walks the player's character in through a town building's door, such
+// as the post office. Anyone may go in; the player must be at the door.
+// Inside, the character is hidden and doesn't move, as in a house. The
+// server answers with PlayerInside, or an Error. LeaveHouse walks back out.
+message EnterBuilding {
+  string building_id = 1;
 }
 
 // Moves some or all of an item stack. The server refuses if the target
@@ -279,6 +289,23 @@ message Welcome {
   repeated Obstacle obstacles = 19;
   // How far a character's centre keeps from an obstacle, in metres.
   float character_radius = 20;
+  // The town's buildings, such as the post office. The client finds each
+  // one's marker in the map scene by its id.
+  repeated Building buildings = 21;
+}
+
+// A town building that anyone can walk into, such as the post office. The
+// map places it; the server names it and decides what happens inside.
+message Building {
+  // Which building: for now only "post-office".
+  string id = 1;
+  string name = 2;
+  // The door spot, just outside the middle of the front wall: where a
+  // player must stand to go in, and where they come back out.
+  float door_x = 3;
+  float door_z = 4;
+  // The way the front faces, in degrees clockwise from +z.
+  float heading = 5;
 }
 
 // A solid shape on the ground that characters can't walk through: a circle
@@ -487,6 +514,8 @@ message Player {
   // The house the player is inside, or 0 when they are out. Inside, the
   // character isn't shown and the house's chimney smokes.
   int32 inside_plot_id = 7;
+  // The town building the player is inside (Building.id), or empty.
+  string inside_building_id = 8;
 }
 
 message Plot {
@@ -584,13 +613,15 @@ message PlayerMoved {
   float heading = 4;
 }
 
-// A player went into a house (plot_id set) or came back out (plot_id 0).
-// Sent to everyone, the player included, who takes it as the answer to
-// their EnterHouse. Saved, so a player who signs out inside signs back in
+// A player went into a house (plot_id set) or a town building
+// (building_id set), or came back out (both empty). Sent to everyone, the
+// player included, who takes it as the answer to their EnterHouse or
+// EnterBuilding. Saved, so a player who signs out inside signs back in
 // inside.
 message PlayerInside {
   string player_id = 1;
   int32 plot_id = 2;
+  string building_id = 3;
 }
 
 // Another player's character played an emote (see Emote). Not sent back to

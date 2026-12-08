@@ -79,15 +79,15 @@ namespace Porchlight.Client.World
             };
             root.transform.SetPositionAndRotation(a.Target, a.Facing);
             avatars[player.Id] = a;
-            SetVisible(a, player.InsidePlotId == 0);
+            SetVisible(a, player.InsidePlotId == 0 && string.IsNullOrEmpty(player.InsideBuildingId));
         }
 
-        // A neighbour inside a house isn't shown. Coming out, they appear at
+        // A neighbour inside a house or a town building isn't shown. Coming out, they appear at
         // the door: the server sends where before it says they are out.
         void OnInside(PlayerInside inside)
         {
             if (!avatars.TryGetValue(inside.PlayerId, out var a)) return;
-            var outside = inside.PlotId == 0;
+            var outside = inside.PlotId == 0 && string.IsNullOrEmpty(inside.BuildingId);
             if (outside && !a.Character.Visible)
                 a.Root.transform.SetPositionAndRotation(a.Target, a.Facing);
             SetVisible(a, outside);

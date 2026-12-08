@@ -21,7 +21,7 @@ import (
 )
 
 // Format is the version of the map file layout this package reads.
-const Format = 4
+const Format = 5
 
 // Map is one exported neighborhood map.
 type Map struct {
@@ -33,6 +33,9 @@ type Map struct {
 	Streets []Street `json:"streets"`
 	Plots   []Plot   `json:"plots"`
 	Shops   []Shop   `json:"shops"`
+	// Buildings are the town's buildings that anyone can walk into, such
+	// as the post office.
+	Buildings []Building `json:"buildings"`
 	// Obstacles are the solid props the scene places, such as street
 	// lamps and shop stands. Houses and mailboxes belong to plots, so the
 	// server adds them itself.
@@ -75,7 +78,8 @@ type Plot struct {
 	// the front walk sit centred on cell edges.
 	Lot       Size `json:"lot"`
 	FrontYard int  `json:"frontYard"` // rows of cells between the street edge and the house
-	// Soil is the garden box a new plot starts with, one box over all its cells.
+	// Soil is the garden box a new plot starts with, one box over all its
+	// cells. Empty (no width or depth) means the plot starts with none.
 	Soil Cells `json:"soil"`
 	// MaxHouse is the biggest house the plot has room for.
 	MaxHouse HouseSize `json:"maxHouse"`
@@ -105,6 +109,9 @@ func (c Cells) Contains(x, y int) bool {
 func (c Cells) Overlaps(o Cells) bool {
 	return c.X < o.X+o.Width && o.X < c.X+c.Width && c.Y < o.Y+o.Depth && o.Y < c.Y+c.Depth
 }
+
+// Empty reports whether c covers no cells.
+func (c Cells) Empty() bool { return c.Width <= 0 || c.Depth <= 0 }
 
 // Inside reports whether every cell of c is within a grid of size s.
 func (c Cells) Inside(s Size) bool {
@@ -185,6 +192,20 @@ type Shop struct {
 	Z  float64 `json:"z"`
 }
 
+// Building is a town building on the map that anyone can walk into, such
+// as the post office. Its ID says which building it is; the server names
+// it and decides what happens inside.
+type Building struct {
+	ID string `json:"id"`
+	// Front is the middle of the front wall, facing out of the front door.
+	Front Spot `json:"front"`
+	// Door is where players stand to go in, and come back out.
+	Door Spot `json:"door"`
+	// Width is across the front and Depth back from the front wall, in metres.
+	Width float64 `json:"width"`
+	Depth float64 `json:"depth"`
+}
+
 // Obstacle is a solid shape on the ground that characters can't walk
 // through: a circle when Radius is set, otherwise a box HalfWidth across
 // and HalfDepth along its Heading (degrees clockwise from +Z).
@@ -252,6 +273,19 @@ func (m *Map) Validate() error {
 			return fmt.Errorf("obstacle %d at %.2f, %.2f has no size", i+1, o.X, o.Z)
 		}
 	}
+	buildings := map[string]bool{}
+	for _, b := range m.Buildings {
+		if b.ID == "" {
+			return errors.New("a building has no ID")
+		}
+		if buildings[b.ID] {
+			return fmt.Errorf("building %q is placed twice", b.ID)
+		}
+		buildings[b.ID] = true
+		if b.Width <= 0 || b.Depth <= 0 {
+			return fmt.Errorf("building %q has no size", b.ID)
+		}
+	}
 	seen := map[[2]int]bool{}
 	for _, p := range m.Plots {
 		if !streets[p.Street] {
@@ -285,8 +319,11 @@ func (p Plot) validateGrid() error {
 	if !p.HouseCells(p.MaxHouse).Inside(p.Lot) {
 		return fmt.Errorf("a size %s house doesn't fit on the lot", p.MaxHouse)
 	}
+	if p.Soil.Empty() {
+		return nil // the plot starts bare
+	}
 	if !p.Soil.Inside(p.Lot) {
-		return errors.New("the starting soil bed is empty or off the lot")
+		return errors.New("the starting soil bed is off the lot")
 	}
 	if p.Soil.Overlaps(p.HouseCells(p.MaxHouse)) || p.Soil.Overlaps(p.WalkCells()) {
 		return errors.New("the starting soil bed is under the house or the front walk")
@@ -308,7 +345,7 @@ func (m *Map) Street(id int) *Street {
 // plots alternate sides in pairs along x, odd numbers north (+z) and even
 // numbers south, with a produce stand past the east end. Every plot is 12
 // cells wide, allows houses up to M, and starts with a soilWidth by
-// soilDepth bed one row behind the biggest house.
+// soilDepth bed one row behind the biggest house (none when either is 0).
 func OneStreet(name string, plots, soilWidth, soilDepth int) *Map {
 	const lot = 12.0
 	m := &Map{Format: Format, Name: "OneStreet", Streets: []Street{{ID: 1, Name: name}}, Version: "test"}

@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/heyitsmdr/porchlight/server/internal/maps"
 	"github.com/heyitsmdr/porchlight/server/internal/pb"
 )
 
@@ -117,5 +118,73 @@ func TestInsideSurvivesSigningOut(t *testing.T) {
 	w := e.recv(s).GetWelcome()
 	if w == nil || len(w.Players) != 1 || w.Players[0].InsidePlotId != int32(home.ID) {
 		t.Fatalf("alice should sign back in inside her house: %v", w.GetPlayers())
+	}
+}
+
+func TestEnterAndLeavePostOffice(t *testing.T) {
+	e := newEcon(t)
+	// A post office past the east end of the street, its front facing west.
+	e.n.mapData.Buildings = []maps.Building{{
+		ID:    postOfficeID,
+		Front: maps.Spot{X: 30, Z: 0, Heading: 270},
+		Door:  maps.Spot{X: 29, Z: 0, Heading: 270},
+		Width: 8, Depth: 6,
+	}}
+	e.n.mapData.Bounds = maps.Rect{X: -40, Z: -40, Width: 80, Depth: 80}
+	e.n.placeBuildings()
+	alice, bob := e.join("Alice"), e.join("Bob")
+	e.drain(alice)
+	enter := &pb.ClientMessage{Msg: &pb.ClientMessage_EnterBuilding{EnterBuilding: &pb.EnterBuilding{BuildingId: postOfficeID}}}
+
+	// Its footprint is solid.
+	if x, _ := collide(e.n.obstacles(), 33, 0); x > 30-CharacterRadius+1e-6 && x < 36+CharacterRadius-1e-6 {
+		t.Fatalf("the post office should be solid, got x %.2f", x)
+	}
+
+	// Away from the door it stays shut; at the door anyone may go in.
+	e.standAt(alice, 20, 0)
+	e.do(alice, enter)
+	if got := e.lastError(alice); got != ErrDoorOutOfReach.Error() {
+		t.Fatalf("far from the door: got %q", got)
+	}
+	e.standAt(alice, 28.5, 0)
+	e.drain(bob)
+	e.do(alice, enter)
+	if pi := e.inside(alice); pi == nil || pi.BuildingId != postOfficeID || pi.PlotId != 0 {
+		t.Fatalf("alice wasn't told she is in the post office: %v", pi)
+	}
+	if pi := e.inside(bob); pi == nil || pi.PlayerId != alice.Player.ID || pi.BuildingId != postOfficeID {
+		t.Fatalf("bob wasn't told alice is in the post office: %v", pi)
+	}
+	r := e.n.residents[alice.Player.ID]
+	if r.X != 29 || r.Z != 0 {
+		t.Fatal("inside, the character should stand at the door spot")
+	}
+
+	// She can't go into her house from in here, or move.
+	home := e.n.homeOf(alice.Player.ID)
+	e.do(alice, enterMsg(home.ID))
+	if got := e.lastError(alice); got != ErrDoorOutOfReach.Error() {
+		t.Fatalf("a house from inside the post office: got %q", got)
+	}
+	e.do(alice, moveMsg(28, 0))
+	if r.X != 29 {
+		t.Fatal("a move from inside should be refused")
+	}
+
+	// It is saved, so she signs back in inside.
+	snap := e.n.snapshot()
+	if snap.Residents[0].InBuilding != postOfficeID && snap.Residents[1].InBuilding != postOfficeID {
+		t.Fatalf("the snapshot should say she is in the post office: %+v", snap.Residents)
+	}
+
+	// Walking out puts her at the door.
+	e.do(alice, leaveMsg(270))
+	if pi := e.inside(alice); pi == nil || pi.BuildingId != "" || pi.PlotId != 0 {
+		t.Fatalf("alice wasn't told she is out: %v", pi)
+	}
+	e.do(alice, moveMsg(28.7, 0))
+	if r.X == 29 || r.InBuilding != "" {
+		t.Fatalf("a move after leaving was refused: %v", e.drain(alice))
 	}
 }

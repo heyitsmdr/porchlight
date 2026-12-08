@@ -79,6 +79,7 @@ namespace Porchlight.Client.House
 
         void OnEntered()
         {
+            if (!visit.IsInsideHouse) return; // a town building has its own window
             tab = Tab.House;
             WindowManager.Open(window);
         }
@@ -88,7 +89,7 @@ namespace Porchlight.Client.House
         /// <summary>Opens the window while inside; outside it stays shut.</summary>
         public void Toggle()
         {
-            if (visit.IsInside || window.IsOpen) WindowManager.Toggle(window);
+            if (visit.IsInsideHouse || window.IsOpen) WindowManager.Toggle(window);
         }
 
         void Build()

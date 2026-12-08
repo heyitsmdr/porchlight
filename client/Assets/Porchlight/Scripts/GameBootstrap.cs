@@ -14,7 +14,11 @@ namespace Porchlight.Client
     /// <summary>
     /// Starts the game from the boot scene, which only needs this component,
     /// a camera and a light. It shows the main menu first; pressing Enter
-    /// connects to the server and builds the player, UI and views in code.
+    /// connects to the server and signs in while the menu stays up, holding
+    /// back the server's messages. Once the server accepts, the menu fades
+    /// out, and this builds the player, UI and views in code, then lets the
+    /// held messages through; the menu's dark lifts when the neighborhood is
+    /// built.
     /// The neighborhood itself is a map scene that NeighborhoodView loads
     /// once the server says which map to use. <c>-skip-menu</c> on the
     /// command line goes straight into the game. With Steam running, the
@@ -31,6 +35,8 @@ namespace Porchlight.Client
 
         TimeOfDay timeOfDay;
         SteamSession steam;
+        MainMenu menu;
+        NeighborhoodClient client;   // while signing in from the menu
 
         void Awake()
         {
@@ -51,19 +57,67 @@ namespace Porchlight.Client
 
             if (DevIdentity.HasFlag("-skip-menu"))
             {
-                StartGame(cam);
+                StartGame(cam, CreateClient());
                 return;
             }
 
             // The menu is a porch at night; T does nothing until the game starts.
             timeOfDay.SetHour(22f, instant: true);
             timeOfDay.enabled = false;
-            MainMenu.Show(gameObject, cam, PlayerName, steam, () =>
+            menu = MainMenu.Show(gameObject, cam, PlayerName, steam, SignIn, () =>
             {
                 timeOfDay.enabled = true;
                 timeOfDay.Set(TimeOfDay.Phase.Day, instant: true);
-                StartGame(cam);
+                var neighborhood = StartGame(cam, client);
+                void Ready()
+                {
+                    neighborhood.Built -= Ready;
+                    menu.WorldReady();
+                }
+                neighborhood.Built += Ready;
+                client.Release();
             });
+        }
+
+        // Enter on the menu: connect and sign in, holding the server's
+        // messages until the game is built. A refusal goes back to the menu.
+        void SignIn()
+        {
+            if (client != null) Destroy(client);
+            client = CreateClient();
+            client.HoldUntilReleased();
+            client.SignedIn += OnSignedIn;
+            client.ErrorReceived += OnSignInRefused;
+            StartCoroutine(ReportSignIn(client));
+        }
+
+        void OnSignedIn()
+        {
+            client.SignedIn -= OnSignedIn;
+            client.ErrorReceived -= OnSignInRefused;
+            menu.SignedIn();
+        }
+
+        void OnSignInRefused(string message)
+        {
+            client.SignedIn -= OnSignedIn;
+            client.ErrorReceived -= OnSignInRefused;
+            Destroy(client); // stops it reconnecting
+            client = null;
+            menu.SignInFailed(message);
+        }
+
+        // While waiting, say so if the server can't be reached; the client
+        // keeps retrying.
+        System.Collections.IEnumerator ReportSignIn(NeighborhoodClient signingIn)
+        {
+            var wait = new WaitForSecondsRealtime(0.25f);
+            while (signingIn != null && signingIn == client && menu != null && !menu.HasSignedIn)
+            {
+                var down = signingIn.State == ConnectionState.Disconnected && signingIn.LastError != null;
+                menu.SetStatus(down ? "Can't reach the server yet. Still trying..." : null);
+                yield return wait;
+            }
         }
 
         string Profile => DevIdentity.CommandLine("-profile") ?? profile;
@@ -75,11 +129,17 @@ namespace Porchlight.Client
         string PlayerName => steam != null ? steam.PersonaName
             : DevIdentity.CommandLine("-name") ?? DevIdentity.SavedName(Profile) ?? playerName;
 
-        void StartGame(Camera cam)
+        NeighborhoodClient CreateClient()
         {
-            var url = DevIdentity.CommandLine("-server") ?? serverUrl;
-            var client = gameObject.AddComponent<NeighborhoodClient>();
-            client.Configure(url, PlayerName, DevIdentity.Token(Profile), steam);
+            var created = gameObject.AddComponent<NeighborhoodClient>();
+            created.Configure(DevIdentity.CommandLine("-server") ?? serverUrl, PlayerName, DevIdentity.Token(Profile), steam);
+            return created;
+        }
+
+        // Builds the player, UI and views around a client; returns the
+        // neighborhood view, whose Built says when the map is up.
+        NeighborhoodView StartGame(Camera cam, NeighborhoodClient client)
+        {
 
             var gestures = gameObject.AddComponent<PointerGestures>();
 
@@ -143,8 +203,14 @@ namespace Porchlight.Client
             var house = gameObject.AddComponent<HouseWindow>();
             house.Bind(visit, holdings, inventory.Window);
             var houseEntry = Rail.For(house.Window, "home");
-            houseEntry.Visible = () => visit.IsInside;
+            houseEntry.Visible = () => visit.IsInsideHouse;
             hud.Rail.Add(houseEntry);
+            var postOffice = gameObject.AddComponent<PostOfficeWindow>();
+            postOffice.Bind(visit);
+            var postOfficeEntry = Rail.For(postOffice.Window, "town");
+            postOfficeEntry.Visible = () => postOffice.Inside;
+            hud.Rail.Add(postOfficeEntry);
+            return neighborhood;
         }
     }
 }

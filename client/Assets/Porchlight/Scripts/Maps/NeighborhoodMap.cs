@@ -45,6 +45,15 @@ namespace Porchlight.Client.Maps
         public List<PlotMarker> Plots() => FindAll<PlotMarker>(gameObject.scene);
         public List<ShopMarker> Shops() => FindAll<ShopMarker>(gameObject.scene);
         public List<SolidProp> Solids() => FindAll<SolidProp>(gameObject.scene);
+        public List<BuildingMarker> Buildings() => FindAll<BuildingMarker>(gameObject.scene);
+
+        /// <summary>The marker for a town building by its ID, or null.</summary>
+        public BuildingMarker FindBuilding(string id)
+        {
+            foreach (var b in Buildings())
+                if (b.buildingId == id) return b;
+            return null;
+        }
 
         /// <summary>The marker for the plot at an address, or null.</summary>
         public PlotMarker FindPlot(int street, int house)

@@ -204,6 +204,11 @@ var migrations = [][]string{
 		`ALTER TABLE players ADD COLUMN steam_id TEXT`,
 		`CREATE UNIQUE INDEX players_steam_id ON players (steam_id)`,
 	},
+	10: {
+		// The town building each resident is in (such as the post office),
+		// or empty, like inside_plot for houses.
+		`ALTER TABLE residents ADD COLUMN inside_building TEXT NOT NULL DEFAULT ''`,
+	},
 }
 
 func (s *Store) migrate(ctx context.Context) error {

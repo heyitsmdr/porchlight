@@ -20,6 +20,7 @@ namespace Porchlight.Client.World
     {
         NeighborhoodClient client;
         readonly Dictionary<int, PlotView> plots = new Dictionary<int, PlotView>();
+        readonly Dictionary<string, BuildingView> buildings = new Dictionary<string, BuildingView>();
         readonly Dictionary<string, int> onlineHomes = new Dictionary<string, int>(); // player ID to home plot
         readonly Dictionary<string, int> insideOf = new Dictionary<string, int>();    // online player ID to the plot whose house they are in
         readonly Dictionary<int, string> streets = new Dictionary<int, string>();      // street ID to name
@@ -40,6 +41,13 @@ namespace Porchlight.Client.World
 
         /// <summary>The plot with this ID, or null (also while the map is loading).</summary>
         public PlotView Plot(int id) => plots.TryGetValue(id, out var p) ? p : null;
+
+        /// <summary>The town buildings anyone can walk into, such as the post office.</summary>
+        public IEnumerable<BuildingView> Buildings => buildings.Values;
+
+        /// <summary>The town building with this ID, or null (also while the map is loading).</summary>
+        public BuildingView Building(string id) =>
+            !string.IsNullOrEmpty(id) && buildings.TryGetValue(id, out var b) ? b : null;
 
         /// <summary>This neighborhood's name for one of its map's streets.</summary>
         public string StreetName(int id) =>
@@ -73,6 +81,9 @@ namespace Porchlight.Client.World
             foreach (var p in plots.Values)
                 if (p != null) Destroy(p.gameObject);
             plots.Clear();
+            foreach (var b in buildings.Values)
+                if (b != null) Destroy(b.gameObject);
+            buildings.Clear();
             onlineHomes.Clear();
             insideOf.Clear();
             waiting.Clear();
@@ -124,6 +135,16 @@ namespace Porchlight.Client.World
                     continue;
                 }
                 plots[plot.Id] = PlotView.Create(marker, plot, this, client);
+            }
+            foreach (var building in welcome.Buildings)
+            {
+                var marker = Map.FindBuilding(building.Id);
+                if (marker == null)
+                {
+                    Debug.LogError($"Map {welcome.Map} has no building marker for \"{building.Id}\".");
+                    continue;
+                }
+                buildings[building.Id] = BuildingView.Create(marker, transform, building.Id, building.Name);
             }
             foreach (var player in welcome.Players)
                 OnPlayerJoined(player);

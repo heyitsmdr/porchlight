@@ -189,8 +189,8 @@ func (s *Store) SaveNeighborhood(ctx context.Context, snap *sim.Snapshot) error 
 		}
 		for _, r := range snap.Residents {
 			if _, err := tx.ExecContext(ctx,
-				`INSERT INTO residents (neighborhood_id, player_id, x, z, heading, inside_plot) VALUES (?, ?, ?, ?, ?, ?)`,
-				snap.ID, r.PlayerID, r.X, r.Z, r.Heading, r.Inside); err != nil {
+				`INSERT INTO residents (neighborhood_id, player_id, x, z, heading, inside_plot, inside_building) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+				snap.ID, r.PlayerID, r.X, r.Z, r.Heading, r.Inside, r.InBuilding); err != nil {
 				return err
 			}
 		}
@@ -203,14 +203,14 @@ func (s *Store) SaveNeighborhood(ctx context.Context, snap *sim.Snapshot) error 
 
 func (s *Store) loadResidents(ctx context.Context, snap *sim.Snapshot) error {
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT player_id, x, z, heading, inside_plot FROM residents WHERE neighborhood_id = ? ORDER BY player_id`, snap.ID)
+		`SELECT player_id, x, z, heading, inside_plot, inside_building FROM residents WHERE neighborhood_id = ? ORDER BY player_id`, snap.ID)
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var r sim.ResidentSnapshot
-		if err := rows.Scan(&r.PlayerID, &r.X, &r.Z, &r.Heading, &r.Inside); err != nil {
+		if err := rows.Scan(&r.PlayerID, &r.X, &r.Z, &r.Heading, &r.Inside, &r.InBuilding); err != nil {
 			return err
 		}
 		snap.Residents = append(snap.Residents, r)

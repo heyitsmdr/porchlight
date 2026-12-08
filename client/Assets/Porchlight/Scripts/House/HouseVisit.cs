@@ -8,15 +8,16 @@ using UnityEngine;
 namespace Porchlight.Client.House
 {
     /// <summary>
-    /// Whether the signed-in player is out on the street or inside a house,
-    /// and the walk between the two. Walking into the front door of a house
-    /// you may enter (<see cref="HouseView.CanEnter"/>) asks the server to
-    /// let you in; once it answers, the character is hidden, stands still
-    /// at the door spot, and the camera turns to the house. Inside, holding
-    /// a movement key walks the character straight back out the door in
-    /// that direction, as does <see cref="Leave"/> (the House window's
-    /// Exit house button). The server decides who is inside; this only
-    /// predicts walking out, so moving again is instant.
+    /// Whether the signed-in player is out on the street, inside a house,
+    /// or inside a town building such as the post office, and the walk
+    /// between them. Walking into the front door of a house you may enter
+    /// (<see cref="HouseView.CanEnter"/>), or of any town building, asks the
+    /// server to let you in; once it answers, the character is hidden,
+    /// stands still at the door spot, and the camera turns to the building.
+    /// Inside, holding a movement key walks the character straight back out
+    /// the door in that direction, as does <see cref="Leave"/> (the House
+    /// and Post Office windows' exit buttons). The server decides who is
+    /// inside; this only predicts walking out, so moving again is instant.
     /// </summary>
     public sealed class HouseVisit : MonoBehaviour
     {
@@ -43,15 +44,23 @@ namespace Porchlight.Client.House
         float held;
         bool released;       // inside: whether every movement key has been let go since going in
 
-        /// <summary>The plot whose house the player is in, or 0 when they are out.</summary>
+        /// <summary>The plot whose house the player is in, or 0 when they are not in a house.</summary>
         public int InsidePlotId { get; private set; }
 
-        public bool IsInside => InsidePlotId != 0;
+        /// <summary>The town building the player is in (such as "post-office"), or null.</summary>
+        public string InsideBuildingId { get; private set; }
 
-        /// <summary>The house the player is in, or null when out or while the map loads.</summary>
-        public PlotView Plot => IsInside ? neighborhood.Plot(InsidePlotId) : null;
+        public bool IsInsideHouse => InsidePlotId != 0;
+        public bool IsInsideBuilding => !string.IsNullOrEmpty(InsideBuildingId);
+        public bool IsInside => IsInsideHouse || IsInsideBuilding;
 
-        /// <summary>Raised when the player has gone in, including signing in inside.</summary>
+        /// <summary>The house the player is in, or null when not in one or while the map loads.</summary>
+        public PlotView Plot => IsInsideHouse ? neighborhood.Plot(InsidePlotId) : null;
+
+        /// <summary>The town building the player is in, or null when not in one or while the map loads.</summary>
+        public BuildingView Building => IsInsideBuilding ? neighborhood.Building(InsideBuildingId) : null;
+
+        /// <summary>Raised when the player has gone in (a house or a building), including signing in inside.</summary>
         public event Action Entered;
 
         /// <summary>Raised when the player walks back out.</summary>
@@ -96,25 +105,35 @@ namespace Porchlight.Client.House
         void OnWelcome(Welcome welcome)
         {
             waitingUntil = float.NegativeInfinity;
-            var was = InsidePlotId;
+            var wasPlot = InsidePlotId;
+            var wasBuilding = InsideBuildingId;
+            var wasInside = IsInside;
             InsidePlotId = 0;
+            InsideBuildingId = null;
             foreach (var p in welcome.Players)
-                if (p.Id == welcome.PlayerId) InsidePlotId = p.InsidePlotId;
+                if (p.Id == welcome.PlayerId)
+                {
+                    InsidePlotId = p.InsidePlotId;
+                    InsideBuildingId = string.IsNullOrEmpty(p.InsideBuildingId) ? null : p.InsideBuildingId;
+                }
             ApplyView(); // the house itself is placed once the map is built
-            if (IsInside && was != InsidePlotId) Entered?.Invoke();
-            else if (!IsInside && was != 0) Left?.Invoke();
+            if (IsInside && (wasPlot != InsidePlotId || wasBuilding != InsideBuildingId)) Entered?.Invoke();
+            else if (!IsInside && wasInside) Left?.Invoke();
         }
 
         void OnInside(PlayerInside inside)
         {
             if (inside.PlayerId != client.PlayerId) return;
             waitingUntil = float.NegativeInfinity;
+            var building = string.IsNullOrEmpty(inside.BuildingId) ? null : inside.BuildingId;
             // Coming out was already shown when the player asked for it.
-            if (inside.PlotId == 0 || inside.PlotId == InsidePlotId) return;
+            if (inside.PlotId == 0 && building == null) return;
+            if (inside.PlotId == InsidePlotId && building == InsideBuildingId) return;
             InsidePlotId = inside.PlotId;
+            InsideBuildingId = building;
             released = false; // the key that walked us in doesn't walk us back out
             held = 0f;
-            var door = Plot != null ? Plot.Door : player.position;
+            var door = DoorSpot();
             sync.Place(door.x, door.z, player.eulerAngles.y); // the server stands us at the door spot
             ApplyView();
             Entered?.Invoke();
@@ -126,20 +145,21 @@ namespace Porchlight.Client.House
             waitingUntil = float.NegativeInfinity;
         }
 
-        /// <summary>Walks back out of the house, onto the front path, facing the street.</summary>
+        /// <summary>Walks back out of the house or building, onto the front path, facing the street.</summary>
         public void Leave()
         {
-            var house = Plot?.House;
-            Leave(house != null ? Quaternion.LookRotation(house.transform.forward).eulerAngles.y : player.eulerAngles.y);
+            var front = Front();
+            Leave(front != null ? Quaternion.LookRotation(front.forward).eulerAngles.y : player.eulerAngles.y);
         }
 
-        /// <summary>Walks back out of the house, appearing at the door facing <paramref name="heading"/>.</summary>
+        /// <summary>Walks back out of the house or building, appearing at the door facing <paramref name="heading"/>.</summary>
         public void Leave(float heading)
         {
             if (!IsInside) return;
-            var door = Plot != null ? Plot.Door : player.position;
+            var door = DoorSpot();
             client.Send(new ClientMessage { LeaveHouse = new LeaveHouse { Heading = heading } });
             InsidePlotId = 0;
+            InsideBuildingId = null;
             armed = false;
             held = 0f;
             sync.Place(door.x, door.z, heading);
@@ -147,12 +167,25 @@ namespace Porchlight.Client.House
             Left?.Invoke();
         }
 
-        // Shows or hides the character and points the camera at it or at the house.
+        // Where the player stands while inside, and comes back out.
+        Vector3 DoorSpot() =>
+            Building != null ? Building.Door : Plot != null ? Plot.Door : player.position;
+
+        // The front of the house or building the player is in: it faces the street.
+        Transform Front() => Building != null ? Building.transform : Plot?.House != null ? Plot.House.transform : null;
+
+        // Shows or hides the character and points the camera at it or at the house or building.
         void ApplyView()
         {
             character.SetVisible(!IsInside);
             var house = Plot?.House;
-            if (IsInside && house != null)
+            var building = Building;
+            if (IsInside && building != null)
+            {
+                focus.position = building.transform.TransformPoint(building.Middle);
+                overhead.Target = focus;
+            }
+            else if (IsInside && house != null)
             {
                 focus.position = house.transform.TransformPoint(house.Middle);
                 overhead.Target = focus;
@@ -183,7 +216,7 @@ namespace Porchlight.Client.House
             if (held >= HoldToLeave) Leave(Quaternion.LookRotation(intent).eulerAngles.y);
         }
 
-        // Walking into the doorway of a house you may enter takes you in.
+        // Walking into the doorway of a house you may enter, or of a town building, takes you in.
         void UpdateOutside()
         {
             var intent = mover.Intent;
@@ -191,17 +224,31 @@ namespace Porchlight.Client.House
             foreach (var plot in neighborhood.Plots)
             {
                 var house = plot.House;
-                if (house == null || !house.CanEnter) continue;
-                var local = house.transform.InverseTransformPoint(player.position);
-                if (local.z > DoorwayDepth || local.z < -0.2f || Mathf.Abs(local.x) > DoorwayHalfWidth) continue;
+                if (house == null || !house.CanEnter || !InDoorway(house.transform)) continue;
                 inDoorway = true;
                 if (!armed || Vector3.Dot(intent, -house.transform.forward) < IntoDoor) continue;
                 waitingUntil = Time.unscaledTime + AnswerTimeout;
                 client.Send(new ClientMessage { EnterHouse = new EnterHouse { PlotId = plot.Id } });
                 return;
             }
+            foreach (var building in neighborhood.Buildings)
+            {
+                if (building == null || !InDoorway(building.transform)) continue;
+                inDoorway = true;
+                if (!armed || Vector3.Dot(intent, -building.transform.forward) < IntoDoor) continue;
+                waitingUntil = Time.unscaledTime + AnswerTimeout;
+                client.Send(new ClientMessage { EnterBuilding = new EnterBuilding { BuildingId = building.Id } });
+                return;
+            }
             // Just out of the door: going straight back in needs the keys let go first.
             if (!armed && (intent == Vector3.zero || !inDoorway)) armed = true;
+        }
+
+        // Whether the character is in the doorway of a front wall whose middle is at front's origin.
+        bool InDoorway(Transform front)
+        {
+            var local = front.InverseTransformPoint(player.position);
+            return local.z <= DoorwayDepth && local.z >= -0.2f && Mathf.Abs(local.x) <= DoorwayHalfWidth;
         }
     }
 }

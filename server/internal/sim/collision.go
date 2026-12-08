@@ -30,7 +30,7 @@ const (
 type Obstacle = maps.Obstacle
 
 // obstacles is everything characters can't walk through: the map's props,
-// and each plot's house and mailbox. It is worked out again after a plot
+// the town's buildings, and each plot's house and mailbox. It is worked out again after a plot
 // is added or a house changes size, which clear n.solids.
 func (n *Neighborhood) obstacles() []Obstacle {
 	if n.solids != nil {
@@ -39,6 +39,9 @@ func (n *Neighborhood) obstacles() []Obstacle {
 	out := append([]Obstacle{}, n.mapData.Obstacles...)
 	for _, p := range n.plots {
 		out = append(out, houseObstacle(p), mailboxObstacle(p))
+	}
+	for _, b := range n.buildings {
+		out = append(out, buildingObstacle(b))
 	}
 	n.solids = out
 	return out

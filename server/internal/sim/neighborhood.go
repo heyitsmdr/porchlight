@@ -44,12 +44,13 @@ type intent struct {
 // Neighborhood runs one neighborhood's simulation. All state is owned by
 // the Run goroutine; everything else talks to it through channels.
 type Neighborhood struct {
-	id      string
-	mapData *maps.Map      // the map this neighborhood is laid out on
-	streets map[int]string // street ID to this neighborhood's name for it
-	plots   []*Plot        // plots[i].ID == i+1
-	shops   []*Shop
-	solids  []Obstacle // what characters can't walk through; nil until worked out (see obstacles)
+	id        string
+	mapData   *maps.Map      // the map this neighborhood is laid out on
+	streets   map[int]string // street ID to this neighborhood's name for it
+	plots     []*Plot        // plots[i].ID == i+1
+	shops     []*Shop
+	buildings []*Building
+	solids    []Obstacle // what characters can't walk through; nil until worked out (see obstacles)
 
 	tick      time.Duration
 	saveEvery time.Duration
@@ -163,6 +164,7 @@ func NewNeighborhood(cfg Config) *Neighborhood {
 		p.PlaceBoxes(mp.Soil)
 	}
 	n.placeShops()
+	n.placeBuildings()
 	n.nextObjectID, n.nextJournalID = cfg.LastObjectID, cfg.LastJournalID
 	n.dirty = true // a new neighborhood hasn't been saved yet
 	return n
@@ -224,6 +226,13 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 			boxes, crops = gardenOnGrid(mp.Soil, crops)
 			n.dirty = true
 		}
+		if p.OwnerID == "" && !sameCells(boxes, mp.Soil) {
+			// Nobody has worked a vacant plot, so it always starts as the map
+			// says, even after the map's starting bed changes.
+			boxes, crops = nil, nil
+			p.PlaceBoxes(mp.Soil)
+			n.dirty = true
+		}
 		for _, c := range boxes {
 			if _, err := p.PlaceBox(c.X, c.Y); err != nil && !errors.Is(err, ErrAlreadyBox) {
 				n.log.Warn("dropped a garden box the map no longer has room for", "neighborhood", s.ID, "address", n.address(p), "x", c.X, "y", c.Y, "why", err)
@@ -253,9 +262,10 @@ func Restore(cfg Config, s *Snapshot) (*Neighborhood, error) {
 		if n.homeOf(rs.PlayerID) == nil {
 			continue // no longer lives here
 		}
-		n.residents[rs.PlayerID] = &Resident{PlayerID: rs.PlayerID, X: rs.X, Z: rs.Z, Heading: rs.Heading, Inside: rs.Inside}
+		n.residents[rs.PlayerID] = &Resident{PlayerID: rs.PlayerID, X: rs.X, Z: rs.Z, Heading: rs.Heading, Inside: rs.Inside, InBuilding: rs.InBuilding}
 	}
 	n.placeShops()
+	n.placeBuildings()
 	if err := n.restoreHoldings(s); err != nil {
 		return nil, err
 	}
@@ -288,6 +298,22 @@ func gardenOnGrid(bed maps.Cells, crops []CropSnapshot) ([]Cell, []CropSnapshot)
 		moved[i] = c
 	}
 	return boxes, moved
+}
+
+// sameCells reports whether boxes are exactly the cells of bed.
+func sameCells(boxes []Cell, bed maps.Cells) bool {
+	if bed.Empty() {
+		return len(boxes) == 0
+	}
+	if len(boxes) != bed.Width*bed.Depth {
+		return false
+	}
+	for _, c := range boxes {
+		if !bed.Contains(c.X, c.Y) {
+			return false
+		}
+	}
+	return true
 }
 
 // addPlot adds a vacant plot from the map, with the next ID and a bare
@@ -481,8 +507,13 @@ func (n *Neighborhood) join(s *Session) {
 	}
 
 	// A player who signed out inside a house comes back inside it, unless
-	// they may no longer go in.
-	if r := n.resident(s.Player.ID, home); r.Inside != 0 && !n.mayEnter(s.Player.ID, n.plot(int32(r.Inside))) {
+	// they may no longer go in; the same for a building that has gone.
+	r := n.resident(s.Player.ID, home)
+	if r.Inside != 0 && !n.mayEnter(s.Player.ID, n.plot(int32(r.Inside))) {
+		n.putOutside(r, r.Heading, n.now())
+	}
+	if r.InBuilding != "" && n.building(r.InBuilding) == nil {
+		r.InBuilding = ""
 		n.putOutside(r, r.Heading, n.now())
 	}
 	n.settle(s.Player)
@@ -525,6 +556,9 @@ func (n *Neighborhood) join(s *Session) {
 	w.Wallet = n.walletToProto(n.wallets[s.Player.ID])
 	for _, sh := range n.shops {
 		w.Shops = append(w.Shops, shopToProto(sh))
+	}
+	for _, b := range n.buildings {
+		w.Buildings = append(w.Buildings, buildingToProto(b))
 	}
 	w.Mail = n.deliveredMail(s.Player.ID)
 	n.send(s, &pb.ServerMessage{Msg: &pb.ServerMessage_Welcome{Welcome: w}})
@@ -665,6 +699,8 @@ func (n *Neighborhood) handle(in intent) {
 		n.useMailbox(player, m.UseMailbox.Open)
 	case *pb.ClientMessage_EnterHouse:
 		err = n.enterHouse(in.session, m.EnterHouse.PlotId)
+	case *pb.ClientMessage_EnterBuilding:
+		err = n.enterBuilding(in.session, m.EnterBuilding.BuildingId)
 	case *pb.ClientMessage_LeaveHouse:
 		n.leaveHouse(in.session, float64(m.LeaveHouse.Heading), now)
 	case *pb.ClientMessage_Join:

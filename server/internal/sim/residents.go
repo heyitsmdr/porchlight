@@ -31,7 +31,10 @@ type Resident struct {
 	// Inside is the ID of the plot whose house the resident is in, or 0
 	// when they are out. Inside, the character stands at that house's door
 	// spot and doesn't move.
-	Inside         int
+	Inside int
+	// InBuilding is the ID of the town building the resident is in, or
+	// empty. Like a house, the character stands at its door spot.
+	InBuilding     string
 	allowance      float64
 	allowanceSince time.Time
 	lastEmote      time.Time
@@ -53,7 +56,7 @@ func (n *Neighborhood) resident(playerID string, home *Plot) *Resident {
 // which case the resident is unchanged.
 func (n *Neighborhood) move(r *Resident, m *pb.Move, now time.Time) bool {
 	x, z, h := float64(m.X), float64(m.Z), float64(m.Heading)
-	if r.Inside != 0 {
+	if r.isInside() {
 		return false // walk out with LeaveHouse first
 	}
 	if !finite(x) || !finite(z) || !finite(h) {
@@ -86,12 +89,15 @@ func (n *Neighborhood) move(r *Resident, m *pb.Move, now time.Time) bool {
 // emote checks an Emote intent. It returns false, and changes nothing, if
 // the name is unknown or the player sent one too recently.
 func (r *Resident) emote(name string, now time.Time) bool {
-	if r.Inside != 0 || !emotes[name] || (!r.lastEmote.IsZero() && now.Sub(r.lastEmote) < minEmoteGap) {
+	if r.isInside() || !emotes[name] || (!r.lastEmote.IsZero() && now.Sub(r.lastEmote) < minEmoteGap) {
 		return false
 	}
 	r.lastEmote = now
 	return true
 }
+
+// isInside reports whether the resident is in a house or a town building.
+func (r *Resident) isInside() bool { return r.Inside != 0 || r.InBuilding != "" }
 
 func finite(f float64) bool { return !math.IsNaN(f) && !math.IsInf(f, 0) }
 
@@ -104,6 +110,7 @@ func (n *Neighborhood) playerToProto(s *Session) *pb.Player {
 	if r != nil {
 		out.X, out.Z, out.Heading = float32(r.X), float32(r.Z), float32(r.Heading)
 		out.InsidePlotId = int32(r.Inside)
+		out.InsideBuildingId = r.InBuilding
 	}
 	return out
 }

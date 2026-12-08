@@ -42,8 +42,8 @@ namespace Porchlight.Client.Maps
         public Vector2Int lotSize = new Vector2Int(12, 14);
         [Tooltip("Rows of cells between the street edge of the lot and the house. The door spot is halfway along it.")]
         public int frontYard = 2;
-        [Tooltip("The soil bed a new plot starts with, in cells: x, y of its first cell, then width and depth. Players change their soil from there.")]
-        public RectInt startingSoil = new RectInt(2, 7, 8, 6);
+        [Tooltip("The soil bed a new plot starts with, in cells: x, y of its first cell, then width and depth. Zero width or depth for none (players place their own garden boxes).")]
+        public RectInt startingSoil = new RectInt(0, 0, 0, 0);
 
         /// <summary>The room kept for the house: the footprint of the biggest house allowed.</summary>
         public Vector2 HouseRoom => HouseSizes.Footprint(maxHouse);
@@ -120,7 +120,7 @@ namespace Porchlight.Client.Maps
             Gizmos.color = new Color(0.8f, 0.8f, 0.8f, 0.35f * fade);
             DrawCells(WalkCells, 0f, true);
             Gizmos.color = new Color(0.45f, 0.3f, 0.18f, 0.6f * fade);
-            DrawCells(startingSoil, 0f, true);
+            if (startingSoil.width > 0 && startingSoil.height > 0) DrawCells(startingSoil, 0f, true);
 
             Gizmos.color = new Color(0.3f, 0.9f, 0.4f);
             Gizmos.DrawSphere(DoorLocal + Vector3.up * 0.1f, 0.2f);

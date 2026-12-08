@@ -43,6 +43,8 @@ type ResidentSnapshot struct {
 	X, Z, Heading float64
 	// Inside is the plot whose house they were in, or 0.
 	Inside int
+	// InBuilding is the town building they were in, or empty.
+	InBuilding string
 }
 
 // PlotSnapshot is one plot's saved state.
@@ -104,7 +106,7 @@ func (n *Neighborhood) snapshot() *Snapshot {
 		s.Plots[i] = ps
 	}
 	for _, r := range n.residents {
-		s.Residents = append(s.Residents, ResidentSnapshot{PlayerID: r.PlayerID, X: r.X, Z: r.Z, Heading: r.Heading, Inside: r.Inside})
+		s.Residents = append(s.Residents, ResidentSnapshot{PlayerID: r.PlayerID, X: r.X, Z: r.Z, Heading: r.Heading, Inside: r.Inside, InBuilding: r.InBuilding})
 	}
 
 	s.Treasury, s.LastObjectID, s.LastJournalID = n.treasury, n.nextObjectID, n.nextJournalID
