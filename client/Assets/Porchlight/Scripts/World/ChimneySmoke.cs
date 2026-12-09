@@ -94,7 +94,7 @@ namespace Porchlight.Client.World
 
         Transform NewPuff()
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var go = Shapes.Primitive(PrimitiveType.Sphere);
             go.name = "Puff";
             Destroy(go.GetComponent<Collider>());
             go.transform.SetParent(transform, true);

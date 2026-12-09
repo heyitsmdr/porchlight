@@ -75,7 +75,7 @@ namespace Porchlight.Client.World
 
         static GameObject Ball(Transform parent, string name, Vector3 center, Vector3 size, Color color)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var go = Shapes.Primitive(PrimitiveType.Sphere);
             go.name = name;
             Object.Destroy(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);

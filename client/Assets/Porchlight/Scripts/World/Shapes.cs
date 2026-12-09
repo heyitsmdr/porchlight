@@ -14,13 +14,26 @@ namespace Porchlight.Client.World
         /// <summary>A box with its base resting on <paramref name="baseCenter"/>.</summary>
         public static GameObject Box(Transform parent, string name, Vector3 baseCenter, Vector3 size, Color color, bool collider = false)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var go = Primitive(PrimitiveType.Cube);
             go.name = name;
             go.transform.SetParent(parent, false);
             go.transform.localPosition = baseCenter + Vector3.up * (size.y * 0.5f);
             go.transform.localScale = size;
             if (!collider) Object.Destroy(go.GetComponent<Collider>());
             SetColor(go.GetComponent<Renderer>(), color);
+            return go;
+        }
+
+        /// <summary>
+        /// GameObject.CreatePrimitive with <see cref="Art.Plain"/> as its
+        /// material. Use this, not CreatePrimitive, for anything drawn:
+        /// CreatePrimitive's own material is URP's default in the Editor but
+        /// the built-in pipeline's in a player build, which draws magenta.
+        /// </summary>
+        public static GameObject Primitive(PrimitiveType type)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.GetComponent<Renderer>().sharedMaterial = Art.Plain();
             return go;
         }
 

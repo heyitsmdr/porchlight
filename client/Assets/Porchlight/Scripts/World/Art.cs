@@ -15,6 +15,7 @@ namespace Porchlight.Client.World
         static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
         static Material palette;
+        static Material plain;
         static Material windowGlass;
         static Material cellCursor;
         static Material ghost;
@@ -67,7 +68,7 @@ namespace Porchlight.Client.World
         public static Material WindowGlass()
         {
             if (windowGlass != null) return windowGlass;
-            windowGlass = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Window glass" };
+            windowGlass = FromTemplate("LitEmissive", "Window glass");
             windowGlass.SetColor(BaseColorId, new Color(0.22f, 0.25f, 0.3f));
             windowGlass.SetFloat("_Smoothness", 0.7f);
             EnableEmission(windowGlass, null);
@@ -82,14 +83,7 @@ namespace Porchlight.Client.World
         public static Material CellCursor()
         {
             if (cellCursor != null) return cellCursor;
-            cellCursor = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Cell cursor" };
-            cellCursor.SetFloat("_Surface", 1f); // transparent
-            cellCursor.SetFloat("_Blend", 0f);   // alpha
-            cellCursor.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            cellCursor.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            cellCursor.SetFloat("_ZWrite", 0f);
-            cellCursor.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            cellCursor.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            cellCursor = FromTemplate("UnlitTransparent", "Cell cursor");
             cellCursor.SetTexture("_BaseMap", SoftSquare(64));
             return cellCursor;
         }
@@ -103,14 +97,9 @@ namespace Porchlight.Client.World
         public static Material Soil()
         {
             if (soil != null) return soil;
-            soil = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Soil" };
+            soil = FromTemplate("LitMatte", "Soil"); // no shine, no sky reflection
             soil.SetTexture("_BaseMap", DirtTexture(128));
-            soil.SetFloat("_Smoothness", 0f);
             soil.SetFloat("_Metallic", 0f);
-            soil.SetFloat("_SpecularHighlights", 0f);
-            soil.SetFloat("_EnvironmentReflections", 0f);
-            soil.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-            soil.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             return soil;
         }
 
@@ -155,15 +144,31 @@ namespace Porchlight.Client.World
         public static Material Ghost()
         {
             if (ghost != null) return ghost;
-            ghost = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Placement ghost" };
-            ghost.SetFloat("_Surface", 1f); // transparent
-            ghost.SetFloat("_Blend", 0f);   // alpha
-            ghost.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            ghost.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            ghost.SetFloat("_ZWrite", 0f);
-            ghost.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            ghost.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            ghost = FromTemplate("UnlitTransparent", "Placement ghost");
             return ghost;
+        }
+
+        /// <summary>
+        /// A plain lit material for placeholder shapes. Tint it per renderer
+        /// with a property block (see <see cref="Shapes.SetColor"/>).
+        /// </summary>
+        public static Material Plain() => plain != null ? plain : plain = FromTemplate("Lit", "Plain");
+
+        /// <summary>
+        /// A copy of a material from Resources/Materials. Runtime materials
+        /// start from these assets rather than Shader.Find, because a player
+        /// build only keeps the shaders, and the shader keyword variants
+        /// (transparency, emission, matte), that some asset in the build uses.
+        /// </summary>
+        static Material FromTemplate(string template, string name)
+        {
+            var source = Resources.Load<Material>("Materials/" + template);
+            if (source == null)
+            {
+                Debug.LogError($"Material template not found at Resources/Materials/{template}");
+                return new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
+            }
+            return new Material(source) { name = name };
         }
 
         // A white rounded square whose alpha eases from full in the middle to
@@ -263,7 +268,7 @@ namespace Porchlight.Client.World
         static Material PaletteMaterial()
         {
             if (palette != null) return palette;
-            palette = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Palette" };
+            palette = FromTemplate("LitEmissive", "Palette");
             palette.SetTexture("_BaseMap", Resources.Load<Texture2D>("Palette"));
             palette.SetFloat("_Smoothness", 0.15f);
             EnableEmission(palette, Resources.Load<Texture2D>("PaletteEmission"));

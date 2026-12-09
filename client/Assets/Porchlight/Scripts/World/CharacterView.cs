@@ -78,7 +78,7 @@ namespace Porchlight.Client.World
         {
             var root = new GameObject("Character");
             root.transform.SetParent(parent, false);
-            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            var body = Shapes.Primitive(PrimitiveType.Capsule);
             body.name = "Capsule";
             Object.Destroy(body.GetComponent<Collider>()); // don't block clicks on tiles
             body.transform.SetParent(root.transform, false);

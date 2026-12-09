@@ -75,7 +75,7 @@ namespace Porchlight.Client.World
             view.wood = new GameObject("Wood").transform;
             view.wood.SetParent(go.transform, false);
 
-            var crop = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var crop = Shapes.Primitive(PrimitiveType.Sphere);
             crop.name = "Crop";
             Destroy(crop.GetComponent<Collider>()); // clicks go to the tile
             crop.transform.SetParent(go.transform, false);

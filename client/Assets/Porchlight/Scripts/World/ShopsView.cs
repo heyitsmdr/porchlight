@@ -52,7 +52,7 @@ namespace Porchlight.Client.World
             awning.transform.localRotation = Quaternion.Euler(0f, 0f, -12f);
             Nameplates.Add(root.transform, new Vector3(0.5f, 2.7f, 0f), shop.Name, "npc");
 
-            var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            var ring = Shapes.Primitive(PrimitiveType.Cylinder);
             ring.name = "Reach";
             Destroy(ring.GetComponent<Collider>());
             ring.transform.SetParent(root.transform, false);
