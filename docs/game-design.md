@@ -547,13 +547,14 @@ Unity builds the game client for PC, and the world simulation runs on servers th
 - The world is saved to a database, so plots, crops and where players stand survive server restarts. SQLite for now.
 - Players sign in with Steam. Starting the game with Steam running signs you in and loads your profile; there is no separate account or password. Your Steam account is your Porchlight account.
 - Without Steam, for local development, players sign in with a development identity instead.
+- The servers are rented from DigitalOcean.
 - The game is distributed on Steam, Windows first. Every night the latest Windows client is built and uploaded to a private Steam branch for testing.
 
 **Proposed**
 
 - One server process hosts many neighborhoods, each running independently, rather than one process per neighborhood.
 - The database moves to PostgreSQL later.
-- The servers are rented machines (Hetzner), starting with one in the US East for testers. Players connect to it over the internet instead of a local server. See *Hosting and deployment* in the architecture doc.
+- The first hosted server is one machine in the US East for testers. Players connect to it over the internet instead of a local server. See *Hosting and deployment* in the architecture doc.
 - A username and password sign-in, alongside Steam, for players not on Steam.
 - Glance mode turns on Unity's Run In Background setting, lowers the frame rate to save GPU, and uses a few Windows API calls to stay on top.
 

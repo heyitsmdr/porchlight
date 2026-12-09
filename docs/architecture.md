@@ -143,22 +143,24 @@ flowchart LR
 
 ### Hosting and deployment
 
-**Proposed.** Nothing is hosted yet; builds connect to a local server.
+**Decided:** the servers run on DigitalOcean.
+
+**Proposed:** everything else below. Nothing is hosted yet; builds connect to a local server.
 
 The plan is sized for a few maps with hundreds of neighborhoods each: about 1,000 neighborhoods and up to 50,000 residents, of whom perhaps 5,000 to 10,000 are online at once. A neighborhood of 50 households on a slow tick needs a few MB of memory and little CPU, so this load is small. Extra machines are for redundancy and headroom, not raw load. The number of maps doesn't change hosting: any server process can run any map, and a neighborhood is a map file plus its saved state.
 
-- **First step, for testers:** one Hetzner Cloud VPS in a US location (Ashburn or Hillsboro), running the Go server as a systemd service with SQLite on local disk. Caddy sits in front, on a domain, so clients connect over `wss://` with an automatic TLS certificate. Litestream streams the SQLite file to S3-compatible storage (Cloudflare R2 or Hetzner Object Storage) as the backup. A GitHub Actions job cross-compiles the Linux binary, copies it to the server and restarts the service. The Steam Web API key lives in an environment file on the server only. Development sign-in is off (`-dev-signin=false`).
+- **First step, for testers:** one DigitalOcean Basic droplet in a US East region (New York), behind a DigitalOcean Cloud Firewall that allows only SSH, HTTP and HTTPS, running the Go server as a systemd service with SQLite on local disk. Caddy sits in front, on a domain, so clients connect over `wss://` with an automatic TLS certificate. Litestream streams the SQLite file to DigitalOcean Spaces as the backup. A GitHub Actions job cross-compiles the Linux binary, copies it to the server and restarts the service. The Steam Web API key lives in an environment file on the server only. Development sign-in is off (`-dev-signin=false`).
 - **Client address:** the client reads the server address from a setting or command-line flag, with a default for Steam builds, instead of the fixed `ws://127.0.0.1:7777/ws`.
 - **At scale, state moves to PostgreSQL.** A neighborhood server loads a neighborhood from Postgres, runs it and saves it back, and keeps nothing important on local disk. Machines are then interchangeable: if one dies, its neighborhoods restart on another.
 - **Directory service:** a small service records which machine runs which neighborhood, tells a client where to connect after sign-in, gives new neighborhoods to machines and moves them off failing ones. This answers how clients find their neighborhood's server.
 - **One owner per neighborhood:** a neighborhood runs on exactly one machine at a time, never split across machines and never behind a load balancer that spreads players at random. A lease in Postgres guarantees a single owner.
 - **Shared services** (accounts, markets, cross-neighborhood mail, elections) run as their own small processes against the same Postgres.
-- **Machines:** 2 to 3 Hetzner Cloud machines (8 vCPU, 16 to 32 GB each), each running hundreds of neighborhoods. A few large machines beat many small ones, because neighborhoods on one machine talk to each other cheaply.
-- **Database:** managed PostgreSQL, since backups, failover and upgrades are the riskiest part to run alone. Hetzner has none, so either a managed provider in the same city (AWS us-east-1 is also in Ashburn, so the delay is tiny) or self-run Postgres on Hetzner with careful backups. DigitalOcean (droplets and managed Postgres in one datacenter) is the simpler single-provider alternative at about 1.5 to 2 times the cost.
+- **Machines:** 2 to 3 droplets (8 vCPU, 16 to 32 GB each, General Purpose or CPU-Optimized), each running hundreds of neighborhoods. A few large machines beat many small ones, because neighborhoods on one machine talk to each other cheaply.
+- **Database:** DigitalOcean Managed PostgreSQL in the same region as the droplets, reached over the private network, since backups, failover and upgrades are the riskiest part to run alone. Add a standby node once players depend on it.
 - **No Kubernetes** for now. A handful of machines with systemd, and the directory service handling placement, is enough.
 - **One region to start.** The game ticks slowly, so a US East server serves North America and Europe. EU machines can be added later, with the directory service placing new neighborhoods there.
 - **Order:** one VPS on SQLite, then PostgreSQL and the directory service, then a second machine. Each step works on its own.
-- **Alternatives considered:** Fly.io works too. On SQLite it needs one pinned machine with auto-stop off and a volume, which lives on one physical host. On Postgres it needs no volumes and makes extra regions easy, but many always-on machines cost more. Serverless platforms (Cloud Run, Lambda) don't fit a long-running process holding WebSockets and a local database.
+- **Alternatives considered:** Hetzner Cloud costs about half as much for the same machines but has no managed PostgreSQL, so it would mean self-running Postgres or a second provider. Fly.io works too. On SQLite it needs one pinned machine with auto-stop off and a volume, which lives on one physical host. On Postgres it needs no volumes and makes extra regions easy, but many always-on machines cost more. Serverless platforms (Cloud Run, Lambda) don't fit a long-running process holding WebSockets and a local database.
 
 ## Technology
 
@@ -263,7 +265,7 @@ Porchlight/
 - [x] Authentication: Steam, with development tokens for local use. Username/password may come later.
 - [ ] Whether accounts live in a shared service.
 - [ ] The scripting language and sandbox for garden robot programs.
-- [ ] Hosting and deployment for neighborhood servers. Proposed: Hetzner, starting with one VPS (see *Hosting and deployment*).
+- [ ] Hosting and deployment for neighborhood servers. DigitalOcean (decided). Proposed: start with one droplet (see *Hosting and deployment*).
 - [x] How client builds reach testers: a nightly GitHub Actions build, uploaded to a Steam branch.
 - [x] Steamworks SDK in the client: Steamworks.NET, used for sign-in.
 - [ ] The Steam overlay, and whether to build with IL2CPP before release.
