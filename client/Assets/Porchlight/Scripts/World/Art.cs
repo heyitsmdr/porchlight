@@ -20,6 +20,7 @@ namespace Porchlight.Client.World
         static Material ghost;
         static Material soil;
         static Material engraving;
+        static Material signPaint;
         static Font signFont;
         static MaterialPropertyBlock block;
 
@@ -122,18 +123,29 @@ namespace Porchlight.Client.World
         /// own material it is hidden behind walls. It is a dark ink colour;
         /// TextMesh colours don't apply.
         /// </summary>
-        public static Material Engraving()
+        public static Material Engraving() =>
+            engraving != null ? engraving : engraving = Lettering("Engraving", new Color(0.2f, 0.13f, 0.07f));
+
+        /// <summary>
+        /// Like <see cref="Engraving"/>, but deep green paint, for the
+        /// lettering on a street sign's cream blades. Hidden behind the
+        /// blade, so the far face's mirrored text doesn't show through.
+        /// (Only dark lettering works: the font's atlas carries alpha alone.)
+        /// </summary>
+        public static Material SignPaint() =>
+            signPaint != null ? signPaint : signPaint = Lettering("Sign paint", new Color(0.1f, 0.27f, 0.17f));
+
+        static Material Lettering(string name, Color color)
         {
-            if (engraving != null) return engraving;
-            engraving = new Material(Ghost()) { name = "Engraving" };
-            engraving.SetColor(BaseColorId, new Color(0.2f, 0.13f, 0.07f));
-            engraving.SetTexture("_BaseMap", SignFont.material.mainTexture);
+            var m = new Material(Ghost()) { name = name };
+            m.SetColor(BaseColorId, color);
+            m.SetTexture("_BaseMap", SignFont.material.mainTexture);
             // The font's atlas is remade when it needs new characters.
             Font.textureRebuilt += f =>
             {
-                if (f == signFont && engraving != null) engraving.SetTexture("_BaseMap", f.material.mainTexture);
+                if (f == signFont && m != null) m.SetTexture("_BaseMap", f.material.mainTexture);
             };
-            return engraving;
+            return m;
         }
 
         /// <summary>

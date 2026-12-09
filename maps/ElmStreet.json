@@ -860,6 +860,30 @@
             "heading": 0.0
         },
         {
+            "x": -31.0,
+            "z": -33.1,
+            "radius": 0.15,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -31.0,
+            "z": 2.9,
+            "radius": 0.15,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
+            "x": -31.0,
+            "z": 33.1,
+            "radius": 0.15,
+            "halfWidth": 0.0,
+            "halfDepth": 0.0,
+            "heading": 0.0
+        },
+        {
             "x": -28.621,
             "z": -13.0,
             "radius": 0.25,

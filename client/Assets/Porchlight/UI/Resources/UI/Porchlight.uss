@@ -1155,6 +1155,13 @@
     white-space: nowrap;
 }
 
+/* House addresses: smaller and softer than a neighbour's name, so people stand out over the roofs. */
+.pl-root .pl-nameplate--house {
+    font-size: 12px;
+    background-color: rgba(47, 38, 64, 0.6);
+    color: #F4EBD8;
+}
+
 /* Townsfolk and shops, told apart from players by their warm name. */
 .pl-root .pl-nameplate--npc {
     color: #FFD98A;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Porchlight.Client.Maps;
 using Porchlight.Client.Networking;
+using Porchlight.Client.UI;
 using Porchlight.Protocol;
 using UnityEngine;
 
@@ -8,8 +9,9 @@ namespace Porchlight.Client.World
 {
     /// <summary>
     /// Draws one plot from server state, on its marker in the map scene: the
-    /// house and porch light, garden boxes on the cells that have one, and an address
-    /// label. The map decides where the plot is and the server decides what
+    /// house and porch light, garden boxes on the cells that have one, and a
+    /// nameplate over the roof with the address and, if someone lives there,
+    /// their name. The map decides where the plot is and the server decides what
     /// is on it; this holds no game rules. The lawn and path are scenery in
     /// the map. An invisible ground collider over the lot lets the pointer
     /// find any cell, and a cursor shows the one it is on.
@@ -25,7 +27,7 @@ namespace Porchlight.Client.World
         NeighborhoodView neighborhood;
         readonly Dictionary<(int, int), TileView> tiles = new Dictionary<(int, int), TileView>();
         HouseView house;
-        TextMesh label;
+        Nameplate nameplate;
         bool ownerHome;
         bool smoking;
         GameObject cursor;
@@ -71,7 +73,7 @@ namespace Porchlight.Client.World
             view.house = HouseView.Create(go.transform, HouseSizes.Footprint(view.HouseSize));
             view.BuildGround();
 
-            view.label = Label.Create(go.transform, view.house.LabelAnchor);
+            view.nameplate = Nameplates.Add(go.transform, view.house.LabelAnchor, "", "house");
             view.Apply(plot);
             return view;
         }
@@ -242,15 +244,17 @@ namespace Porchlight.Client.World
             house = HouseView.Create(transform, HouseSizes.Footprint(size));
             house.SetPorchLight(ownerHome);
             house.SetChimneySmoke(smoking);
-            if (label != null) label.transform.localPosition = house.LabelAnchor;
+            if (nameplate != null) nameplate.Offset = house.LabelAnchor;
         }
 
         public HouseView House => house;
 
         void RefreshLabel()
         {
-            var who = string.IsNullOrEmpty(OwnerId) ? "Vacant" : IsHome ? $"{OwnerName} (you)" : OwnerName;
-            label.text = $"{Address}\n{who}\nHouses up to {MaxHouseSize}";
+            // "1 Elm Street", or "1 Elm Street (Pixyl)" once someone lives there.
+            nameplate.text = string.IsNullOrEmpty(OwnerId) || string.IsNullOrEmpty(OwnerName)
+                ? Address
+                : $"{Address} ({OwnerName})";
         }
     }
 }
