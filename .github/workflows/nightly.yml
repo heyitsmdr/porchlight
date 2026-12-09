@@ -1,4 +1,5 @@
-# Nightly Windows build of the Unity client, uploaded to a Steam branch.
+# Nightly Windows build of the Unity client, uploaded to a Steam branch, and
+# the server deployed to the droplet.
 #
 # Runs every night at 09:17 UTC, and on demand from the Actions tab. A
 # scheduled run is skipped when main hasn't changed since the last successful
@@ -8,11 +9,14 @@
 # variables > Actions. See "Nightly builds" in docs/architecture.md.
 #
 #   Secrets:   UNITY_EMAIL, UNITY_PASSWORD, and UNITY_LICENSE (Personal)
-#              or UNITY_SERIAL (Pro); STEAM_USERNAME, STEAM_CONFIG_VDF
-#   Variables: STEAM_APP_ID, STEAM_DEPOT_ID, STEAM_BRANCH (default: nightly)
+#              or UNITY_SERIAL (Pro); STEAM_USERNAME, STEAM_CONFIG_VDF;
+#              DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS
+#   Variables: STEAM_APP_ID, STEAM_DEPOT_ID, STEAM_BRANCH (default: nightly);
+#              DEPLOY_HOST
 #
 # Until STEAM_APP_ID is set, the build still runs and is kept as a workflow
-# artifact, but nothing is uploaded to Steam.
+# artifact, but nothing is uploaded to Steam. Until DEPLOY_HOST is set, the
+# server isn't deployed. See deploy/README.md for the droplet.
 
 name: Nightly
 
@@ -23,6 +27,10 @@ on:
     inputs:
       upload:
         description: Upload to Steam
+        type: boolean
+        default: true
+      deploy:
+        description: Deploy the server
         type: boolean
         default: true
 
@@ -135,6 +143,60 @@ jobs:
           name: Porchlight-windows-${{ github.run_number }}
           path: build/StandaloneWindows64
           retention-days: 3
+
+  # Deploys the server only once the client has built, so the droplet doesn't
+  # move ahead of the client testers can get.
+  server:
+    name: Deploy server
+    needs: build
+    if: vars.DEPLOY_HOST != '' && (github.event_name == 'schedule' || inputs.deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HOST: ${{ vars.DEPLOY_HOST }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          lfs: false
+
+      # The runner's Go downloads the version go.mod asks for (GOTOOLCHAIN).
+      - name: Test server
+        working-directory: server
+        run: go test ./...
+
+      - name: Build server
+        working-directory: server
+        env:
+          GOOS: linux
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p ../build/server
+          go build -trimpath -o ../build/server/porchlight-server ./cmd/neighborhood
+          cp -r ../maps ../build/server/
+          tar -czf ../build/porchlight-server.tar.gz -C ../build/server porchlight-server maps
+
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          echo "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          echo "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Deploy
+        run: |
+          ssh_opts="-i $HOME/.ssh/deploy -o StrictHostKeyChecking=yes -o BatchMode=yes"
+          release="$(date -u +%Y%m%d-%H%M)-${GITHUB_SHA::7}"
+          scp $ssh_opts build/porchlight-server.tar.gz "deploy@$HOST:"
+          ssh $ssh_opts "deploy@$HOST" bash -s -- "$release" < deploy/release.sh
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy
 
   steam:
     name: Upload to Steam

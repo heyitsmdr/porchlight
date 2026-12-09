@@ -1,0 +1,34 @@
+# Installed to /etc/systemd/system/porchlight.service by bootstrap.sh.
+# /opt/porchlight/current points at the live release (see release.sh).
+
+[Unit]
+Description=Porchlight neighborhood server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=porchlight
+Group=porchlight
+WorkingDirectory=/var/lib/porchlight
+# STEAM_WEB_API_KEY and PORCHLIGHT_FLAGS.
+EnvironmentFile=/etc/porchlight/env
+ExecStart=/opt/porchlight/current/porchlight-server \
+  -addr 127.0.0.1:7777 \
+  -db /var/lib/porchlight/porchlight.db \
+  -maps /opt/porchlight/current/maps \
+  -dev-signin=false \
+  $PORCHLIGHT_FLAGS
+Restart=always
+RestartSec=3
+# The server saves once more when it stops; give it time.
+TimeoutStopSec=30
+
+# Hardening: the server only needs to write its database.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/porchlight
+
+[Install]
+WantedBy=multi-user.target

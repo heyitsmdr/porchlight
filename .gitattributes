@@ -71,3 +71,6 @@ LightingData.asset filter=lfs diff=lfs merge=lfs -text
 
 # Neighborhood maps exported from Unity; the server hashes them, so keep LF.
 maps/*.json    text eol=lf
+
+# Deploy scripts and configs run on Linux, so keep LF.
+deploy/**      text eol=lf

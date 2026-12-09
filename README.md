@@ -16,7 +16,7 @@ Prototype. A Go server simulates one neighborhood: a street of plots with houses
 - **Server:** Go. The server owns the persistent world simulation and is the source of truth. The client renders state and sends player actions.
 - **Storage:** SQLite for now, written so a move to PostgreSQL is small.
 - **Protocol:** Protocol Buffers over WebSocket. The schema lives in `proto/`, and both sides' code is generated from it.
-- **Builds:** a nightly GitHub Actions workflow builds the Windows client and uploads it to a private Steam branch.
+- **Builds:** a nightly GitHub Actions workflow builds the Windows client and uploads it to a private Steam branch, then deploys the server to a DigitalOcean droplet.
 - **Art:** Blender, driven by Python scripts kept in `art/`, exporting FBX models into the Unity project.
 - **Music:** made with [Suno](https://suno.com) and kept as WAV files in the Unity project (Git LFS).
 
@@ -42,7 +42,8 @@ Porchlight/
 ├── maps/            Neighborhood maps exported from the Unity scenes, read by the server
 ├── art/             Blender model scripts, .blend sources, previews, and the logo in art/brand/
 ├── tools/           Code generation and art build scripts
-├── .github/         Nightly build workflow (Windows client to Steam)
+├── .github/         Nightly workflow (Windows client to Steam, server to the droplet)
+├── deploy/          Droplet setup and server deploy scripts
 ├── videos/          Video recordings, stored in Git LFS
 └── docs/
     ├── game-design.md
@@ -85,7 +86,7 @@ The logo, icon and banner are SVGs in `art/brand/`. After changing one, run `pyt
 
 ### Nightly builds
 
-`.github/workflows/nightly.yml` builds the Windows client every night when `main` has changed and uploads it to the `nightly` branch on Steam. Run it by hand from the Actions tab. The secrets and variables it needs are listed under *Nightly builds* in [docs/architecture.md](docs/architecture.md).
+`.github/workflows/nightly.yml` builds the Windows client every night when `main` has changed and uploads it to the `nightly` branch on Steam, then deploys the server to the DigitalOcean droplet. Setting up the droplet is in [deploy/README.md](deploy/README.md). Run it by hand from the Actions tab. The secrets and variables it needs are listed under *Nightly builds* in [docs/architecture.md](docs/architecture.md).
 
 ### Changing the protocol
 

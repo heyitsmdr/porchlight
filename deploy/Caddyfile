@@ -1,0 +1,7 @@
+# Installed to /etc/caddy/Caddyfile by bootstrap.sh, with {DOMAIN} filled in.
+# Caddy gets and renews the TLS certificate itself and passes WebSockets
+# through, so clients connect to wss://{DOMAIN}/ws.
+
+{DOMAIN} {
+	reverse_proxy 127.0.0.1:7777
+}

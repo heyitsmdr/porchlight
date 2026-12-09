@@ -15,7 +15,8 @@ Porchlight/
 ├── .mcp.json              Unity MCP server config for Claude Code
 ├── .gitignore             Ignores Unity's generated folders and IDE files
 ├── .gitattributes         Line endings, Unity YAML merge, Git LFS rules
-├── .github/workflows/nightly.yml  Nightly Windows build, uploaded to a Steam branch
+├── .github/workflows/nightly.yml  Nightly Windows build, uploaded to a Steam branch, and server deploy
+├── deploy/                Droplet bootstrap, release script, systemd service and Caddy config; see deploy/README.md
 ├── client/                Unity project (Assets/, Packages/, ProjectSettings/)
 │   ├── steam_appid.txt    Steam app ID for local runs (Steamworks reads it from the working folder)
 │   └── Assets/
@@ -93,7 +94,9 @@ GitHub's own schedule hasn't been firing for this repository, so a Claude schedu
 - **Settings**, under the repository's Settings > Secrets and variables > Actions:
   - Secrets: `UNITY_EMAIL`, `UNITY_PASSWORD`, and either `UNITY_LICENSE` (the contents of a Personal license file, `C:\ProgramData\Unity\Unity_lic.ulf`; Unity Hub only writes it after Preferences > Licenses > Add > Get a free personal license, even if a license is already listed, because newer installs otherwise keep only `%LOCALAPPDATA%\Unity\licenses\UnityEntitlementLicense.xml`, which GameCI can't use) or `UNITY_SERIAL` (Pro). `STEAM_USERNAME` and `STEAM_CONFIG_VDF`.
   - Variables: `STEAM_APP_ID`, `STEAM_DEPOT_ID`, and optionally `STEAM_BRANCH` (default `nightly`). Until `STEAM_APP_ID` is set, the workflow builds but doesn't upload.
+  - For the server deploy: variable `DEPLOY_HOST` (the droplet's domain or IP), secrets `DEPLOY_SSH_KEY` (a private key used only for deploys, whose public half `bootstrap.sh` adds to the `deploy` user) and `DEPLOY_KNOWN_HOSTS` (the droplet's host key, keyed by `DEPLOY_HOST`). Until `DEPLOY_HOST` is set, the server isn't deployed.
 - **Steam sign-in:** the build account is a separate Steam account with only *Edit App Metadata* and *Publish App Changes To Steam* for this app, and Steam Guard by email. Sign in once with `steamcmd +login <name>` on a PC, enter the Steam Guard code, then store `config/config.vdf` from the steamcmd folder, base64-encoded, as `STEAM_CONFIG_VDF`. If a nightly fails asking for a Steam Guard code, the saved sign-in has expired: sign in again and replace the secret.
+- **Server deploy:** once the client has built, a `server` job runs the Go tests, cross-compiles the server for Linux, and copies it with `maps/` to the droplet as the `deploy` user, then runs `deploy/release.sh` there over SSH (see *Hosting and deployment*). It deploys only when the client built, so the server never moves ahead of the client testers can get. A run by hand can turn it off with the *Deploy the server* input.
 - **Server address:** builds still connect to `ws://127.0.0.1:7777/ws`, so a Steam build needs a local server until one is hosted (see *Hosting and deployment*).
 
 ### Dev bot
@@ -143,13 +146,19 @@ flowchart LR
 
 ### Hosting and deployment
 
-**Decided:** the servers run on DigitalOcean.
+**Decided:** the servers run on DigitalOcean. The first step below is scripted in `deploy/` and deployed by the Nightly workflow (see *Nightly builds*); the client can't reach it until its server address is configurable.
 
-**Proposed:** everything else below. Nothing is hosted yet; builds connect to a local server.
+**Proposed:** everything else below.
 
 The plan is sized for a few maps with hundreds of neighborhoods each: about 1,000 neighborhoods and up to 50,000 residents, of whom perhaps 5,000 to 10,000 are online at once. A neighborhood of 50 households on a slow tick needs a few MB of memory and little CPU, so this load is small. Extra machines are for redundancy and headroom, not raw load. The number of maps doesn't change hosting: any server process can run any map, and a neighborhood is a map file plus its saved state.
 
-- **First step, for testers:** one DigitalOcean Basic droplet in a US East region (New York), behind a DigitalOcean Cloud Firewall that allows only SSH, HTTP and HTTPS, running the Go server as a systemd service with SQLite on local disk. Caddy sits in front, on a domain, so clients connect over `wss://` with an automatic TLS certificate. Litestream streams the SQLite file to DigitalOcean Spaces as the backup. A GitHub Actions job cross-compiles the Linux binary, copies it to the server and restarts the service. The Steam Web API key lives in an environment file on the server only. Development sign-in is off (`-dev-signin=false`).
+- **First step, for testers:** one DigitalOcean Basic droplet (Ubuntu 24.04) in a US East region (New York), behind a DigitalOcean Cloud Firewall that allows only SSH, HTTP and HTTPS (`ufw` allows the same, in case the droplet is left out of it). `deploy/bootstrap.sh` sets it up once and is safe to rerun:
+  - Two users: `porchlight` runs the server and owns the database in `/var/lib/porchlight`; `deploy` is the account GitHub Actions signs in as, owns the releases and may only run `systemctl restart porchlight` through sudo.
+  - The server is a systemd service (`deploy/porchlight.service`) listening on `127.0.0.1:7777`, with `-dev-signin=false`, sandboxed so it can only write its database. Stopping it sends SIGTERM, which the server treats like Ctrl+C and saves once more.
+  - `/etc/porchlight/env` holds the Steam Web API key and `PORCHLIGHT_FLAGS` (extra server flags, such as slower timers). It lives on the droplet only.
+  - Caddy (`deploy/Caddyfile`) sits in front on the domain, so clients connect to `wss://DOMAIN/ws` with an automatic TLS certificate.
+  - Each release is a folder under `/opt/porchlight/releases` holding the Linux binary and `maps/`, and `/opt/porchlight/current` links to the live one. `deploy/release.sh`, fed to the droplet over SSH, switches the link, restarts the service, and links back to the previous release if the new one doesn't stay up. The newest five are kept.
+  - Not done yet: Litestream streaming the SQLite file to DigitalOcean Spaces as the backup.
 - **Client address:** the client reads the server address from a setting or command-line flag, with a default for Steam builds, instead of the fixed `ws://127.0.0.1:7777/ws`.
 - **At scale, state moves to PostgreSQL.** A neighborhood server loads a neighborhood from Postgres, runs it and saves it back, and keeps nothing important on local disk. Machines are then interchangeable: if one dies, its neighborhoods restart on another.
 - **Directory service:** a small service records which machine runs which neighborhood, tells a client where to connect after sign-in, gives new neighborhoods to machines and moves them off failing ones. This answers how clients find their neighborhood's server.

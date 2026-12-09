@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/heyitsmdr/porchlight/server/internal/auth"
@@ -60,7 +61,9 @@ func main() {
 }
 
 func run(addr, dbPath, mapsDir, mapName string, grow time.Duration, signIn auth.Service, cfg sim.Config, log *slog.Logger) error {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	// SIGTERM is what systemd sends to stop a service, so the last save
+	// happens on a deploy or reboot too, not only on Ctrl+C.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	db, err := store.Open(ctx, dbPath)
