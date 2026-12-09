@@ -16,7 +16,8 @@ namespace Porchlight.Client.Menu
     /// additively. Enter signs in first, with a spinner on the button, while
     /// the porch stays up: the game calls <see cref="SignedIn"/> or
     /// <see cref="SignInFailed"/>. Once signed in, the camera walks to the
-    /// door as the screen fades to dark; the menu then unloads its scene,
+    /// door, the door creaks open, and the screen fades to dark as the
+    /// camera steps through into the dark house; the menu then unloads its scene,
     /// removes itself and calls back to build the game, and the dark stays
     /// until the game calls <see cref="WorldReady"/>. Settings
     /// is greyed out until there is a settings window. Exit quits (or
@@ -26,7 +27,7 @@ namespace Porchlight.Client.Menu
     public sealed class MainMenu : MonoBehaviour
     {
         const string SceneName = "MainMenu";
-        const float FadeOutSeconds = 0.9f;  // matches .pl-menu-fade's transition
+        const float FadeOutSeconds = 0.9f;  // matches .pl-menu-fade's transition; ends with the walk-in
         const float MusicVolume = 0.35f;
         const float MusicFadeInSeconds = 4f;
         const float WorldWaitSeconds = 20f;  // lift the dark anyway after this
@@ -46,7 +47,8 @@ namespace Porchlight.Client.Menu
         SteamSession steam;
         Action onEnter;
         AudioSource music;
-        float leaving = -1f;   // seconds since Enter was pressed, or -1
+        float leaving = -1f;   // seconds since sign-in was accepted, or -1
+        bool fading;
 
         /// <summary>
         /// Shows the menu, signed in as <paramref name="name"/>: through
@@ -232,11 +234,16 @@ namespace Porchlight.Client.Menu
                 return;
             }
 
-            // Walk toward the door while the screen goes dark, then hand over.
+            // Walk up to the door and in through it, going dark on the way through, then hand over.
             leaving += Time.deltaTime;
-            if (porch != null) porch.Push = leaving / FadeOutSeconds;
-            if (music != null) music.volume = Mathf.Min(music.volume, MusicVolume * (1f - leaving / FadeOutSeconds));
-            if (leaving < FadeOutSeconds) return;
+            if (porch != null) porch.Push = leaving / PorchScene.WalkInSeconds;
+            if (music != null) music.volume = Mathf.Min(music.volume, MusicVolume * (1f - leaving / PorchScene.WalkInSeconds));
+            if (!fading && leaving >= PorchScene.WalkInSeconds - FadeOutSeconds)
+            {
+                fading = true;
+                fade.RemoveFromClassList("pl-menu-fade--clear");
+            }
+            if (leaving < PorchScene.WalkInSeconds) return;
 
             if (scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
             if (music != null) Destroy(music);
@@ -266,7 +273,7 @@ namespace Porchlight.Client.Menu
             onSignIn?.Invoke();
         }
 
-        /// <summary>The server accepted sign-in: walk to the door and fade out.</summary>
+        /// <summary>The server accepted sign-in: walk in through the door and fade out.</summary>
         public void SignedIn()
         {
             if (!signingIn) return;
@@ -276,7 +283,6 @@ namespace Porchlight.Client.Menu
             leaving = 0f;
             root.AddToClassList("pl-menu--leaving");
             root.SetEnabled(false);
-            fade.RemoveFromClassList("pl-menu-fade--clear");
         }
 
         /// <summary>Sign-in was refused: say why, and let the player try again.</summary>
