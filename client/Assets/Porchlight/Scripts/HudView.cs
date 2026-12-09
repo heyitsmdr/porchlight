@@ -13,8 +13,8 @@ namespace Porchlight.Client
     /// <summary>
     /// The pieces always on screen: the rail down the left edge, your
     /// name and address top left, the time, coins and rent top right, a line while
-    /// the server is unreachable, toasts for notices and errors, and a
-    /// controls hint. It only shows state; buttons open windows.
+    /// the server is unreachable, and toasts for notices and errors. It
+    /// only shows state; buttons open windows.
     /// </summary>
     public sealed class HudView : MonoBehaviour
     {
@@ -128,11 +128,6 @@ namespace Porchlight.Client
             dismiss.AddToClassList("pl-icon-btn");
             toast.Add(dismiss);
             root.Add(toast);
-
-            var hint = Text("WASD move  ·  hold right mouse to turn  ·  scroll to zoom  ·  right-click a tile for actions  ·  double-click to plant or harvest",
-                "pl-hud-hint");
-            hint.pickingMode = PickingMode.Ignore;
-            root.Add(hint);
         }
 
         void Update()

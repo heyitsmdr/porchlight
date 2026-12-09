@@ -1140,7 +1140,6 @@
     white-space: normal;
 }
 
-/* Bottom centre: a controls reminder. */
 /* Names floating over neighbours and shops (see Nameplates.cs). The plate's
    bottom middle sits on the point it follows. */
 .pl-root .pl-nameplate {
@@ -1165,18 +1164,6 @@
 /* Townsfolk and shops, told apart from players by their warm name. */
 .pl-root .pl-nameplate--npc {
     color: #FFD98A;
-}
-
-.pl-root .pl-hud-hint {
-    position: absolute;
-    bottom: 10px;
-    align-self: center;
-    padding: 5px 14px;
-    background-color: #3A3150;
-    border-radius: 14px;
-    font-size: 11px;
-    -unity-font-style: bold;
-    color: #EDE9F5;
 }
 
 /* Top centre: the mode the player is in, such as placing garden boxes

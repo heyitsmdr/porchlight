@@ -7,11 +7,11 @@ import (
 	"github.com/heyitsmdr/porchlight/server/internal/pb"
 )
 
-// Movement limits. The client walks at 4 units a second; the server allows
-// a little more, and lets distance build up briefly so uneven network
-// timing doesn't trip the check.
+// Movement limits. The client walks at 4 units a second and runs at 7;
+// the server allows a little more, and lets distance build up briefly so
+// uneven network timing doesn't trip the check.
 const (
-	maxSpeed     = 6.0 // units per second
+	maxSpeed     = 9.0 // units per second
 	maxAllowance = 3.0 // units of movement that can be saved up
 )
 
@@ -20,7 +20,7 @@ const (
 var emotes = map[string]bool{"jump": true}
 
 // minEmoteGap is the shortest time between two emotes from one player.
-// The client lets a jump start again 0.4 s into the last one, as it lands,
+// The client lets a jump start again 0.53 s into the last one, as it lands,
 // so this passes every jump on while stopping a flood.
 const minEmoteGap = 300 * time.Millisecond
 

@@ -423,7 +423,7 @@ WALK_FRAMES = 24          # one full stride (both feet): 0.4 s
 WALK_STRIDE = 1.6         # metres travelled per stride; at 0.4 s that is 4 m/s, the game's walking speed
 WALK_STANCE = 0.35        # share of the stride a foot is on the ground
 WALK_LIFT = 0.15          # how high a foot rises as it swings forward
-JUMP_CHAIN_FRAME = 24     # the jump's touch-down; the client's CharacterActions.Jump starts the next jump from here (0.4 s)
+JUMP_CHAIN_FRAME = 32     # the jump's touch-down; the client's CharacterActions.Jump starts the next jump from here (0.53 s)
 
 
 def leg_ik(forward, drop):
@@ -507,14 +507,14 @@ def make_walk(rig):
 # other arm follows (JUMP_TRAIL), so the two sides never move as one.
 JUMP_KEYS = [
     (0, {}),
-    (5, dict(rise=-0.09, spine=14, head=-8, arms=28, elbows=-18)),                                   # dip
-    (9, dict(rise=0.05, spine=-3, head=-3, arms=-50, elbows=-25, spread=10, toe=28)),                # spring
-    (17, dict(rise=0.30, feet_forward=0.04, feet_up=0.10, spine=5, arms=-65, elbows=-30, spread=18,
+    (7, dict(rise=-0.09, spine=14, head=-8, arms=28, elbows=-18)),                                   # dip
+    (11, dict(rise=0.05, spine=-3, head=-3, arms=-50, elbows=-25, spread=10, toe=28)),               # spring
+    (23, dict(rise=0.38, feet_forward=0.04, feet_up=0.10, spine=5, arms=-65, elbows=-30, spread=18,
               twist=7, tilt=3)),                                                                     # tuck at the top
     (JUMP_CHAIN_FRAME, dict(rise=0.03, feet_forward=0.03, spine=2, arms=-35, elbows=-25, spread=12, toe=10,
                             twist=3)),                                                               # touch down
-    (27, dict(rise=-0.08, spine=13, head=-5, arms=14, elbows=-22, spread=4)),                        # land
-    (34, {}),
+    (35, dict(rise=-0.08, spine=13, head=-5, arms=14, elbows=-22, spread=4)),                        # land
+    (44, {}),
 ]
 
 # How the trailing side differs: it moves a few frames behind, reaches
@@ -522,10 +522,29 @@ JUMP_KEYS = [
 # body, and the trailing foot leaves and lands a frame late.
 JUMP_TRAIL = dict(arm_delay=4, arm_reach=0.55, arm_spread=1.5, elbow_extra=-14, head_delay=3, foot_delay=1)
 
+# The legs of a running jump, on the same frames as JUMP_KEYS. A leap out
+# of a stride instead of a two-footed hop: the push-off ("back") leg is
+# the one on the leading arm's side, the other ("front") leg drives its
+# knee forward. Each foot is given as forward of the hip and lift off the
+# ground (on top of the body's own rise); while a foot is down it slides
+# back under the body, as the character keeps moving at walking speed.
+# `base` is the hips' height under the jump's rise, matching the walk's
+# lower, bent-legged stance at both ends so the blend in and out is soft.
+JUMP_RUN_KEYS = [
+    (0, dict(base=-0.10, lean=7, front_fwd=-0.12, front_up=0.06, back_fwd=0.20)),
+    (7, dict(base=-0.06, lean=9, front_fwd=0.04, front_up=0.14, front_toe=10, back_fwd=0.00)),           # dip, pushing
+    (11, dict(base=-0.06, lean=6, front_fwd=0.20, front_up=0.28, back_fwd=-0.28, back_toe=32)),          # take off
+    (23, dict(base=-0.05, lean=4, front_fwd=0.18, front_up=0.30, back_fwd=-0.16, back_up=0.32,
+              back_toe=35)),                                                                         # leap
+    (JUMP_CHAIN_FRAME, dict(base=-0.06, lean=4, front_fwd=0.24, back_fwd=-0.10, back_up=0.22, back_toe=15)),  # touch down
+    (35, dict(base=-0.04, lean=8, front_fwd=0.12, back_fwd=0.02, back_up=0.14)),                    # land
+    (44, dict(base=-0.10, lean=7, front_fwd=-0.18, back_fwd=0.18, back_up=0.06)),
+]
 
-def jump_value(name, frame):
-    """A JUMP_KEYS value at any frame, eased between the keys."""
-    keys = [(f, v.get(name, 0.0)) for f, v in JUMP_KEYS]
+
+def jump_value(name, frame, table=JUMP_KEYS):
+    """A JUMP_KEYS (or JUMP_RUN_KEYS) value at any frame, eased between the keys."""
+    keys = [(f, v.get(name, 0.0)) for f, v in table]
     frame = min(max(frame, keys[0][0]), keys[-1][0])
     for (f0, v0), (f1, v1) in zip(keys, keys[1:]):
         if f0 <= frame <= f1:
@@ -533,23 +552,30 @@ def jump_value(name, frame):
     return keys[-1][1]
 
 
-def make_jump(rig, name, lead):
+def make_jump(rig, name, lead, running=False):
     """A quick hop on the spot: a short dip, a spring with the arms swung
-    forward and out, a small tuck, and a landing squash. 0.57 s. `lead`
+    forward and out, a small tuck, and a landing squash. 0.73 s. `lead`
     is the side (+1 left, -1 right) whose arm leads; the client has both
     and alternates them, so chained jumps don't repeat. It plays over
     whatever the legs were doing, and the next jump may start from the
-    touch-down (JUMP_CHAIN_FRAME)."""
+    touch-down (JUMP_CHAIN_FRAME).
+
+    `running` makes the version for jumping on the move: the same body
+    and arms, but the legs leap out of a stride (JUMP_RUN_KEYS) instead
+    of staying together and straight. The client blends the two by how
+    fast the character is going."""
     frames = JUMP_KEYS[-1][0]
     clip = kit.Clip(rig, name, frames)
     t = JUMP_TRAIL
     for f in range(frames + 1):
         v = lambda key, at=f: jump_value(key, at)
-        rise = v("rise")
+        r = lambda key, at=f: jump_value(key, at, JUMP_RUN_KEYS)
+        rise = v("rise") + (r("base") if running else 0.0)
         hips_z = HIP_Z + rise
+        lean = r("lean") if running else 0.0
         pose = {
             # Turn and lean a little toward the leading arm, so the body isn't square on.
-            "Spine": (v("spine"), lead * v("tilt"), -lead * v("twist")),
+            "Spine": (v("spine") + lean, lead * v("tilt"), -lead * v("twist")),
             "Head": (v("head", f - t["head_delay"]), -lead * v("tilt") * 0.6, lead * v("twist") * 0.5),
         }
         for side in (1, -1):
@@ -560,6 +586,14 @@ def make_jump(rig, name, lead):
             spread = v("spread", at) * (1.0 if leading else t["arm_spread"])
             pose[f"UpperArm.{s}"] = (v("arms", at) * reach, -side * spread, 0)
             pose[f"LowerArm.{s}"] = (v("elbows", at) + (0 if leading else t["elbow_extra"]), 0, 0)
+            if running:
+                # The push-off leg is on the leading arm's side, as in a stride
+                # the arm swings with the opposite leg. Feet leave the ground
+                # only with the jump's own rise.
+                leg = "back" if leading else "front"
+                lift = max(v("rise"), 0.0) + r(f"{leg}_up")
+                legs(pose, side, r(f"{leg}_fwd"), lift, hips_z, toe=r(f"{leg}_toe"))
+                continue
             # Feet stay on the ground while the hips are below rest height.
             at = f if leading else f - t["foot_delay"]
             lift = max(v("rise", at), 0.0) + v("feet_up", at)
@@ -586,6 +620,8 @@ def build(kit):
     make_walk(rig)
     make_jump(rig, "JumpLeft", 1)
     make_jump(rig, "JumpRight", -1)
+    make_jump(rig, "JumpRunLeft", 1, running=True)
+    make_jump(rig, "JumpRunRight", -1, running=True)
 
     for o in parts:
         tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
@@ -637,5 +673,6 @@ def build(kit):
         pose.views = {"": (yaw, -10.0)}
         return pose
 
-    # Side-on stills of the animations: mid-stride, and the top of the jump.
-    return {"_lineup": lineup, "_walk": clip_pose("Walk", 3, 80.0), "_jump": clip_pose("JumpLeft", 17, 35.0)}
+    # Side-on stills of the animations: mid-stride, and the top of the jump, standing and running.
+    return {"_lineup": lineup, "_walk": clip_pose("Walk", 3, 80.0), "_jump": clip_pose("JumpLeft", 23, 35.0),
+            "_jump_run": clip_pose("JumpRunLeft", 23, 80.0)}

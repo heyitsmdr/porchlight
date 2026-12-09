@@ -19,7 +19,9 @@ namespace Porchlight.Client.Animation
     /// <item>Actions (<see cref="CharacterAction"/>), one at a time, played
     /// over the whole body with <see cref="Play"/> and blended in and out.
     /// A new action crossfades from the one before, which keeps playing
-    /// while it fades, so a restarted jump doesn't pop.</item>
+    /// while it fades, so a restarted jump doesn't pop. An action with
+    /// moving versions blends between its standing and moving clip by the
+    /// same walking weight as the locomotion layer.</item>
     /// </list>
     /// Built on the Playables API rather than an Animator Controller asset,
     /// so new clips and actions are added in code without the Editor. Does
@@ -35,8 +37,9 @@ namespace Porchlight.Client.Animation
         const float WalkClipSpeed = 4f;
         // Speed (m/s) at which walking has fully replaced standing.
         const float WalkFullSpeed = 1.2f;
-        // Limits on how much Walk is sped up or slowed down.
-        const float MinWalkRate = 0.6f, MaxWalkRate = 1.6f;
+        // Limits on how much Walk is sped up or slowed down. The top one
+        // keeps up with running (7 m/s, Shift in PlayerMover) without sliding.
+        const float MinWalkRate = 0.6f, MaxWalkRate = 1.8f;
         // How quickly the measured speed follows the real one.
         const float SpeedSharpness = 12f;
         // Faster than this in one frame is a teleport (a snap-back or a respawn), not a walk.
@@ -57,7 +60,8 @@ namespace Porchlight.Client.Animation
         struct Slot
         {
             public CharacterAction Action;
-            public AnimationClipPlayable Playable;
+            public Playable Playable;           // the clip, or a mixer of its standing (0) and moving (1) clips
+            public bool Moving;                 // whether Playable is that mixer
             public float Time, Length;
             public float Fade;      // the replaced action's weight as it fades out
 
@@ -80,6 +84,7 @@ namespace Porchlight.Client.Animation
         CharacterAction lastAction;
         int variant;            // the clip variant lastAction played
         float speed;
+        float walking;          // 0 standing to 1 walking, as the locomotion layer shows it
         Vector3 lastPosition;
 
         /// <summary>The speed the locomotion layer is showing, in m/s.</summary>
@@ -116,6 +121,7 @@ namespace Porchlight.Client.Animation
             if (next.Clips.Count > 1 && lastAction == next && pick >= variant) pick++;
             var clip = Clip(next.Clips[pick]);
             if (clip == null) return false;
+            var moving = next.MovingClips != null && pick < next.MovingClips.Count ? Clip(next.MovingClips[pick]) : null;
             variant = pick;
             lastAction = next;
 
@@ -131,10 +137,17 @@ namespace Porchlight.Client.Animation
                 other = 1 - current;
             }
 
-            var playable = AnimationClipPlayable.Create(graph, clip);
-            playable.SetApplyFootIK(false);
+            Playable playable = ClipPlayable(clip);
+            if (moving != null)
+            {
+                var mixer = AnimationMixerPlayable.Create(graph, 2);
+                graph.Connect(playable, 0, mixer, 0);
+                graph.Connect(ClipPlayable(moving), 0, mixer, 1);
+                SetMoving(mixer);
+                playable = mixer;
+            }
             graph.Connect(playable, 0, actions, current);
-            slots[current] = new Slot { Action = next, Playable = playable, Length = clip.length };
+            slots[current] = new Slot { Action = next, Playable = playable, Moving = moving != null, Length = clip.length };
             ActionStarted?.Invoke(next);
             return true;
         }
@@ -146,13 +159,27 @@ namespace Porchlight.Client.Animation
             if (s.Active) s.Time = Mathf.Max(s.Time, s.Length - s.Action.FadeOut);
         }
 
+        AnimationClipPlayable ClipPlayable(AnimationClip clip)
+        {
+            var playable = AnimationClipPlayable.Create(graph, clip);
+            playable.SetApplyFootIK(false);
+            return playable;
+        }
+
+        // Shares a standing/moving mixer between its two clips by the walking weight.
+        void SetMoving(Playable mixer)
+        {
+            mixer.SetInputWeight(0, 1f - walking);
+            mixer.SetInputWeight(1, walking);
+        }
+
         void Clear(int index)
         {
             ref var s = ref slots[index];
             if (s.Playable.IsValid())
             {
                 actions.DisconnectInput(index);
-                s.Playable.Destroy();
+                graph.DestroySubgraph(s.Playable);
             }
             actions.SetInputWeight(index, 0f);
             s = default;
@@ -200,7 +227,7 @@ namespace Porchlight.Client.Animation
             if (raw > TeleportSpeed) raw = 0f;
             speed = Mathf.Lerp(speed, raw, 1f - Mathf.Exp(-SpeedSharpness * dt));
 
-            var walking = Mathf.SmoothStep(0f, 1f, speed / WalkFullSpeed);
+            walking = Mathf.SmoothStep(0f, 1f, speed / WalkFullSpeed);
             locomotion.SetInputWeight(0, 1f - walking);
             locomotion.SetInputWeight(1, walking);
             idleTime = Loop(idle, idleTime + dt);
@@ -222,6 +249,13 @@ namespace Porchlight.Client.Animation
                     continue;
                 }
                 s.Playable.SetTime(s.Time);
+                if (s.Moving)
+                {
+                    // A mixer's time doesn't carry to its inputs when time is set by hand.
+                    s.Playable.GetInput(0).SetTime(s.Time);
+                    s.Playable.GetInput(1).SetTime(s.Time);
+                    SetMoving(s.Playable);
+                }
                 weights[i] = weight;
             }
             // The layer shows as strongly as the actions together; within it, they share by weight.

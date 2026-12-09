@@ -21,6 +21,15 @@ namespace Porchlight.Client.Animation
         /// </summary>
         public readonly IReadOnlyList<string> Clips;
 
+        /// <summary>
+        /// Optional versions of <see cref="Clips"/>, one for each, for doing
+        /// the action on the move (a running jump, whose legs leap out of a
+        /// stride). While it plays, each is blended with its standing clip
+        /// by how fast the character is going, the same way Walk blends
+        /// over Idle. Null when the action looks the same either way.
+        /// </summary>
+        public readonly IReadOnlyList<string> MovingClips;
+
         /// <summary>Seconds to blend in from, and back out to, the base pose.</summary>
         public readonly float FadeIn, FadeOut;
 
@@ -38,10 +47,11 @@ namespace Porchlight.Client.Animation
         public readonly float RestartAfter;
 
         public CharacterAction(string id, string[] clips, float fadeIn = 0.1f, float fadeOut = 0.15f,
-            bool shared = false, float restartAfter = float.PositiveInfinity)
+            bool shared = false, float restartAfter = float.PositiveInfinity, string[] movingClips = null)
         {
             Id = id;
             Clips = clips;
+            MovingClips = movingClips;
             FadeIn = fadeIn;
             FadeOut = fadeOut;
             Shared = shared;
@@ -59,12 +69,14 @@ namespace Porchlight.Client.Animation
     {
         /// <summary>
         /// A hop, led by the left or the right arm in turn. Another jump can
-        /// start from its touch-down (0.4 s in, JUMP_CHAIN_FRAME in
+        /// start from its touch-down (0.53 s in, JUMP_CHAIN_FRAME in
         /// character.py), so tapping Space quickly chains jumps without
-        /// waiting for the landing to settle.
+        /// waiting for the landing to settle. On the move it blends into a
+        /// running leap, so the legs don't snap straight mid-stride.
         /// </summary>
         public static readonly CharacterAction Jump = new CharacterAction("jump", new[] { "JumpLeft", "JumpRight" },
-            fadeIn: 0.04f, fadeOut: 0.1f, shared: true, restartAfter: 0.4f);
+            fadeIn: 0.04f, fadeOut: 0.1f, shared: true, restartAfter: 0.53f,
+            movingClips: new[] { "JumpRunLeft", "JumpRunRight" });
 
         static readonly Dictionary<string, CharacterAction> byId = new Dictionary<string, CharacterAction>();
 

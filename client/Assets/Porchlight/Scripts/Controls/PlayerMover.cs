@@ -6,7 +6,8 @@ using UnityEngine.InputSystem;
 namespace Porchlight.Client.Controls
 {
     /// <summary>
-    /// WASD movement relative to the camera's heading, and Space to jump.
+    /// WASD movement relative to the camera's heading, Shift held to run,
+    /// and Space to jump.
     /// The character moves locally at once; LocalPlayerSync reports it to
     /// the server. A jump is only an animation: the character stays on the
     /// ground as far as the game is concerned.
@@ -15,6 +16,7 @@ namespace Porchlight.Client.Controls
     {
         [SerializeField] OverheadCamera view;
         [SerializeField] float speed = 4f;
+        [SerializeField] float runSpeed = 7f;   // under the server's limit (maxSpeed in sim/residents.go)
         [SerializeField] float turnSharpness = 12f;
 
         CharacterView character;
@@ -56,7 +58,8 @@ namespace Porchlight.Client.Controls
             var move = heading * new Vector3(input.x, 0f, input.y).normalized;
             Intent = move;
             if (frozen) return;
-            transform.position += move * (speed * Time.deltaTime);
+            var running = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+            transform.position += move * ((running ? runSpeed : speed) * Time.deltaTime);
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(move),
                 1f - Mathf.Exp(-turnSharpness * Time.deltaTime));
         }

@@ -1,6 +1,6 @@
 # Porchlight — Design Document
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 > This file is the source of truth for Porchlight's design. An earlier online draft exists but is no longer maintained.
 
@@ -105,7 +105,8 @@ The game is played actively from an overhead camera, or passively on a second mo
 
 **Decided**
 
-- Active play uses an overhead camera. Players move with WASD.
+- Active play uses an overhead camera. Players move with WASD, and hold Shift to run.
+- Walking is 4 m/s and running 7 m/s. Running costs nothing for now.
 - Right-clicking something opens a context menu, and double-clicking interacts with it.
 - Double-click is the default way to interact with anything in the world. The context menu holds the other options.
 - Things you can interact with show a subtle hover effect, so you can tell them apart from scenery. The prototype brightens the object and makes it swell gently.
@@ -469,6 +470,8 @@ Each player has one character, seen by the whole street. Players change how it l
 - Characters are stylized people about 1.6 m tall, with a big round head about a quarter of their height. This is taller and more human than a chibi toy, so clothes show, while the head still reads from the overhead camera.
 - Faces have simple modelled features: small dark eyes with a highlight, a nose, a small mouth and eyebrows. Eye shape and brows are customization options.
 - Characters are animated. The first animations are standing (a slow breath), walking and jumping. More come later for in-game actions, so animations are built to be added one at a time.
+- The walk is brisk and bouncy, close to a jog, because short legs have to cover the walking speed of 4 m/s. Steps speed up and slow down with the character, so feet don't slide. Running uses the same walk, played faster.
+- Space makes the character do a hop on the spot, arms swung forward and out (not overhead). One arm leads and the other trails a little lower, and the lead swaps from jump to jump, so it never looks mechanical. A jump lasts about three quarters of a second. Jumping on the move is a running leap instead: one knee drives forward and the push-off leg trails behind, so the legs don't snap straight mid-stride. Tapping Space again as it lands goes straight into the next hop. Neighbours see it too. A jump is only for show: it can't clear fences or reach anything.
 - Players change their character's look from the House window, while inside their house. For now it shows the default look and a Customize button that isn't working yet.
 - Every character has a name, shown to the whole street. Your own name is in the top left of the screen. Other players have their name floating over their head, and townsfolk and shops have theirs in a warm yellow so they can be told apart from players. Every house has a nameplate over its roof with its address, such as "1 Elm Street", and the owner's name once someone lives there: "1 Elm Street (Pixyl)". Town buildings have theirs in the same warm yellow. Names stay the same size at any zoom and fade out in the distance.
 - Players signed in with Steam are named after their Steam display name, like other Steam games. It can only be changed in Steam. The game picks up a new Steam name the next time they sign in.
@@ -486,8 +489,6 @@ Each player has one character, seen by the whole street. Players change how it l
 - Appearance is saved on the server and sent to everyone on the street, like a player's position. New players pick a look before they first step out of their house.
 - Clothes could later be items: bought at a shop, crafted from cloth, or mailed as gifts, so the wardrobe ties into the economy.
 - Houses need taller doors: the placeholder door is 1.6 m, the same height as a character. The starting house model's door is 1.98 m.
-- The walk is brisk and bouncy, close to a jog, because short legs have to cover the walking speed of 4 m/s. Steps speed up and slow down with the character, so feet don't slide.
-- Space makes the character do a quick hop on the spot, arms swung forward and out (not overhead). One arm leads and the other trails a little lower, and the lead swaps from jump to jump, so it never looks mechanical. Tapping Space again as it lands goes straight into the next hop. Neighbours see it too. A jump is only for show: it can't clear fences or reach anything.
 - Later animations follow what the player does: building a garden box, planting, watering, opening the mailbox, waving to a neighbour.
 
 ## User interface
@@ -513,6 +514,7 @@ The UI is a set of windows over the world, built from shared parts so each new s
 - Every window uses one shell: a coloured header with an icon tile, title, context and close; optional tabs or filter chips; a content area; an optional footer. Windows can be dragged, resized and snapped. Layouts are saved.
 - A white rail attached to the left edge of the screen holds one round coloured button per window, with a hover label and hotkey for each, badges for unread items and a ring on open windows.
 - Fixed HUD pieces: your name, then your address, top left; time, weather, solar, water, grid load and coins top right; a Nearby list and event feed on the right; the selected object bottom centre, with its actions as hotkeyed buttons; toasts bottom right.
+- There is no controls reminder on screen. The prototype's bar of controls along the bottom was removed.
 - Built so far in the game: the rail (inventory, wallet, mail, with an unread badge on mail), your name and address top left, the time and coins with the rent countdown top right (click the coins for the wallet), toasts for notices and errors, and a line while the server can't be reached. Solar, water and grid load join the top bar when those systems exist.
 - Selected objects in the world get corner brackets and a label.
 - Context menus mark the double-click action.
