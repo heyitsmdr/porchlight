@@ -191,14 +191,13 @@ namespace Porchlight.Client
             var visit = gameObject.AddComponent<HouseVisit>();
             visit.Bind(client, neighborhood, player.transform, character, mover, sync, overhead);
 
-            // On first sign-in, look at the front of the player's own house, from the street.
-            void FaceHome()
+            // On entering the world, start behind the character, looking the way it faces.
+            void FaceForward()
             {
-                neighborhood.Built -= FaceHome;
-                var home = neighborhood.Home;
-                if (home != null) overhead.Face(home.Marker.Heading + 180f);
+                neighborhood.Built -= FaceForward;
+                overhead.FaceBehind(player.transform);
             }
-            neighborhood.Built += FaceHome;
+            neighborhood.Built += FaceForward;
 
             var details = gameObject.AddComponent<ItemDetailsWindow>();
             details.Bind(holdings);

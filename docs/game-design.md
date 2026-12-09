@@ -111,6 +111,7 @@ The game is played actively from an overhead camera, or passively on a second mo
 - Double-click is the default way to interact with anything in the world. The context menu holds the other options.
 - Things you can interact with show a subtle hover effect, so you can tell them apart from scenery. The prototype brightens the object and makes it swell gently.
 - Holding right-click controls the camera.
+- Entering the world, the camera starts behind your character, looking the way it faces, fairly low (40 degrees down) and close (9 m). Scrolling and right-dragging change it from there.
 - Passive play happens on a second monitor next to a PC, for now.
 - Glance mode is a small resizable window that can stay on top of other windows.
 - In glance mode the camera pulls back over the player's plot, with a feed of events such as mail arriving, crops ready or grid strain at dusk.

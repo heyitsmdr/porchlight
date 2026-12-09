@@ -10,10 +10,10 @@ namespace Porchlight.Client.Controls
     {
         [SerializeField] Transform target;
         [SerializeField] PointerGestures gestures;
-        [SerializeField] float distance = 12f;
+        [SerializeField] float distance = 9f;
         [SerializeField] float minDistance = 4f;
         [SerializeField] float maxDistance = 30f;
-        [SerializeField] float pitch = 55f;
+        [SerializeField] float pitch = 40f;
         [SerializeField] float minPitch = 25f;
         [SerializeField] float maxPitch = 85f;
         [SerializeField] float yaw;
@@ -35,6 +35,17 @@ namespace Porchlight.Client.Controls
 
         /// <summary>Turns the camera to look along a heading, in degrees clockwise from +z.</summary>
         public void Face(float heading) => yaw = heading;
+
+        /// <summary>
+        /// Turns the camera to look the way <paramref name="character"/>
+        /// faces, from behind it, and puts it on its target at once rather
+        /// than gliding there (entering the world).
+        /// </summary>
+        public void FaceBehind(Transform character)
+        {
+            yaw = character.eulerAngles.y;
+            if (target != null) focus = target.position;
+        }
 
         public void Bind(Transform followTarget, PointerGestures pointerGestures)
         {
