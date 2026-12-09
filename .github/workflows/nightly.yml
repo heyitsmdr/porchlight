@@ -97,6 +97,17 @@ jobs:
           sudo swapon /swapfile
           free -h
 
+      # Unity has been killed with exit code 137 and no kernel OOM kill in
+      # dmesg. systemd-oomd kills that way (SIGKILL, logged only to the
+      # journal) under memory pressure, which a big editor on swap can cause.
+      # This runner is thrown away after the job, so turn it off, and record
+      # memory every 5 seconds for the failure check below.
+      - name: Stop systemd-oomd and watch memory
+        run: |
+          sudo systemctl stop systemd-oomd.service systemd-oomd.socket 2> /dev/null || true
+          systemctl is-active systemd-oomd.service || true
+          nohup vmstat -t -S M 5 > "$RUNNER_TEMP/vmstat.log" 2>&1 &
+
       - name: Check out
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -136,6 +147,10 @@ jobs:
         run: |
           free -h
           sudo dmesg | grep -iE "out of memory|oom-kill|killed process" || echo "No out-of-memory kills in the kernel log."
+          echo "--- systemd-oomd"
+          sudo journalctl -u systemd-oomd --no-pager -n 30 || true
+          echo "--- Memory every 5 seconds (MB), last 40 samples"
+          tail -n 40 "$RUNNER_TEMP/vmstat.log" || true
 
       - name: Keep build as an artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

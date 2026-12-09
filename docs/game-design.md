@@ -554,7 +554,7 @@ Unity builds the game client for PC, and the world simulation runs on servers th
 
 - One server process hosts many neighborhoods, each running independently, rather than one process per neighborhood.
 - The database moves to PostgreSQL later.
-- The first hosted server is one machine in the US East for testers. Players connect to it over the internet instead of a local server. See *Hosting and deployment* in the architecture doc.
+- The first hosted server is one machine in San Francisco for testers. Players connect to it over the internet instead of a local server. See *Hosting and deployment* in the architecture doc.
 - A username and password sign-in, alongside Steam, for players not on Steam.
 - Glance mode turns on Unity's Run In Background setting, lowers the frame rate to save GPU, and uses a few Windows API calls to stay on top.
 
