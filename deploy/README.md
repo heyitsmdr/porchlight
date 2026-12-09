@@ -23,7 +23,7 @@ Users: `porchlight` runs the server and owns the database. `deploy` is the accou
 
 ## First-time setup
 
-1. **DNS.** Point a domain's A record (and AAAA, if the droplet has IPv6) at the droplet, for example `play.example.com`. Without a domain, `<ip-with-dashes>.sslip.io` (such as `203-0-113-7.sslip.io`) resolves to the IP and works for testing.
+1. **DNS.** Point a domain's A record (and AAAA, if the droplet has IPv6) at the droplet, for example `play.example.com`. Without a domain, `<ip-with-dashes>.sslip.io` (such as `203-0-113-7.sslip.io`) resolves to the IP and works for testing. Release builds of the client connect to `wss://DOMAIN/ws`, the default of `publicServerUrl` in `client/Assets/Porchlight/Scripts/GameBootstrap.cs`; change it there when the domain changes.
 2. **Firewall.** In DigitalOcean, add the droplet to a Cloud Firewall that allows inbound TCP 22, 80 and 443 only. Port 7777 stays closed.
 3. **Deploy key.** On your PC, make a key used only by GitHub Actions:
    ```powershell

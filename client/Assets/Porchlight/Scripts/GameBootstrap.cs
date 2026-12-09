@@ -8,6 +8,7 @@ using Porchlight.Client.Networking;
 using Porchlight.Client.UI;
 using Porchlight.Client.World;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Porchlight.Client
 {
@@ -28,7 +29,11 @@ namespace Porchlight.Client
     /// </summary>
     public sealed class GameBootstrap : MonoBehaviour
     {
-        [SerializeField] string serverUrl = "ws://127.0.0.1:7777/ws";
+        [Tooltip("The server for development: the Editor, Development Builds, and builds run with -local or -dev.")]
+        [FormerlySerializedAs("serverUrl")]
+        [SerializeField] string localServerUrl = "ws://127.0.0.1:7777/ws";
+        [Tooltip("The hosted server, for release builds such as the Steam build.")]
+        [SerializeField] string publicServerUrl = "wss://146-190-147-198.sslip.io/ws";
         [SerializeField] string playerName = "Player";
         [Tooltip("Which saved development identity to sign in as. Override with -profile on the command line.")]
         [SerializeField] string profile = "default";
@@ -132,8 +137,24 @@ namespace Porchlight.Client
         NeighborhoodClient CreateClient()
         {
             var created = gameObject.AddComponent<NeighborhoodClient>();
-            created.Configure(DevIdentity.CommandLine("-server") ?? serverUrl, PlayerName, DevIdentity.Token(Profile), steam);
+            created.Configure(ServerUrl, PlayerName, DevIdentity.Token(Profile), steam);
             return created;
+        }
+
+        // -server wins. Otherwise development (the Editor, a Development
+        // Build, -local, or -dev, since the public server turns development
+        // sign-in off) uses the local server, and a release build such as
+        // the Steam build uses the public one.
+        string ServerUrl
+        {
+            get
+            {
+                var url = DevIdentity.CommandLine("-server");
+                if (url != null) return url;
+                var local = Application.isEditor || Debug.isDebugBuild
+                    || DevIdentity.HasFlag("-local") || DevIdentity.HasFlag("-dev");
+                return local ? localServerUrl : publicServerUrl;
+            }
         }
 
         // Builds the player, UI and views around a client; returns the
